@@ -7,7 +7,7 @@ using namespace std;
 
 int lineno=1;
 void print_token(const string &token, const string &lexeme) {
-    printf("%-25s %-25s\n",lexeme.c_str(),token.c_str());
+    printf("%-25s %-25s\n",token.c_str(),lexeme.c_str());
 }
 
 void inc_liineno(){
@@ -46,29 +46,40 @@ WS          [ \t\r]+
 "char32_t"                { print_token("keyword", yytext); return(CHAR32_T); }
 "class"                   { print_token("keyword", yytext); return(CLASS); }
 "const"                   { print_token("keyword", yytext); return(CONST); }
+"constexpr"               { print_token("keyword", yytext); return(CONSTEXPR); } 
+"const_cast"              { print_token("keyword", yytext); return(CONST_CAST); } 
 "continue"                { print_token("keyword", yytext); return(CONTINUE); }
+"decltype"                { print_token("keyword", yytext); return(DECLTYPE); }
 "default"                 { print_token("keyword", yytext); return(DEFAULT); }
 "delete"                  { print_token("keyword", yytext); return(DELETE); }
 "do"                      { print_token("keyword", yytext); return(DO); }
 "double"                  { print_token("keyword", yytext); return(DOUBLE); }
+"dynamic_cast"            { print_token("keyword", yytext); return(DYNAMIC_CAST); }
 "else"                    { print_token("keyword", yytext); return(ELSE); }
 "enum"                    { print_token("keyword", yytext); return(ENUM); }
 "explicit"                { print_token("keyword", yytext); return(EXPLICIT); }
 "export"                  { print_token("keyword", yytext); return(EXPORT); }
+"extern"                  { print_token("keyword", yytext); return(EXTERN); }
 "false"                   { print_token("keyword", yytext); return(FALSE); }
 "float"                   { print_token("keyword", yytext); return(FLOAT); }
 "for"                     { print_token("keyword", yytext); return(FOR); }
+"friend"                  { print_token("keyword", yytext); return(FRIEND); }
 "goto"                    { print_token("keyword", yytext); return(GOTO); }
 "if"                      { print_token("keyword", yytext); return(IF); }
+"inline"                  { print_token("keyword", yytext); return(INLINE); }
 "int"                     { print_token("keyword", yytext); return(INT); }
 "long"                    { print_token("keyword", yytext); return(LONG); }
 "mutable"                 { print_token("keyword", yytext); return(MUTABLE); }
 "namespace"               { print_token("keyword", yytext); return(NAMESPACE); }
 "new"                     { print_token("keyword", yytext); return(NEW); }
+"noexcept"                { print_token("keyword", yytext); return(NOEXCEPT); }
 "nullptr"                 { print_token("keyword", yytext); return(NULLPTR); }
+"operator"                { print_token("keyword", yytext); return(OPERATOR); }
 "private"                 { print_token("keyword", yytext); return(PRIVATE); }
 "protected"               { print_token("keyword", yytext); return(PROTECTED); }
 "public"                  { print_token("keyword", yytext); return(PUBLIC); }
+"register"                { print_token("keyword", yytext); return(REGISTER); }
+"reinterpret_cast"        { print_token("keyword", yytext); return(REINTERPRET_CAST); }
 "return"                  { print_token("keyword", yytext); return(RETURN); }
 "short"                   { print_token("keyword", yytext); return(SHORT); }
 "signed"                  { print_token("keyword", yytext); return(SIGNED); }
@@ -83,24 +94,28 @@ WS          [ \t\r]+
 "thread_local"            { print_token("keyword", yytext); return(THREAD_LOCAL); }
 "true"                    { print_token("keyword", yytext); return(TRUE); }
 "typedef"                 { print_token("keyword", yytext); return(TYPEDEF); }
+typeid                    { print_token("keyword", yytext); return(TYPEID); }
+"typename"                { print_token("keyword", yytext); return(TYPE_NAME); }
 "union"                   { print_token("keyword", yytext); return(UNION); }
 "unsigned"                { print_token("keyword", yytext); return(UNSIGNED); }
 "using"                   { print_token("keyword", yytext); return(USING); }
 "void"                    { print_token("keyword", yytext); return(VOID); }
+"virtual"                 { print_token("keyword", yytext); return(VIRTUAL); }
 "volatile"                { print_token("keyword", yytext); return(VOLATILE); }
+"wchar_t"                 { print_token("keyword", yytext); return(WCHAR_T); }
 "while"                   { print_token("keyword", yytext); return(WHILE); }
 
 {L}({L}|{D})*             { print_token("Identifier", yytext); return(IDENTIFIER); }
 
-0[xX]{H}+{IS}?            { print_token("Literal", yytext); return(NUMBER); }
-0[oO][0-7]+{IS}?          { print_token("Literal", yytext); return(NUMBER); }
-0[bB][0-1]+{IS}?          { print_token("Literal", yytext); return(NUMBER); }
-{D}+{IS}?                 { print_token("Literal", yytext); return(NUMBER); }
-L?'(\\.|[^\\'])+'         { print_token("Literal", yytext); return(LITERAL); }
+0[xX]{H}+{IS}?            { print_token("Literal", yytext); return(CONSTANT); }
+0[oO][0-7]+{IS}?          { print_token("Literal", yytext); return(CONSTANT); }
+0[bB][0-1]+{IS}?          { print_token("Literal", yytext); return(CONSTANT); }
+{D}+{IS}?                 { print_token("Literal", yytext); return(CONSTANT); }
+L?'(\\.|[^\\'])+'         { print_token("Literal", yytext); return(CHAR_LITERAL); }
 {D}+{E}{FS}?              { print_token("Literal", yytext); return(DECIMAL); }
 {D}*"."{D}+({E})?{FS}?    { print_token("Literal", yytext); return(DECIMAL); }
 {D}+"."{D}*({E})?{FS}?    { print_token("Literal", yytext); return(DECIMAL); }
-L?\"(\\.|[^\\"\n])*\"     { print_token("Literal", yytext); return(LITERAL); }
+L?\"(\\.|[^\\"\n])*\"     { print_token("Literal", yytext); return(STRING_LITERAL); }
 
 "..."                     { print_token("ELLIPSIS", yytext); return(ELLIPSIS); }
 "::"                      { print_token("SCOPE_RESOLUTION", yytext); return(SCOPE_RESOLUTION); }
