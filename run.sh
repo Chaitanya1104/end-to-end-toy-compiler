@@ -9,5 +9,4 @@ do
     echo "Running lexer on $filename"
     ./parser < "$file" > "../output/$filename.txt"
 done
-
-
+make clean
