@@ -98,6 +98,7 @@ WS          [ \t\r]+
 "typename"                { print_token("keyword", yytext); yylval.strval = yytext; return(TYPE_NAME); }
 "union"                   { print_token("keyword", yytext); yylval.strval = yytext; return(UNION); }
 "unsigned"                { print_token("keyword", yytext); yylval.strval = yytext; return(UNSIGNED); }
+"until"                   { print_token("keyword", yytext); yylval.strval = yytext; return(UNTIL); }
 "using"                   { print_token("keyword", yytext); yylval.strval = yytext; return(USING); }
 "void"                    { print_token("keyword", yytext); yylval.strval = yytext; return(VOID); }
 "virtual"                 { print_token("keyword", yytext); yylval.strval = yytext; return(VIRTUAL); }

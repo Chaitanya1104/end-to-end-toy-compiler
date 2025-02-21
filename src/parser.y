@@ -65,7 +65,7 @@ vector<char*> identifiers;
 %token <strval> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
 %token <strval> DO DOUBLE DYNAMIC_CAST ELSE ENUM EXPLICIT EXPORT EXTERN FALSE FLOAT FOR FRIEND GOTO IF INLINE INT LONG MUTABLE NAMESPACE NEW NOEXCEPT NULLPTR OPERATOR
 %token <strval> PRIVATE PROTECTED PUBLIC REGISTER REINTERPRET_CAST RETURN SHORT SIGNED SIZEOF STATIC STATIC_ASSERT STATIC_CAST STRUCT SWITCH TEMPLATE
-%token <strval> THIS THREAD_LOCAL TRUE TYPEDEF TYPEID TYPE_NAME UNION UNSIGNED USING VOID VIRTUAL VOLATILE WCHAR_T WHILE
+%token <strval> THIS THREAD_LOCAL TRUE TYPEDEF TYPEID TYPE_NAME UNION UNSIGNED USING VOID VIRTUAL VOLATILE WCHAR_T WHILE UNTIL
 
 %token <strval> CONSTANT CHAR_LITERAL STRING_LITERAL DECIMAL 
 
@@ -390,6 +390,7 @@ type_specifier
     | DOUBLE                { $$ = strdup("double");currentType = "double";}
     | SIGNED                { $$ = strdup("signed");currentType = "signed";}
     | UNSIGNED              { $$ = strdup("unsigned");currentType = "unsigned";}
+	| BOOL					{ $$ = strdup("bool");currentType = "bool";	}
     | struct_or_union_specifier  {$$ = strdup($1);currentType = $1;} 
     | enum_specifier  {$$ = strdup($1);currentType = $1;}                 
     ;
@@ -606,7 +607,8 @@ iteration_statement
 	| FOR '(' expression_statement expression_statement ')' statement
 	| FOR '(' expression_statement expression_statement expression ')' statement
 	| FOR '(' declaration expression_statement ')' statement
-	| FOR '(' declaration expression_statement expression ')' statement	
+	| FOR '(' declaration expression_statement expression ')' statement
+	| UNTIL '(' expression ')' statement 
 	;
 
 jump_statement

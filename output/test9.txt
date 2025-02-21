@@ -46,6 +46,34 @@ LEFT_PARENTHESIS          (
 Identifier                num                      
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                i                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+keyword                   until                    
+LEFT_PARENTHESIS          (                        
+Identifier                i                        
+EQUALITY_OPERATOR         ==                       
+Literal                   5                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "%d\n"                   
+COMMA                     ,                        
+Identifier                i                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                hijima                   
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+Identifier                i                        
+INCREMENT_OPERATOR        ++                       
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
 Literal                   "Factorial of %d is %d\n"
@@ -71,6 +99,8 @@ n                         int
 factorial                 function/procedure with return type int
 num                       int                      
 result                    int                      
+i                         int                      
+hijima                    int                      
 main                      function/procedure with return type int
 ------------------------------------------------------
 
