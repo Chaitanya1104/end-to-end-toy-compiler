@@ -22,7 +22,6 @@ SEMICOLON                 ;
 keyword                   return                   
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: func 
 keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
@@ -135,7 +134,6 @@ keyword                   return
 Literal                   0                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: main
 ------------------------------------------------------
 
 

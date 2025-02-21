@@ -31,6 +31,10 @@ void insertFuncSymbol(const string &name, const string &type) {
 	if(!type.empty())symbolTable.push_back(make_pair(name,"function/procedure with return type " +type));
 }
 
+void insertEnumSymbol(const string &name) {
+	symbolTable.push_back(make_pair(name,"enum"));
+}
+
 string currentType;
 string ptr = "";
 vector<char*> identifiers;
@@ -371,7 +375,7 @@ type_specifier
     | SIGNED                { $$ = strdup("signed");currentType = "signed";}
     | UNSIGNED              { $$ = strdup("unsigned");currentType = "unsigned";}
     | struct_or_union_specifier  {$$ = strdup($1);currentType = $1;} 
-    | enum_specifier                    
+    | enum_specifier  {$$ = strdup($1);currentType = $1;}                 
     ;
 
 struct_or_union_specifier
@@ -413,20 +417,37 @@ struct_declarator
 	;
 
 enum_specifier
-	: ENUM '{' enumerator_list '}'
-	| ENUM IDENTIFIER '{' enumerator_list '}'
-	| ENUM IDENTIFIER
-	;
+    : ENUM '{' enumerator_list '}' { 
+        asprintf(&$$, "enum { %s }", $3); 
+    }
+    | ENUM IDENTIFIER '{' enumerator_list '}' { 
+        insertEnumSymbol($2); 
+        asprintf(&$$, "enum %s { %s }", $2, $4);
+    }
+    | ENUM IDENTIFIER { 
+        insertEnumSymbol($2); 
+        asprintf(&$$, "enum %s", $2);
+    }
+    ;
 
 enumerator_list
-	: enumerator
-	| enumerator_list ',' enumerator
-	;
+    : enumerator { asprintf(&$$, "%s", $1); }
+    | enumerator_list ',' enumerator { 
+        asprintf(&$$, "%s, %s", $1, $3); 
+    }
+    ;
 
 enumerator
-	: IDENTIFIER
-	| IDENTIFIER '=' constant_expression
-	;
+    : IDENTIFIER { 
+        insertSymbol($1, strdup("enum_constant")); 
+        asprintf(&$$, "%s", $1);
+    }
+    | IDENTIFIER '=' constant_expression { 
+        insertSymbol($1, strdup("enum_constant"));
+        asprintf(&$$, "%s = %s", $1, $3);
+    }
+    ;
+
 
 type_qualifier
 	: CONST
@@ -593,13 +614,11 @@ external_declaration
 
 function_definition
 	: declaration_specifiers declarator declaration_list compound_statement {
-		insertFuncSymbol($2,$1); printf("Function definition: %s\n", $2);
+		insertFuncSymbol($2,$1); 
 	}
 	| declaration_specifiers declarator compound_statement{
-		insertFuncSymbol($2,$1); printf("Function definition: %s\n", $2);
+		insertFuncSymbol($2,$1); 
 	}
-	| declarator declaration_list compound_statement
-	| declarator compound_statement
 	;
 
 declaration_list

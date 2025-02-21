@@ -35,6 +35,10 @@ Identifier                a
 ADD_ASSIGN                +=                       
 Identifier                b                        
 SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                ggggg                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
 RIGHT_BRACE               }                        
 keyword                   int                      
 Identifier                a                        
@@ -43,8 +47,16 @@ Identifier                b
 COMMA                     ,                        
 Identifier                c                        
 SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                hiko                     
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: main
 ------------------------------------------------------
 
 
@@ -56,8 +68,10 @@ Lexeme                    Token_type
 a                         int                      
 i                         int                      
 b                         int                      
+ggggg                     int                      
 a                         int                      
 b                         int                      
 c                         int                      
+hiko                      int array array          
 main                      function/procedure with return type int
 ------------------------------------------------------

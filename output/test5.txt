@@ -19,7 +19,6 @@ Literal                   "Inside static function\n"
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: staticFunction
 keyword                   void                     
 Identifier                testStaticLocal          
 LEFT_PARENTHESIS          (                        
@@ -42,7 +41,6 @@ Identifier                counter
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: testStaticLocal
 keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
@@ -68,7 +66,6 @@ keyword                   return
 Literal                   0                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Function definition: main
 ------------------------------------------------------
 
 

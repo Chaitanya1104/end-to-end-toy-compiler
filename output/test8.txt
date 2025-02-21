@@ -1,0 +1,65 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+keyword                   int                      
+Identifier                a                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+Identifier                ptr1                     
+ASSIGNMENT_OPERATOR       =                        
+BITWISE_AND               &                        
+Identifier                a                        
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+Identifier                ptr2                     
+ASSIGNMENT_OPERATOR       =                        
+BITWISE_AND               &                        
+Identifier                ptr1                     
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+Identifier                ptr3                     
+ASSIGNMENT_OPERATOR       =                        
+BITWISE_AND               &                        
+Identifier                ptr2                     
+SEMICOLON                 ;                        
+keyword                   void                     
+Identifier                fun                      
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+Identifier                p                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
+Identifier                p                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   20                       
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+a                         int                      
+ptr1                      int*                     
+ptr2                      int**                    
+ptr3                      int***                   
+p                         int                      
+fun                       function/procedure with return type void
+------------------------------------------------------

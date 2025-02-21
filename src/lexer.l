@@ -94,7 +94,7 @@ WS          [ \t\r]+
 "thread_local"            { print_token("keyword", yytext); yylval.strval = yytext; return(THREAD_LOCAL); }
 "true"                    { print_token("keyword", yytext); yylval.strval = yytext; return(TRUE); }
 "typedef"                 { print_token("keyword", yytext); yylval.strval = yytext; return(TYPEDEF); }
-typeid                    { print_token("keyword", yytext); yylval.strval = yytext; return(TYPEID); }
+"typeid"                   { print_token("keyword", yytext); yylval.strval = yytext; return(TYPEID); }
 "typename"                { print_token("keyword", yytext); yylval.strval = yytext; return(TYPE_NAME); }
 "union"                   { print_token("keyword", yytext); yylval.strval = yytext; return(UNION); }
 "unsigned"                { print_token("keyword", yytext); yylval.strval = yytext; return(UNSIGNED); }

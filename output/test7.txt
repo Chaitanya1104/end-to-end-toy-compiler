@@ -1,0 +1,35 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+keyword                   union                    
+Identifier                Value                    
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                x                        
+SEMICOLON                 ;                        
+keyword                   double                   
+Identifier                y                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   union                    
+Identifier                Value                    
+Identifier                v1                       
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   10                       
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+x                         int                      
+y                         double                   
+Value                     union                    
+v1                        union Value              
+------------------------------------------------------

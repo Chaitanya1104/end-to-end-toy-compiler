@@ -33,8 +33,8 @@ Command line inpute
 public, private and protected keywords 
 typedef
 Reference   //try easy
-enum, union //easy 
+enum, union //easy                        ------------done
 File manipulation 
 until loop
-Multi-level pointers // try easy
-Multi-dimensional arrays //easy
+Multi-level pointers // try easy          ------------done
+Multi-dimensional arrays //easy           ------------done

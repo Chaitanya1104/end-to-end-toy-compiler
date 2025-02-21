@@ -1,0 +1,118 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+keyword                   enum                     
+Identifier                Color                    
+LEFT_BRACE                {                        
+Identifier                RED                      
+COMMA                     ,                        
+Identifier                GREEN                    
+COMMA                     ,                        
+Identifier                BLUE                     
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Size                     
+LEFT_BRACE                {                        
+Identifier                SMALL                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+COMMA                     ,                        
+Identifier                MEDIUM                   
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+COMMA                     ,                        
+Identifier                LARGE                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Color                    
+Identifier                myColor                  
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Size                     
+Identifier                mySize                   
+ASSIGNMENT_OPERATOR       =                        
+Identifier                MEDIUM                   
+SEMICOLON                 ;                        
+keyword                   struct                   
+Identifier                Shirt                    
+LEFT_BRACE                {                        
+keyword                   enum                     
+Identifier                Size                     
+Identifier                size                     
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                brand                    
+LEFT_BRACKET              [                        
+Literal                   20                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Status                   
+LEFT_BRACE                {                        
+Identifier                SUCCESS                  
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+COMMA                     ,                        
+Identifier                FAILURE                  
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+COMMA                     ,                        
+Identifier                ERROR                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Days                     
+LEFT_BRACE                {                        
+Identifier                MONDAY                   
+COMMA                     ,                        
+Identifier                TUESDAY                  
+COMMA                     ,                        
+Identifier                WEDNESDAY                
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+COMMA                     ,                        
+Identifier                THURSDAY                 
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+RED                       enum_constant            
+GREEN                     enum_constant            
+BLUE                      enum_constant            
+Color                     enum                     
+SMALL                     enum_constant            
+MEDIUM                    enum_constant            
+LARGE                     enum_constant            
+Size                      enum                     
+Color                     enum                     
+myColor                   enum Color               
+Size                      enum                     
+mySize                    enum Size                
+Size                      enum                     
+size                      enum Size                
+brand                     char array               
+Shirt                     struct                   
+SUCCESS                   enum_constant            
+FAILURE                   enum_constant            
+ERROR                     enum_constant            
+Status                    enum                     
+MONDAY                    enum_constant            
+TUESDAY                   enum_constant            
+WEDNESDAY                 enum_constant            
+THURSDAY                  enum_constant            
+Days                      enum                     
+------------------------------------------------------
