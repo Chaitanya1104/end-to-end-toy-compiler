@@ -21,7 +21,10 @@ vector<pair<string, string>> symbolTable;
 
 // Function to insert a symbol into the symbol table
 void insertSymbol(const string &name, const string &type) {
-    if(!type.empty())symbolTable.push_back(make_pair(name, type));
+	// for(auto &name : identifiers){
+    	symbolTable.push_back(make_pair(name, type));
+	// }
+	// identifiers.clear();
 }
 
 void insertFuncSymbol(const string &name, const string &type) {
@@ -30,6 +33,7 @@ void insertFuncSymbol(const string &name, const string &type) {
 
 string currentType;
 string ptr = "";
+vector<char*> identifiers;
 %}
 
 %define parse.error verbose
@@ -141,12 +145,13 @@ string ptr = "";
 %type <strval> type_qualifier_list
 %type <strval> initializer_list
 %type <strval> assignment_operator
+
 %start translation_unit
 %%
 
 primary_expression
 	: IDENTIFIER {
-		$$ = strdup($1);
+		$$ = strdup($1); 
 	}
 	| CONSTANT {
 		$$ = strdup($1);
@@ -325,8 +330,8 @@ declaration
 	;
 
 declaration_specifiers
-	: storage_class_specifier declaration_specifiers {printf("Declaration specifier: %s\n", $1);}
-	| storage_class_specifier {printf("Declaration specifier: %s\n", $1);}
+	: storage_class_specifier declaration_specifiers { asprintf(&$$, "%s %s", $1, $2);}
+	| storage_class_specifier {}
 	| type_specifier {
 		$$ = $1;
 	}
@@ -350,7 +355,7 @@ init_declarator
 storage_class_specifier
 	: TYPEDEF
 	| EXTERN
-	| STATIC {printf("Storage class specifier: %s\n", $1);}
+	| STATIC { $$=strdup($1);}
 	| AUTO
 	| REGISTER
 	;
@@ -365,46 +370,46 @@ type_specifier
     | DOUBLE                { $$ = strdup("double");currentType = "double";}
     | SIGNED                { $$ = strdup("signed");currentType = "signed";}
     | UNSIGNED              { $$ = strdup("unsigned");currentType = "unsigned";}
-    | struct_or_union_specifier  {  } // Propagate from struct/union
+    | struct_or_union_specifier  {$$ = strdup($1);currentType = $1;} 
     | enum_specifier                    
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' 
-    | struct_or_union '{' struct_declaration_list '}'            
-    | struct_or_union IDENTIFIER                               
+    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' {insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);}
+    | struct_or_union '{' struct_declaration_list '}'   {asprintf(&$$,"%s { %s }",$1,$3);}         
+    | struct_or_union IDENTIFIER                 		{asprintf(&$$,"%s %s",$1,$2);}              
     ;
 
 struct_or_union
-	: STRUCT 
-	| UNION  
+	: STRUCT { $$ = strdup($1);}
+	| UNION  { $$ = strdup($1);}
 	;
 
 struct_declaration_list
-	: struct_declaration
-	| struct_declaration_list struct_declaration
+	: struct_declaration {asprintf(&$$,"%s",$1);}
+	| struct_declaration_list struct_declaration {asprintf(&$$,"%s %s",$1,$2);}
 	;
 
 struct_declaration
-	: specifier_qualifier_list struct_declarator_list ';'
+	: specifier_qualifier_list struct_declarator_list ';' {asprintf(&$$,"%s %s;",$1,$2);}
 	;
 
 specifier_qualifier_list
-	: type_specifier specifier_qualifier_list
-	| type_specifier
-	| type_qualifier specifier_qualifier_list
-	| type_qualifier
+	: type_specifier specifier_qualifier_list {asprintf(&$$,"%s %s",$1,$2);}
+	| type_specifier						  { $$ = strdup($1);}
+	| type_qualifier specifier_qualifier_list {asprintf(&$$,"%s %s",$1,$2);}
+	| type_qualifier						  { $$ = strdup($1);}
 	;
 
 struct_declarator_list
-	: struct_declarator
-	| struct_declarator_list ',' struct_declarator
+	: struct_declarator								 { $$ = strdup($1);}
+	| struct_declarator_list ',' struct_declarator   { asprintf(&$$,"%s , %s",$1,$3);}
 	;
 
 struct_declarator
-	: declarator
-	| ':' constant_expression
-	| declarator ':' constant_expression
+	: declarator { $$ = strdup($1);insertSymbol($1,currentType);}
+	| ':' constant_expression {asprintf(&$$,": %s",$2);}
+	| declarator ':' constant_expression {asprintf(&$$,"%s : %s",$1,$3);}
 	;
 
 enum_specifier
@@ -429,7 +434,7 @@ type_qualifier
 	;
 
 declarator
-	: pointer direct_declarator{printf("Declarator: %s\n", $2); $$ = $2;currentType= currentType+ptr;}
+	: pointer direct_declarator{ $$ = strdup($2);currentType= currentType+ptr;}
 	| direct_declarator {
 		$$ = strdup($1);
 	}
@@ -439,12 +444,12 @@ direct_declarator
 	: IDENTIFIER        {
 		$$ = strdup($1);
     }
-	| '(' declarator ')' {$$ = $2;}
-	| direct_declarator '[' constant_expression ']' {currentType = currentType + " array";}
-	| direct_declarator '[' ']'
-	| direct_declarator '(' parameter_type_list ')'
-	| direct_declarator '(' identifier_list ')'
-	| direct_declarator '(' ')'
+	| '(' declarator ')' {$$ = strdup($2);}
+	| direct_declarator '[' constant_expression ']' {currentType = currentType + " array";asprintf(&$$,"%s",$1);}
+	| direct_declarator '[' ']' {asprintf(&$$,"%s []",$1);}
+	| direct_declarator '(' parameter_type_list ')' {asprintf(&$$,"%s ",$1);}
+	| direct_declarator '(' identifier_list ')'     {asprintf(&$$,"%s",$1);}
+	| direct_declarator '(' ')'						  {asprintf(&$$,"%s",$1);}
 	;
 
 
@@ -472,7 +477,7 @@ parameter_list
 	;
 
 parameter_declaration
-	: declaration_specifiers declarator
+	: declaration_specifiers declarator {insertSymbol($2,$1);}
 	| declaration_specifiers abstract_declarator
 	| declaration_specifiers
 	;
@@ -544,6 +549,7 @@ block_item_list
 block_item
 	: declaration
 	| statement
+	| error  { yyerrok; }
 	;
 
 expression_statement
@@ -582,26 +588,15 @@ translation_unit
 external_declaration
 	: function_definition
 	| declaration
+	| error  { yyerrok; }
 	;
 
 function_definition
-	: STATIC declaration_specifiers declarator declaration_list compound_statement {
-		insertFuncSymbol($3,$2);
-	}
-	|STATIC declaration_specifiers declarator compound_statement{
-		insertFuncSymbol($3,$2);
-	}
-	|EXTERN declaration_specifiers declarator declaration_list compound_statement {
-		insertFuncSymbol($3,$2);
-	}
-	|EXTERN declaration_specifiers declarator compound_statement{
-		insertFuncSymbol($3,$2);
-	}
-	| declaration_specifiers declarator declaration_list compound_statement {
-		insertFuncSymbol($2,$1);
+	: declaration_specifiers declarator declaration_list compound_statement {
+		insertFuncSymbol($2,$1); printf("Function definition: %s\n", $2);
 	}
 	| declaration_specifiers declarator compound_statement{
-		insertFuncSymbol($2,$1);
+		insertFuncSymbol($2,$1); printf("Function definition: %s\n", $2);
 	}
 	| declarator declaration_list compound_statement
 	| declarator compound_statement

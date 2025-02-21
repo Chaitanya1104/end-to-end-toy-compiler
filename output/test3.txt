@@ -35,9 +35,18 @@ Identifier                Student
 MUL_OPERATOR              *                        
 Identifier                ptr                      
 ASSIGNMENT_OPERATOR       =                        
-Declarator: ptr
 BITWISE_AND               &                        
 Identifier                s1                       
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                gig                      
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   0                        
+RIGHT_BRACE               }                        
 SEMICOLON                 ;                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
@@ -61,6 +70,7 @@ keyword                   return
 Literal                   0                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
+Function definition: main
 ------------------------------------------------------
 
 
@@ -69,7 +79,11 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-s1                        int                      
-ptr                       int*                     
+id                        int                      
+name                      char array               
+Student                   struct                   
+s1                        struct Student           
+ptr                       struct Student*          
+gig                       int array                
 main                      function/procedure with return type int
 ------------------------------------------------------

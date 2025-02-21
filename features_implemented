@@ -1,6 +1,5 @@
 errors :
-1.static keywords
-2.struct not yet implemented
+
 
 
 
@@ -14,28 +13,28 @@ do while loop                             ------------done
 switch cases                              ------------done
 array (integer and char)                  ------------done
 pointers                                  ------------done
-structure                                 
-printf and scanf
+structure                                 ------------done
+printf and scanf                          ------------done              
 function call with arguments              ------------done
 goto, break and continue                  ------------done
-static keywords                           ---------func part done variable part giving syntax error
+static keywords                           ------------done
 
 
 ADVANCE FEATURES:
 
-Recursive Function call
-Class and object
+Recursive Function call               
+Class and object 
 Inheritence
-Function call with variable arguments
-Dynamic memory allocation
+Function call with variable arguments //easy
+Dynamic memory allocation 
 Lambda function
-Function pointer
-Command line inpute
-public, private and protected keywords
+Function pointer       
+Command line inpute 
+public, private and protected keywords 
 typedef
-Reference
-enum, union
-File manipulation
+Reference   //try easy
+enum, union //easy 
+File manipulation 
 until loop
-Multi-level pointers
-Multi-dimensional arrays
+Multi-level pointers // try easy
+Multi-dimensional arrays //easy

@@ -105,7 +105,7 @@ typeid                    { print_token("keyword", yytext); yylval.strval = yyte
 "wchar_t"                 { print_token("keyword", yytext); yylval.strval = yytext; return(WCHAR_T); }
 "while"                   { print_token("keyword", yytext); yylval.strval = yytext; return(WHILE); }
 
-{L}({L}|{D})*             { print_token("Identifier", yytext); yylval.strval = yytext; return(IDENTIFIER); }
+{L}({L}|{D})*             { print_token("Identifier", yytext); yylval.strval = strdup(yytext); return(IDENTIFIER); }
 
 0[xX]{H}+{IS}?            { print_token("Literal", yytext); yylval.strval = yytext; return(CONSTANT); }
 0[oO][0-7]+{IS}?          { print_token("Literal", yytext); yylval.strval = yytext; return(CONSTANT); }
@@ -158,7 +158,7 @@ L?\"(\\.|[^\\"\n])*\"     { print_token("Literal", yytext); yylval.strval = yyte
 "."                       { print_token("DOT_OPERATOR", yytext); yylval.strval = yytext; return('.'); }
 ".*"                      { print_token("MEMBER_POINTER_ACCESS", yytext); yylval.strval = yytext; return(MEMBER_POINTER_ACCESS); }
 
-("{"|"<%")                { print_token("LEFT_BRACE", yytext); yylval.strval = yytext; return('{'); }
+("{"|"<%")                { print_token("LEFT_BRACE", yytext); yylval.strval = strdup("{"); return('{'); }
 ("}"|"%>")                { print_token("RIGHT_BRACE", yytext); yylval.strval = yytext; return('}'); }
 ("["|"<:")                { print_token("LEFT_BRACKET", yytext); yylval.strval = yytext; return('['); }
 ("]"|":>")                { print_token("RIGHT_BRACKET", yytext); yylval.strval = yytext; return(']'); }

@@ -108,6 +108,7 @@ keyword                   return
 Literal                   0                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
+Function definition: main
 ------------------------------------------------------
 
 

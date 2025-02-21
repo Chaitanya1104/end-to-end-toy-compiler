@@ -5,4 +5,5 @@ int main(){
     int b =5;
     a+=b;
   }
+  int a,b,c;
 }
