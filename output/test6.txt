@@ -116,3 +116,6 @@ WEDNESDAY                 enum_constant
 THURSDAY                  enum_constant            
 Days                      enum                     
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------

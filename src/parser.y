@@ -9,7 +9,23 @@ using namespace std;
 
 extern int yylex();
 extern int yyparse();
+extern int lineno;
 void yyerror(const char *s);
+
+FILE* errorfile;
+
+void printAllErrors() {
+        if (errorfile) {
+            rewind(errorfile);
+            printf("\nError Report: \n");
+			printf("------------------------------------------------------\n");
+            char buffer[256];
+            while (fgets(buffer, sizeof(buffer), errorfile)) {
+                printf("%s", buffer);
+            }
+            fclose(errorfile); // close and delete temp file
+        }
+}
 
 // Symbol table entry
 struct Symbol {
@@ -629,10 +645,11 @@ declaration_list
 %%
 
 void yyerror(const char *s) {
-    cerr << "Syntax Error: " << s << endl;
+	fprintf(errorfile, "At line_no:%d %s\n",lineno, s);
 }
 
 int main() {
+	errorfile = tmpfile();
     printf("------------------------------------------------------\n");
     printf("%-25s %-25s\n" , "Lexeme","Token");
     printf("------------------------------------------------------\n");
@@ -647,6 +664,6 @@ int main() {
 		printf("%-25s %-25s\n", entry.first.c_str(), entry.second.c_str());
 	}
 	printf("------------------------------------------------------\n");
-
+	printAllErrors();
     return 0;
 }

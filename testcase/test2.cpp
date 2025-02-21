@@ -6,6 +6,6 @@ int a = 5;
     a+=b;
     int ggggg = 5
   }
-  int a,b,c;
+  int a,b,c
   int hiko[10][10];
 }

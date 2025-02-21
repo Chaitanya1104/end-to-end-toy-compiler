@@ -80,3 +80,6 @@ counter                   int
 testStaticLocal           function/procedure with return type void
 main                      function/procedure with return type int
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------

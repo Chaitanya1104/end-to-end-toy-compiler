@@ -63,3 +63,6 @@ ptr3                      int***
 p                         int                      
 fun                       function/procedure with return type void
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------

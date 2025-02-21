@@ -156,3 +156,6 @@ ptr                       int*
 hui                       int**                    
 main                      function/procedure with return type int
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------

@@ -86,3 +86,6 @@ ptr                       struct Student*
 gig                       int array                
 main                      function/procedure with return type int
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------

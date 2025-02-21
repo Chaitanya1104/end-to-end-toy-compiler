@@ -46,7 +46,6 @@ COMMA                     ,
 Identifier                b                        
 COMMA                     ,                        
 Identifier                c                        
-SEMICOLON                 ;                        
 keyword                   int                      
 Identifier                hiko                     
 LEFT_BRACKET              [                        
@@ -75,3 +74,8 @@ c                         int
 hiko                      int array array          
 main                      function/procedure with return type int
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
+At line_no:8 syntax error, unexpected '}', expecting ',' or ';'
+At line_no:10 syntax error, unexpected INT, expecting ',' or ';'

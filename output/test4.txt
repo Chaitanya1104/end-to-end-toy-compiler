@@ -119,3 +119,6 @@ Lexeme                    Token_type
 i                         int                      
 main                      function/procedure with return type int
 ------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
