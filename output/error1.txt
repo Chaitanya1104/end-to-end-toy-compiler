@@ -1,6 +1,27 @@
 ------------------------------------------------------
-Token                     Token_type               
+Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   static                   
+keyword                   void                     
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                a                        
+COMMA                     ,                        
+keyword                   int                      
+Identifier                b                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                c                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                a                        
+ADD_OPERATOR              +                        
+Identifier                b                        
+SEMICOLON                 ;                        
+keyword                   return                   
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
 keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
@@ -89,20 +110,24 @@ keyword                   int
 MUL_OPERATOR              *                        
 Identifier                ptr                      
 ASSIGNMENT_OPERATOR       =                        
+Declarator: ptr
 BITWISE_AND               &                        
 Identifier                b                        
 SEMICOLON                 ;                        
 keyword                   int                      
+MUL_OPERATOR              *                        
+MUL_OPERATOR              *                        
 Identifier                hui                      
 ASSIGNMENT_OPERATOR       =                        
-MUL_OPERATOR              *                        
+Declarator: hui
+BITWISE_AND               &                        
 Identifier                ptr                      
 SEMICOLON                 ;                        
-Identifier                hui                      
+Identifier                ptr                      
 ASSIGNMENT_OPERATOR       =                        
 MUL_OPERATOR              *                        
 LEFT_PARENTHESIS          (                        
-Identifier                ptr                      
+Identifier                hui                      
 ADD_OPERATOR              +                        
 Literal                   1                        
 RIGHT_PARENTHESIS         )                        
@@ -111,4 +136,23 @@ keyword                   return
 Literal                   0                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+c                         int                      
+func                      function/procedure with return type void
+a                         int                      
+b                         int                      
+i                         int                      
+c                         double                   
+hi                        int array                
+name                      char array               
+ptr                       int*                     
+hui                       int**                    
+main                      function/procedure with return type int
 ------------------------------------------------------

@@ -1,71 +1,52 @@
 ------------------------------------------------------
-Token                     Token_type               
+Lexeme                    Token                    
 ------------------------------------------------------
-keyword                   struct                   
-Identifier                Person                   
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                age                      
-SEMICOLON                 ;                        
-keyword                   char                     
-Identifier                name                     
-LEFT_BRACKET              [                        
-Literal                   20                       
-RIGHT_BRACKET             ]                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
-keyword                   void                     
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
 keyword                   int                      
 Identifier                a                        
-COMMA                     ,                        
-keyword                   int                      
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                a                        
-ADD_ASSIGN                +=                       
-Identifier                b                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
 SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
 keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-keyword                   struct                   
-Identifier                Person                   
-Identifier                p1                       
-ASSIGNMENT_OPERATOR       =                        
-LEFT_BRACE                {                        
-Literal                   20                       
-COMMA                     ,                        
-Literal                   "ALice"                  
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
+keyword                   for                      
+LEFT_PARENTHESIS          (                        
 keyword                   int                      
-Identifier                a                        
+Identifier                i                        
 ASSIGNMENT_OPERATOR       =                        
-Literal                   5                        
-SEMICOLON                 ;                        
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-COMMA                     ,                        
-Literal                   5                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-COMMA                     ,                        
-Identifier                a                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   return                   
 Literal                   0                        
 SEMICOLON                 ;                        
+Identifier                i                        
+LESS_THAN                 <                        
+Literal                   10                       
+SEMICOLON                 ;                        
+Identifier                i                        
+INCREMENT_OPERATOR        ++                       
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                b                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+SEMICOLON                 ;                        
+Identifier                a                        
+ADD_ASSIGN                +=                       
+Identifier                b                        
+SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
+RIGHT_BRACE               }                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+a                         int                      
+i                         int                      
+b                         int                      
+main                      function/procedure with return type int
 ------------------------------------------------------

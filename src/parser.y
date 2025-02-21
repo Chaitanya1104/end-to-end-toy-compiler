@@ -1,48 +1,164 @@
 %{
 #include <iostream>
 #include <cstdlib>
+#include <cstring>
 #include <cstdio>
+#include <vector>
+#include <string>
 using namespace std;
 
 extern int yylex();
 extern int yyparse();
 void yyerror(const char *s);
+
+// Symbol table entry
+struct Symbol {
+    string type;
+};
+
+// Symbol table
+vector<pair<string, string>> symbolTable;
+
+// Function to insert a symbol into the symbol table
+void insertSymbol(const string &name, const string &type) {
+    if(!type.empty())symbolTable.push_back(make_pair(name, type));
+}
+
+void insertFuncSymbol(const string &name, const string &type) {
+	if(!type.empty())symbolTable.push_back(make_pair(name,"function/procedure with return type " +type));
+}
+
+string currentType;
+string ptr = "";
 %}
 
+%define parse.error verbose
+
+%union {
+	int intval;
+	char* strval; 
+}
+%token <strval> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
+%token <strval> DO DOUBLE DYNAMIC_CAST ELSE ENUM EXPLICIT EXPORT EXTERN FALSE FLOAT FOR FRIEND GOTO IF INLINE INT LONG MUTABLE NAMESPACE NEW NOEXCEPT NULLPTR OPERATOR
+%token <strval> PRIVATE PROTECTED PUBLIC REGISTER REINTERPRET_CAST RETURN SHORT SIGNED SIZEOF STATIC STATIC_ASSERT STATIC_CAST STRUCT SWITCH TEMPLATE
+%token <strval> THIS THREAD_LOCAL TRUE TYPEDEF TYPEID TYPE_NAME UNION UNSIGNED USING VOID VIRTUAL VOLATILE WCHAR_T WHILE
+
+%token <strval> CONSTANT CHAR_LITERAL STRING_LITERAL DECIMAL 
+
+%token <strval> ELLIPSIS SCOPE_RESOLUTION LEFT_OP RIGHT_OP ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN
+%token <strval> XOR_ASSIGN AND_ASSIGN OR_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN EQ_OP NE_OP LE_OP GE_OP AND_OP OR_OP
+%token <strval> INC_OP DEC_OP PTR_OP
+%token <strval> POINTER_MEMBER_ACCESS MEMBER_POINTER_ACCESS 
+
+%token <strval> '<' '>' '=' '+' '-' '*' '/' '%' '^' '~' '&' '|' '!' '?' '.' ',' ';' ':' '(' ')' '{' '}' '[' ']'
+
+%token <strval> IDENTIFIER
 
 
-%token ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
-%token DO DOUBLE DYNAMIC_CAST ELSE ENUM EXPLICIT EXPORT EXTERN FALSE FLOAT FOR FRIEND GOTO IF INLINE INT LONG MUTABLE NAMESPACE NEW NOEXCEPT NULLPTR OPERATOR
-%token PRIVATE PROTECTED PUBLIC REGISTER REINTERPRET_CAST RETURN SHORT SIGNED SIZEOF STATIC STATIC_ASSERT STATIC_CAST STRUCT SWITCH TEMPLATE
-%token  THIS THREAD_LOCAL TRUE TYPEDEF TYPEID TYPE_NAME UNION UNSIGNED USING VOID VIRTUAL VOLATILE WCHAR_T WHILE
-
-%token IDENTIFIER CONSTANT CHAR_LITERAL STRING_LITERAL DECIMAL 
-
-%token ELLIPSIS SCOPE_RESOLUTION LEFT_OP RIGHT_OP ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN
-%token XOR_ASSIGN AND_ASSIGN OR_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN EQ_OP NE_OP LE_OP GE_OP AND_OP OR_OP
-%token INC_OP DEC_OP PTR_OP
-%token POINTER_MEMBER_ACCESS MEMBER_POINTER_ACCESS 
-
-%token '<' '>' '=' '+' '-' '*' '/' '%' '^' '~' '&' '|' '!' '?' '.' ',' ';' ':' '(' ')' '{' '}' '[' ']'
-
-
+%left ','
+%right '=' ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN XOR_ASSIGN OR_ASSIGN
+%right '?' ':'
+%left OR_OP
+%left AND_OP
+%left '|'
+%left '^'
+%left '&'
+%left EQ_OP NE_OP
+%left '<' '>' LE_OP GE_OP
+%left LEFT_OP RIGHT_OP
+%left '+' '-'
+%left '*' '/' '%'
+%right INC_OP DEC_OP '!' '~'
+%left PTR_OP '.' // Member access (-> and .)
+%left '(' ')' '[' ']' // Function calls, array subscripts
+%left SCOPE_RESOLUTION // ::
+%left MEMBER_POINTER_ACCESS POINTER_MEMBER_ACCESS // -> and .
 
 %nonassoc THEN
 %nonassoc ELSE
 
-
+%type <strval> type_specifier  
+%type <strval> declarator
+%type <strval> struct_or_union_specifier
+%type <strval> direct_declarator
+%type <strval> struct_or_union
+%type <strval> enum_specifier
+%type <strval> pointer
+%type <strval> declaration
+%type <strval> declaration_specifiers
+%type <strval> init_declarator_list
+%type <strval> storage_class_specifier
+%type <strval> type_qualifier
+%type <strval> init_declarator
+%type <strval> initializer
+%type <strval> assignment_expression
+%type <strval> conditional_expression
+%type <strval> expression
+%type <strval> constant_expression
+%type <strval> primary_expression
+%type <strval> postfix_expression
+%type <strval> argument_expression_list
+%type <strval> unary_expression
+%type <strval> unary_operator
+%type <strval> cast_expression
+%type <strval> multiplicative_expression
+%type <strval> additive_expression
+%type <strval> shift_expression
+%type <strval> relational_expression
+%type <strval> equality_expression
+%type <strval> and_expression
+%type <strval> exclusive_or_expression
+%type <strval> inclusive_or_expression
+%type <strval> logical_and_expression
+%type <strval> logical_or_expression
+%type <strval> declaration_list
+%type <strval> statement
+%type <strval> labeled_statement
+%type <strval> compound_statement
+%type <strval> block_item_list
+%type <strval> block_item
+%type <strval> expression_statement
+%type <strval> selection_statement
+%type <strval> iteration_statement
+%type <strval> jump_statement
+%type <strval> translation_unit
+%type <strval> external_declaration
+%type <strval> function_definition
+%type <strval> parameter_type_list
+%type <strval> parameter_list
+%type <strval> parameter_declaration
+%type <strval> identifier_list
+%type <strval> type_name
+%type <strval> abstract_declarator
+%type <strval> direct_abstract_declarator
+%type <strval> struct_declaration_list
+%type <strval> struct_declaration
+%type <strval> specifier_qualifier_list
+%type <strval> struct_declarator_list
+%type <strval> struct_declarator
+%type <strval> enumerator_list
+%type <strval> enumerator
+%type <strval> type_qualifier_list
+%type <strval> initializer_list
+%type <strval> assignment_operator
 %start translation_unit
 %%
 
 primary_expression
-	: IDENTIFIER
-	| CONSTANT
+	: IDENTIFIER {
+		$$ = strdup($1);
+	}
+	| CONSTANT {
+		$$ = strdup($1);
+	}
 	| STRING_LITERAL
 	| '(' expression ')'
 	;
 
 postfix_expression
-	: primary_expression
+	: primary_expression {
+		$$ = strdup($1);
+	}
 	| postfix_expression '[' expression ']'
 	| postfix_expression '(' ')'
 	| postfix_expression '(' argument_expression_list ')'
@@ -58,7 +174,9 @@ argument_expression_list
 	;
 
 unary_expression
-	: postfix_expression
+	: postfix_expression {
+		$$ = strdup($1);
+	}
 	| INC_OP unary_expression
 	| DEC_OP unary_expression
 	| unary_operator cast_expression
@@ -76,31 +194,41 @@ unary_operator
 	;
 
 cast_expression
-	: unary_expression
+	: unary_expression {
+		$$ = strdup($1);
+	}
 	| '(' type_name ')' cast_expression
 	;
 
 multiplicative_expression
-	: cast_expression
+	: cast_expression {
+		$$ = strdup($1);
+	}
 	| multiplicative_expression '*' cast_expression
 	| multiplicative_expression '/' cast_expression
 	| multiplicative_expression '%' cast_expression
 	;
 
 additive_expression
-	: multiplicative_expression
+	: multiplicative_expression {
+		$$ = strdup($1);
+	}
 	| additive_expression '+' multiplicative_expression
 	| additive_expression '-' multiplicative_expression
 	;
 
 shift_expression
-	: additive_expression
+	: additive_expression {
+		$$ = strdup($1);
+	}
 	| shift_expression LEFT_OP additive_expression
 	| shift_expression RIGHT_OP additive_expression
 	;
 
 relational_expression
-	: shift_expression
+	: shift_expression {
+		$$ = strdup($1);
+	}
 	| relational_expression '<' shift_expression
 	| relational_expression '>' shift_expression
 	| relational_expression LE_OP shift_expression
@@ -108,44 +236,62 @@ relational_expression
 	;
 
 equality_expression
-	: relational_expression
+	: relational_expression {
+		$$ = strdup($1);
+	}
 	| equality_expression EQ_OP relational_expression
 	| equality_expression NE_OP relational_expression
 	;
 
 and_expression
-	: equality_expression
+	: equality_expression {
+		$$ = strdup($1);
+	}
 	| and_expression '&' equality_expression
 	;
 
 exclusive_or_expression
-	: and_expression
+	: and_expression {
+		$$ = strdup($1);
+	}
 	| exclusive_or_expression '^' and_expression
 	;
 
 inclusive_or_expression
-	: exclusive_or_expression
+	: exclusive_or_expression {
+		$$ = strdup($1);
+	}
 	| inclusive_or_expression '|' exclusive_or_expression
 	;
 
 logical_and_expression
-	: inclusive_or_expression
+	: inclusive_or_expression {
+		$$ = strdup($1);
+	}
 	| logical_and_expression AND_OP inclusive_or_expression
 	;
 
 logical_or_expression
-	: logical_and_expression
+	: logical_and_expression {
+		$$ = strdup($1);
+	}
 	| logical_or_expression OR_OP logical_and_expression
 	;
 
 conditional_expression
-	: logical_or_expression
+	: logical_or_expression {
+		$$ = strdup($1);
+	}
 	| logical_or_expression '?' expression ':' conditional_expression
 	;
 
 assignment_expression
-	: conditional_expression
-	| unary_expression assignment_operator assignment_expression
+	: conditional_expression {
+		$$ = strdup($1);
+	}
+	| unary_expression assignment_operator assignment_expression{
+        asprintf(&$$, "%s %s %s", $1, $2, $3);  // Ensure clean concatenation
+    }
 	;
 
 assignment_operator
@@ -173,13 +319,17 @@ constant_expression
 
 declaration
 	: declaration_specifiers ';'
-	| declaration_specifiers init_declarator_list ';'
+	| declaration_specifiers init_declarator_list ';' {
+		
+	}
 	;
 
 declaration_specifiers
-	: storage_class_specifier
-	| storage_class_specifier declaration_specifiers
-	| type_specifier
+	: storage_class_specifier declaration_specifiers {printf("Declaration specifier: %s\n", $1);}
+	| storage_class_specifier {printf("Declaration specifier: %s\n", $1);}
+	| type_specifier {
+		$$ = $1;
+	}
 	| type_specifier declaration_specifiers
 	| type_qualifier
 	| type_qualifier declaration_specifiers
@@ -191,42 +341,43 @@ init_declarator_list
 	;
 
 init_declarator
-	: declarator
-	| declarator '=' initializer
+	: declarator {insertSymbol($1,currentType);}
+	| declarator '=' initializer {
+		insertSymbol($1,currentType);
+	}
 	;
 
 storage_class_specifier
 	: TYPEDEF
 	| EXTERN
-	| STATIC
+	| STATIC {printf("Storage class specifier: %s\n", $1);}
 	| AUTO
 	| REGISTER
 	;
 
 type_specifier
-	: VOID
-	| CHAR
-	| SHORT
-	| INT
-	| LONG
-	| FLOAT
-	| DOUBLE
-	| SIGNED
-	| UNSIGNED
-	| struct_or_union_specifier
-	| enum_specifier
-	| TYPE_NAME
-	;
+    : VOID                  { $$ = strdup("void");currentType = "void";}
+    | CHAR                  { $$ = strdup("char");currentType = "char";}
+	| SHORT                 { $$ = strdup("short");currentType = "short";}
+    | INT                   { $$ = strdup("int");currentType = "int";}
+    | LONG                  { $$ = strdup("long");currentType = "long";}	
+    | FLOAT                 { $$ = strdup("float");currentType = "float";}	
+    | DOUBLE                { $$ = strdup("double");currentType = "double";}
+    | SIGNED                { $$ = strdup("signed");currentType = "signed";}
+    | UNSIGNED              { $$ = strdup("unsigned");currentType = "unsigned";}
+    | struct_or_union_specifier  {  } // Propagate from struct/union
+    | enum_specifier                    
+    ;
 
 struct_or_union_specifier
-	: struct_or_union IDENTIFIER '{' struct_declaration_list '}'
-	| struct_or_union '{' struct_declaration_list '}'
-	| struct_or_union IDENTIFIER
-	;
+    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' 
+    | struct_or_union '{' struct_declaration_list '}'            
+    | struct_or_union IDENTIFIER                               
+    ;
 
 struct_or_union
-	: STRUCT
-	| UNION
+	: STRUCT 
+	| UNION  
 	;
 
 struct_declaration_list
@@ -278,22 +429,27 @@ type_qualifier
 	;
 
 declarator
-	: pointer direct_declarator
-	| direct_declarator
+	: pointer direct_declarator{printf("Declarator: %s\n", $2); $$ = $2;currentType= currentType+ptr;}
+	| direct_declarator {
+		$$ = strdup($1);
+	}
 	;
 
 direct_declarator
-	: IDENTIFIER
-	| '(' declarator ')'
-	| direct_declarator '[' constant_expression ']'
+	: IDENTIFIER        {
+		$$ = strdup($1);
+    }
+	| '(' declarator ')' {$$ = $2;}
+	| direct_declarator '[' constant_expression ']' {currentType = currentType + " array";}
 	| direct_declarator '[' ']'
 	| direct_declarator '(' parameter_type_list ')'
 	| direct_declarator '(' identifier_list ')'
 	| direct_declarator '(' ')'
 	;
 
+
 pointer
-	: '*'
+	: '*' {ptr += "*";}
 	| '*' type_qualifier_list
 	| '*' pointer
 	| '*' type_qualifier_list pointer
@@ -322,7 +478,7 @@ parameter_declaration
 	;
 
 identifier_list
-	: IDENTIFIER
+	: IDENTIFIER 
 	| identifier_list ',' IDENTIFIER
 	;
 
@@ -350,7 +506,7 @@ direct_abstract_declarator
 	;
 
 initializer
-	: assignment_expression
+	: assignment_expression { $$ = strdup($1); }
 	| '{' initializer_list '}'
 	| '{' initializer_list ',' '}'
 	;
@@ -429,8 +585,24 @@ external_declaration
 	;
 
 function_definition
-	: declaration_specifiers declarator declaration_list compound_statement
-	| declaration_specifiers declarator compound_statement
+	: STATIC declaration_specifiers declarator declaration_list compound_statement {
+		insertFuncSymbol($3,$2);
+	}
+	|STATIC declaration_specifiers declarator compound_statement{
+		insertFuncSymbol($3,$2);
+	}
+	|EXTERN declaration_specifiers declarator declaration_list compound_statement {
+		insertFuncSymbol($3,$2);
+	}
+	|EXTERN declaration_specifiers declarator compound_statement{
+		insertFuncSymbol($3,$2);
+	}
+	| declaration_specifiers declarator declaration_list compound_statement {
+		insertFuncSymbol($2,$1);
+	}
+	| declaration_specifiers declarator compound_statement{
+		insertFuncSymbol($2,$1);
+	}
 	| declarator declaration_list compound_statement
 	| declarator compound_statement
 	;
@@ -448,9 +620,19 @@ void yyerror(const char *s) {
 
 int main() {
     printf("------------------------------------------------------\n");
-    printf("%-25s %-25s\n" , "Token","Token_type");
+    printf("%-25s %-25s\n" , "Lexeme","Token");
     printf("------------------------------------------------------\n");
     yyparse();
     printf("------------------------------------------------------\n");
+	printf("\n\n\n");
+	printf("Parser output: \n");
+	printf("------------------------------------------------------\n");
+	printf("%-25s %-25s\n" , "Lexeme","Token_type");
+	printf("------------------------------------------------------\n");
+	for(const auto& entry : symbolTable){
+		printf("%-25s %-25s\n", entry.first.c_str(), entry.second.c_str());
+	}
+	printf("------------------------------------------------------\n");
+
     return 0;
 }

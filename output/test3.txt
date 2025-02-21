@@ -1,0 +1,75 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+keyword                   struct                   
+Identifier                Student                  
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                id                       
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                name                     
+LEFT_BRACKET              [                        
+Literal                   20                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   struct                   
+Identifier                Student                  
+Identifier                s1                       
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   101                      
+COMMA                     ,                        
+Literal                   "Alice"                  
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   struct                   
+Identifier                Student                  
+MUL_OPERATOR              *                        
+Identifier                ptr                      
+ASSIGNMENT_OPERATOR       =                        
+Declarator: ptr
+BITWISE_AND               &                        
+Identifier                s1                       
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "ID: %d\n"               
+COMMA                     ,                        
+Identifier                ptr                      
+POINTER_ACCESS            ->                       
+Identifier                id                       
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Name: %s\n"             
+COMMA                     ,                        
+Identifier                ptr                      
+POINTER_ACCESS            ->                       
+Identifier                name                     
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+s1                        int                      
+ptr                       int*                     
+main                      function/procedure with return type int
+------------------------------------------------------

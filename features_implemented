@@ -1,3 +1,9 @@
+errors :
+1.static keywords
+2.struct not yet implemented
+
+
+
 BASIC FEATURES:
 
 All arithmetic and logical operator       ------------done
@@ -7,12 +13,12 @@ while loop                                ------------done
 do while loop                             ------------done
 switch cases                              ------------done
 array (integer and char)                  ------------done
-pointers                                  
-structure
+pointers                                  ------------done
+structure                                 
 printf and scanf
-function call with arguments
-goto, break and continue
-static keywords
+function call with arguments              ------------done
+goto, break and continue                  ------------done
+static keywords                           ---------func part done variable part giving syntax error
 
 
 ADVANCE FEATURES:

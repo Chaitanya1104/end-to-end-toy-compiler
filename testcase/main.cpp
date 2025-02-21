@@ -18,7 +18,7 @@ int main(){
     for(a=0; a<10; a++){
         b += a;
     }
-    
+
     do{
         a--;
     }while(a>0);

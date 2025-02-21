@@ -1,3 +1,10 @@
+
+
+static void func(int a, int b){
+    int c = a+b;
+    return;
+}
+
 int main(){
     int a = 5;
     int b =0;
@@ -22,7 +29,7 @@ int main(){
     int hi[5] = {0};
     char name[12] = "hello world";
     int *ptr = &b;
-    int hui = *ptr;
-    hui = *(ptr+1);
+    int **hui = &ptr;
+    ptr = *(hui+1);
     return 0;
 } 
