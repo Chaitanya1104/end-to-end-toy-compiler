@@ -46,6 +46,15 @@ LEFT_PARENTHESIS          (
 Identifier                num                      
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Factorial of %d is %d\n"
+COMMA                     ,                        
+Identifier                num                      
+COMMA                     ,                        
+Identifier                result                   
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
 keyword                   int                      
 Identifier                i                        
 ASSIGNMENT_OPERATOR       =                        
@@ -65,24 +74,10 @@ COMMA                     ,
 Identifier                i                        
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                hijima                   
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
 Identifier                i                        
 INCREMENT_OPERATOR        ++                       
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Factorial of %d is %d\n"
-COMMA                     ,                        
-Identifier                num                      
-COMMA                     ,                        
-Identifier                result                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 keyword                   return                   
 Literal                   0                        
 SEMICOLON                 ;                        
@@ -100,7 +95,6 @@ factorial                 function/procedure with return type int
 num                       int                      
 result                    int                      
 i                         int                      
-hijima                    int                      
 main                      function/procedure with return type int
 ------------------------------------------------------
 

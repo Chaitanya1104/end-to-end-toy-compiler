@@ -1,35 +1,58 @@
-
-
-static void func(int a, int b){
-    int c = a+b;
-    return;
-}
-
-int main(){
-    int a = 5;
-    int b =0;
-    for(int i=0; i<10; i++){
-        a += b;
-    }
-    b+=5;
-    double c=a*b; 
-
-    switch (b+7)
-    {
-    case 0:
-        /* code */
-        b--;
-        break;
+int main() {
+    int i, j, choice;
     
-    
-    default:
-        break;
+    // For loop
+    printf("For loop:\n")
+    for (i = 0; i < 5; i++) {
+        printf("%d ", i);
     }
-
-    int hi[5] = {0};
-    char name[12] = "hello world";
-    int *ptr = &b;
-    int **hui = &ptr;
-    ptr = *(hui+1);
+    printf("\n\n");
+    
+    // While loop
+    printf("While loop:\n");
+    i = 0;
+    while (i < 5) {
+        printf("%d ", i);
+        i++;
+    }
+    printf("\n\n"
+    
+    // Do-while loop
+    printf("Do-while loop:\n");
+    i = 0;
+    do {
+        printf("%d ", i);
+        i++;
+    } while (i < 5);
+    printf("\n\n");
+    
+    // Nested loops
+    printf("Nested loops:\n");
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            printf("(%d,%d) ", i, j);
+        }
+        printf("\n");
+    }
+    printf("\n");
+    
+    // Switch case
+    printf("Enter a number between 1 and 3: ");
+    scanf("%d", &choice);
+    
+    switch (choice) {
+        case 1:
+            printf("You chose one\n");
+            break;
+        case 2:
+            printf("You chose two\n");
+            break;
+        case 3
+            printf("You chose three\n");
+            brek;
+        default:
+            printf("Invalid choice\n");
+    }
+    
     return 0;
-} 
+}

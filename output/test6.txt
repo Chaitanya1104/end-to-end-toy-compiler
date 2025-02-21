@@ -82,6 +82,25 @@ COMMA                     ,
 Identifier                THURSDAY                 
 RIGHT_BRACE               }                        
 SEMICOLON                 ;                        
+keyword                   union                    
+Identifier                Value                    
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                x                        
+SEMICOLON                 ;                        
+keyword                   double                   
+Identifier                y                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   union                    
+Identifier                Value                    
+Identifier                v1                       
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   10                       
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
 ------------------------------------------------------
 
 
@@ -115,6 +134,10 @@ TUESDAY                   enum_constant
 WEDNESDAY                 enum_constant            
 THURSDAY                  enum_constant            
 Days                      enum                     
+x                         int                      
+y                         double                   
+Value                     union                    
+v1                        union Value              
 ------------------------------------------------------
 
 Error Report: 

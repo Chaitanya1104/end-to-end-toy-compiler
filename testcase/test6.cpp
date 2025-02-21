@@ -22,3 +22,10 @@ enum Status { SUCCESS = 0, FAILURE = 1, ERROR = 1 };
 // Enum with incrementing values (automatic assignments)
 enum Days { MONDAY, TUESDAY, WEDNESDAY = 5, THURSDAY };  
 // MONDAY = 0, TUESDAY = 1, WEDNESDAY = 5, THURSDAY = 6
+
+//checking for union 
+union Value {
+    int x;
+    double y;
+};
+union Value v1 = {10};

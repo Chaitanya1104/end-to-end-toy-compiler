@@ -176,6 +176,7 @@ primary_expression
 	| CONSTANT {
 		$$ = strdup($1);
 	}
+	| DECIMAL
 	| STRING_LITERAL
 	| '(' expression ')'
 	;

@@ -1,4 +1,3 @@
-
 // Static global variable (restricted to this file)
 static int global_static = 10;
 
