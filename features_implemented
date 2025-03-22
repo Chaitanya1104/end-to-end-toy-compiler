@@ -24,17 +24,31 @@ ADVANCE FEATURES:
 
 Recursive Function call                  ------------done
 Class and object 
-Inheritence
-Function call with variable arguments //easy
-Dynamic memory allocation 
+Inheritance
+Function call with variable arguments //easy --------done
+Dynamic memory allocation                
 Lambda function
-Function pointer       
+Function pointer                         
 Command line inpute 
 public, private and protected keywords 
 typedef
 Reference   //try easy
 enum, union //easy                        ------------done
 File manipulation 
-until loop
+until loop                                ------------done
 Multi-level pointers // try easy          ------------done
-Multi-dimensional arrays //easy           ------------done
+Multi-dimensional arrays //easy           ------------
+
+
+suggest order to work on features:
+
+1.command line input
+2.typedef
+3.Reference
+4.Dynamic memory allocation
+5.function pointer
+6.file manipulation
+7.Lambda function
+8.public, private and protected keywords
+9.Class and object
+10.Inheritance

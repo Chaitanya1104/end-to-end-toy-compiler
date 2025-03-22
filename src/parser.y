@@ -397,7 +397,7 @@ type_specifier
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' {insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);}
+    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';'{insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);}
     | struct_or_union '{' struct_declaration_list '}'   {asprintf(&$$,"%s { %s }",$1,$3);}         
     | struct_or_union IDENTIFIER                 		{asprintf(&$$,"%s %s",$1,$2);}              
     ;
@@ -649,6 +649,7 @@ declaration_list
 
 void yyerror(const char *s) {
 	fprintf(errorfile, "At line_no:%d %s\n",lineno, s);
+	yyclearin;
 }
 
 int main() {

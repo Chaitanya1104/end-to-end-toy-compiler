@@ -52,6 +52,7 @@ Identifier                ptr3
 ASSIGNMENT_OPERATOR       =                        
 BITWISE_AND               &                        
 Identifier                ptr2                     
+SEMICOLON                 ;                        
 keyword                   int                      
 Identifier                matrix                   
 LEFT_BRACKET              [                        
@@ -102,6 +103,7 @@ MUL_OPERATOR              *
 MUL_OPERATOR              *                        
 Identifier                ptr3                     
 RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
 Literal                   "Matrix:\n"              
@@ -149,11 +151,13 @@ LEFT_BRACKET              [
 Identifier                j                        
 RIGHT_BRACKET             ]                        
 RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
 Literal                   "\n"                     
 RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 keyword                   return                   
 Literal                   0                        
@@ -181,7 +185,3 @@ main                      function/procedure with return type int
 
 Error Report: 
 ------------------------------------------------------
-At line_no:14 syntax error, unexpected INT, expecting ',' or ';'
-At line_no:24 syntax error, unexpected IDENTIFIER, expecting ',' or ';'
-At line_no:28 syntax error, unexpected '}', expecting ',' or ';'
-At line_no:30 syntax error, unexpected '}', expecting ',' or ';'

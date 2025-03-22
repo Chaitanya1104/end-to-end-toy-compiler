@@ -8,7 +8,7 @@ int main() {
     int value = 42;
     int *ptr1 = &value;
     int **ptr2 = &ptr1;
-    int ***ptr3 = &ptr2
+    int ***ptr3 = &ptr2;
 
     // Multi-dimensional array
     int matrix[ROWS][COLS] = {
@@ -18,15 +18,15 @@ int main() {
     };
 
     // Using multi-level pointers
-    printf("Value: %d\n", ***ptr3)
+    printf("Value: %d\n", ***ptr3);
 
     // Using multi-dimensional array
     printf("Matrix:\n");
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
-            printf("%3d ", matrix[i][j])
+            printf("%3d ", matrix[i][j]);
         }
-        printf("\n")
+        printf("\n");
     }
 
     return 0;

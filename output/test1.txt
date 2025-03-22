@@ -238,5 +238,7 @@ main                      function/procedure with return type int
 Error Report: 
 ------------------------------------------------------
 At line_no:6 syntax error, unexpected FOR, expecting ',' or ';'
+At line_no:6 syntax error, unexpected ';', expecting ',' or ')'
+At line_no:6 syntax error, unexpected ')', expecting ',' or ';'
 At line_no:21 syntax error, unexpected IDENTIFIER, expecting ',' or ')'
 At line_no:51 syntax error, unexpected IDENTIFIER, expecting ':'

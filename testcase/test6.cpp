@@ -14,7 +14,7 @@ enum Size mySize = MEDIUM;
 struct Shirt {
     enum Size size;
     char brand[20];
-};
+}
 
 // Enum with repeated values (valid in C)
 enum Status { SUCCESS = 0, FAILURE = 1, ERROR = 1 };

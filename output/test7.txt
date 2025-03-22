@@ -237,6 +237,7 @@ Identifier                num3
 RIGHT_PARENTHESIS         )                        
 DIV_OPERATOR              /                        
 Literal                   3.0                      
+SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ------------------------------------------------------
 
@@ -260,11 +261,10 @@ x                         int
 y                         int                      
 sum                       int                      
 name                      char array               
-age                       int                      
-main                      function/procedure with return type int
 a                         int                      
 b                         int                      
-add                       function/procedure with return type int
+add                       int                      
+main                      function/procedure with return type int
 name []                   char                     
 age                       int                      
 printInfo                 function/procedure with return type void
@@ -278,7 +278,8 @@ Error Report:
 ------------------------------------------------------
 At line_no:9 syntax error, unexpected INT, expecting ',' or ';'
 At line_no:10 syntax error, unexpected IDENTIFIER, expecting ',' or ';'
+At line_no:10 syntax error, unexpected ','
 At line_no:13 syntax error, unexpected IDENTIFIER, expecting ',' or ';'
 At line_no:29 syntax error, unexpected IDENTIFIER, expecting ',' or ')'
 At line_no:42 syntax error, unexpected '}', expecting ',' or ';'
-At line_no:55 syntax error, unexpected '}', expecting ',' or ';'
+At line_no:45 syntax error, unexpected '{', expecting ',' or ';'

@@ -256,7 +256,7 @@ ptr                       int*
 person1                   struct Person            
 personPtr                 struct Person**          
 i                         int                      
-main                      function/procedure with return type int
+main                      function/procedure with return type struct Person { char name; int age; float height; }
 arr                       int                      
 size                      int                      
 i                         int                      

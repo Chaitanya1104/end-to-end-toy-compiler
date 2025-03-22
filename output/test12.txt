@@ -1,0 +1,169 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+keyword                   int                      
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                a                        
+COMMA                     ,                        
+keyword                   int                      
+Identifier                b                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   return                   
+Identifier                a                        
+ADD_OPERATOR              +                        
+Identifier                b                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                num                      
+SEMICOLON                 ;                        
+Identifier                scanf                    
+LEFT_PARENTHESIS          (                        
+Literal                   "%d"                     
+COMMA                     ,                        
+BITWISE_AND               &                        
+Identifier                num                      
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                a                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+Identifier                num                      
+COMMA                     ,                        
+Literal                   6                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   while                    
+LEFT_PARENTHESIS          (                        
+Identifier                a                        
+DECREMENT_OPERATOR        --                       
+GREATER_THAN              >                        
+Literal                   0                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   if                       
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+keyword                   continue                 
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Example\n"              
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+keyword                   int                      
+Identifier                b                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   2                        
+SEMICOLON                 ;                        
+keyword                   switch                   
+LEFT_PARENTHESIS          (                        
+Identifier                b                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   case                     
+Literal                   1                        
+COLON                     :                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Case 1\n"               
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   break                    
+SEMICOLON                 ;                        
+keyword                   case                     
+Literal                   2                        
+COLON                     :                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Case 2\n"               
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   break                    
+SEMICOLON                 ;                        
+keyword                   default                  
+COLON                     :                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Default\n"              
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+keyword                   if                       
+LEFT_PARENTHESIS          (                        
+Identifier                b                        
+EQUALITY_OPERATOR         ==                       
+Literal                   0                        
+BITWISE_AND               &                        
+Identifier                a                        
+EQUALITY_OPERATOR         ==                       
+Literal                   10                       
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Hi"                     
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+keyword                   else                     
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Hello"                  
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                a                        
+COMMA                     ,                        
+keyword                   int                      
+Identifier                b                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   return                   
+Identifier                a                        
+ADD_OPERATOR              +                        
+Identifier                b                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+a                         int                      
+b                         int                      
+func                      function/procedure with return type int
+num                       int                      
+a                         int                      
+b                         int                      
+main                      function/procedure with return type int
+------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
+At line_no:10 syntax error, unexpected ')'
+At line_no:31 syntax error, unexpected INT
+At line_no:31 syntax error, unexpected INT
+At line_no:31 syntax error, unexpected ')', expecting ',' or ';'

@@ -35,7 +35,7 @@ int main() {
   
   // Assignment operators
   a += 2;
-  b -= 1
+  b -= 1;
   c *= 3;
   x /= 2;
   y %= 2;
@@ -57,7 +57,7 @@ int main() {
           printf("a is positive, b is non-positive\n");
       }
   } else {
-      printf("a is non-positive\n")
+      printf("a is non-positive\n");
   }
   
   return 0;

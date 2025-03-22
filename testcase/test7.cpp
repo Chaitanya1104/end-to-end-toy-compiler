@@ -51,5 +51,5 @@ void printInfo(char name[], int age) {
 }
 
 float calculateAverage(float num1, float num2, float num3) {
-    return (num1 + num2 + num3) / 3.0
+    return (num1 + num2 + num3) / 3.0;
 }

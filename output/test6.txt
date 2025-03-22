@@ -51,7 +51,6 @@ Literal                   20
 RIGHT_BRACKET             ]                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
 keyword                   enum                     
 Identifier                Status                   
 LEFT_BRACE                {                        
@@ -124,11 +123,6 @@ mySize                    enum Size
 Size                      enum                     
 size                      enum Size                
 brand                     char array               
-Shirt                     struct                   
-SUCCESS                   enum_constant            
-FAILURE                   enum_constant            
-ERROR                     enum_constant            
-Status                    enum                     
 MONDAY                    enum_constant            
 TUESDAY                   enum_constant            
 WEDNESDAY                 enum_constant            
@@ -142,3 +136,19 @@ v1                        union Value
 
 Error Report: 
 ------------------------------------------------------
+At line_no:20 syntax error, unexpected ENUM, expecting ';'
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '{'
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected ','
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected ','
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected '}'
+At line_no:20 syntax error, unexpected ';'
