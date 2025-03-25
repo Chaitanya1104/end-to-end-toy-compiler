@@ -1,7 +1,7 @@
 CC = g++
 LEX = flex
 BIS = bison
-CFLAGS = -W -Wno-sign-compare -Wno-deprecated
+CFLAGS = -std=c++17 -W -Wno-sign-compare -Wno-deprecated
 
 TARGET = parser
 

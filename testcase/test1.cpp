@@ -1,5 +1,22 @@
+typedef int arr[4];
+typedef int* IntPtr;
+typedef struct struct_type {
+    int x;
+    int y;
+} Alias;
+typedef char ch;
+int*& z;
+
+int add(int a, int b) {
+    return a + b;
+}
+
+static int x = 10;
 int main() {
     int i, j, choice;
+    
+    int (*fptr)(int, int);
+    fptr = &add;
     
     // For loop
     printf("For loop:\n")
