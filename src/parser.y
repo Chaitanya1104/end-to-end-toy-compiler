@@ -51,12 +51,14 @@ void insertEnumSymbol(const string &name) {
 	symbolTable.push_back(make_pair(name,"enum"));
 }
 
+string currentstoragetype=""; //for typedef
 string currentType;
 string ptr = "";
+string refSymbol = ""; //for Reference
 vector<char*> identifiers;
 %}
 
-%define parse.error verbose
+//%define parse.error verbose
 
 %union {
 	int intval;
@@ -367,16 +369,21 @@ init_declarator_list
 	;
 
 init_declarator
-	: declarator {insertSymbol($1,currentType);}
+	: declarator {
+		string fullType = currentstoragetype.empty() ? currentType : currentstoragetype + " " + currentType;
+		insertSymbol($1, fullType);
+		currentstoragetype = "";}
 	| declarator '=' initializer {
-		insertSymbol($1,currentType);
+		string fullType = currentstoragetype.empty() ? currentType : currentstoragetype + " " + currentType;
+		insertSymbol($1, fullType);
+		currentstoragetype = "";
 	}
 	;
 
 storage_class_specifier
-	: TYPEDEF
+	: TYPEDEF {$$=strdup($1);  currentstoragetype = "typedef";}
 	| EXTERN
-	| STATIC { $$=strdup($1);}
+	| STATIC { $$=strdup($1); currentstoragetype = "static";}
 	| AUTO
 	| REGISTER
 	;
@@ -397,9 +404,24 @@ type_specifier
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';'{insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);}
-    | struct_or_union '{' struct_declaration_list '}'   {asprintf(&$$,"%s { %s }",$1,$3);}         
-    | struct_or_union IDENTIFIER                 		{asprintf(&$$,"%s %s",$1,$2);}              
+    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';' {//typedef
+        insertSymbol($2, $1);
+        asprintf(&$$, "%s %s { %s }", $1, $2, $4);
+        currentType = string($1) + " " + string($2);
+    }
+    | struct_or_union '{' struct_declaration_list '}' {//typedef
+        asprintf(&$$, "%s { %s }", $1, $3);
+        currentType = string($1);
+    }
+    | struct_or_union IDENTIFIER { //typedef
+        asprintf(&$$, "%s %s", $1, $2);
+        currentType = string($1) + " " + string($2);
+    }
+    | struct_or_union IDENTIFIER '{' struct_declaration_list '}' { // For typedef
+        insertSymbol($2, $1);
+        asprintf(&$$, "%s %s { %s }", $1, $2, $4);    
+        currentType = string($1) + " " + string($2);
+    }
     ;
 
 struct_or_union
@@ -473,10 +495,10 @@ type_qualifier
 	;
 
 declarator
-	: pointer direct_declarator{ $$ = strdup($2);currentType= currentType+ptr;}
-	| direct_declarator {
-		$$ = strdup($1);
-	}
+	: pointer direct_declarator { $$ = strdup($2); currentType = currentType + ptr; ptr = ""; }
+    | reference direct_declarator { $$ = strdup($2); currentType = currentType + refSymbol; refSymbol = ""; }
+    | pointer reference direct_declarator { $$ = strdup($3); currentType = currentType + ptr + refSymbol; ptr = ""; refSymbol = ""; }
+    | direct_declarator { $$ = strdup($1); }
 	;
 
 direct_declarator
@@ -491,6 +513,13 @@ direct_declarator
 	| direct_declarator '(' ')'						  {asprintf(&$$,"%s",$1);}
 	;
 
+
+reference
+    : '&' { refSymbol = "&"; }
+    | '&' type_qualifier_list { refSymbol = "&"; }
+    | '&' reference { refSymbol += "&"; }
+    | '&' type_qualifier_list reference { refSymbol += "&"; }
+    ;
 
 pointer
 	: '*' {ptr += "*";}
