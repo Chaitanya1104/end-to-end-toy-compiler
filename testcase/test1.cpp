@@ -6,7 +6,7 @@ typedef struct struct_type {
 } Alias;
 typedef char ch;
 int*& z;
-
+int & z=a;
 int add(int a, int b) {
     return a + b;
 }
