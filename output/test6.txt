@@ -1,0 +1,31 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
+At line_no:20 syntax error, unexpected ENUM, expecting ';'
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '{'
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected ','
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected ','
+At line_no:20 syntax error, unexpected IDENTIFIER
+At line_no:20 syntax error, unexpected '='
+At line_no:20 syntax error, unexpected CONSTANT
+At line_no:20 syntax error, unexpected '}'
+At line_no:20 syntax error, unexpected ';'

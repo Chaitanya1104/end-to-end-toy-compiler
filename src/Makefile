@@ -6,19 +6,22 @@ CFLAGS = -std=c++17 -W -Wno-sign-compare -Wno-deprecated
 TARGET = parser
 
 LEX_SRC = lexer.l
-LEX_GEN = lex.yy.c
+LEX_GEN = lex.yy.cc
 
 BIS_SRC = parser.y
-BIS_GEN = parser.tab.c
-BIS_HDR = parser.tab.h
+BIS_GEN = parser.tab.cpp
+BIS_HDR = parser.tab.hpp
 BIS_OUT = parser.output
+
+AST_SRC = ast.cpp
+AST_HDR = ast.h
 
 all: $(TARGET)
 
-$(TARGET): $(LEX_SRC) $(BIS_SRC)
-	$(BIS) -d -v $(BIS_SRC)
-	$(LEX) $(LEX_SRC)
-	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN)
+$(TARGET): $(LEX_SRC) $(BIS_SRC) $(AST_SRC) $(AST_HDR)
+	$(BIS) -d -v $(BIS_SRC) -o $(BIS_GEN)
+	$(LEX) -o $(LEX_GEN) $(LEX_SRC)
+	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN) $(AST_SRC)
 
 clean:
 	rm -f $(TARGET) $(LEX_GEN) $(BIS_GEN) $(BIS_HDR) $(BIS_OUT)

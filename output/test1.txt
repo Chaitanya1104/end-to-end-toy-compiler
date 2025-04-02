@@ -1,0 +1,30 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
+At line_no:6 syntax error, unexpected IDENTIFIER, expecting ';'
+At line_no:6 syntax error, unexpected ';'
+At line_no:8 syntax error, unexpected '&', expecting '(' or IDENTIFIER
+At line_no:8 syntax error, unexpected IDENTIFIER
+At line_no:8 syntax error, unexpected ';'
+At line_no:9 syntax error, unexpected '&', expecting '*' or ';' or '(' or IDENTIFIER
+At line_no:9 syntax error, unexpected IDENTIFIER
+At line_no:9 syntax error, unexpected '='
+At line_no:9 syntax error, unexpected IDENTIFIER
+At line_no:9 syntax error, unexpected ';'
+At line_no:23 syntax error, unexpected FOR, expecting ',' or ';'
+At line_no:23 syntax error, unexpected ';', expecting ',' or ')'
+At line_no:23 syntax error, unexpected ')', expecting ',' or ';'
+At line_no:38 syntax error, unexpected IDENTIFIER, expecting ',' or ')'
+At line_no:68 syntax error, unexpected IDENTIFIER, expecting ':'

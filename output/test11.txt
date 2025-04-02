@@ -1,0 +1,26 @@
+------------------------------------------------------
+Lexeme                    Token                    
+------------------------------------------------------
+------------------------------------------------------
+
+
+
+Parser output: 
+------------------------------------------------------
+Lexeme                    Token_type               
+------------------------------------------------------
+------------------------------------------------------
+
+Error Report: 
+------------------------------------------------------
+At line_no:2 syntax error, unexpected CONSTANT, expecting ',' or '}'
+At line_no:2 syntax error, unexpected ','
+At line_no:2 syntax error, unexpected CONSTANT
+At line_no:2 syntax error, unexpected ','
+At line_no:2 syntax error, unexpected CONSTANT
+At line_no:2 syntax error, unexpected '}'
+At line_no:2 syntax error, unexpected ';'
+At line_no:4 syntax error, unexpected '=', expecting '*' or ';' or '(' or IDENTIFIER
+At line_no:4 syntax error, unexpected CONSTANT
+At line_no:4 syntax error, unexpected ';'
+At line_no:13 syntax error, unexpected ';', expecting ',' or ')'

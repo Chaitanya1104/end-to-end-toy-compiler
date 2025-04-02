@@ -1,5 +1,5 @@
 errors :
-
+for generating ast.png: dot -Tpng ast.dot -o ast.png
 
 
 
@@ -40,15 +40,4 @@ Multi-level pointers // try easy          ------------done
 Multi-dimensional arrays //easy           ------------
 
 
-suggest order to work on features:
 
-1.command line input
-2.typedef
-3.Reference
-4.Dynamic memory allocation
-5.function pointer
-6.file manipulation
-7.Lambda function
-8.public, private and protected keywords
-9.Class and object
-10.Inheritance
