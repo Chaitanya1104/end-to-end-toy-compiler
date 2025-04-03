@@ -181,12 +181,12 @@ SymbolTable* currentScope = new SymbolTable(nullptr);
 %%
 
 primary_expression
-	: IDENTIFIER      { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
-	| CONSTANT        { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
-	| DECIMAL         { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
-	| CHAR_LITERAL    { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
+	: IDENTIFIER      { $$ = $1;}
+	| CONSTANT        { $$ = $1;}
+	| DECIMAL         { $$ = $1;}
+	| CHAR_LITERAL    { $$ = $1;}
 	| STRING_LITERAL  { $$ = new Node("primary_expression","",0);$$->addChild($1);}
-	| '(' expression ')'	{$$ = new Node("primary_expression",$2->value,0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| '(' expression ')'	{$$ = $2;}
 	;
 
 postfix_expression
@@ -297,17 +297,17 @@ assignment_expression
 	;
 
 assignment_operator
-	: '='           {$$ = new Node("assignment_operator","=",0);$$->addChild($1);}
-	| MUL_ASSIGN    {$$ = new Node("assignment_operator","*=",0);$$->addChild($1);}	
-	| DIV_ASSIGN    {$$ = new Node("assignment_operator","/=",0);$$->addChild($1);}
-	| MOD_ASSIGN    {$$ = new Node("assignment_operator","%%=",0);$$->addChild($1);}
-	| ADD_ASSIGN    {$$ = new Node("assignment_operator","+=",0);$$->addChild($1);}
-	| SUB_ASSIGN    {$$ = new Node("assignment_operator","-=",0);$$->addChild($1);}
-	| LEFT_ASSIGN   {$$ = new Node("assignment_operator","<<=",0);$$->addChild($1);}
-	| RIGHT_ASSIGN  {$$ = new Node("assignment_operator",">>=",0);$$->addChild($1);}
-	| AND_ASSIGN    {$$ = new Node("assignment_operator","&=",0);$$->addChild($1);}
-	| XOR_ASSIGN    {$$ = new Node("assignment_operator","^=",0);$$->addChild($1);}
-	| OR_ASSIGN     {$$ = new Node("assignment_operator","|=",0);$$->addChild($1);}
+	: '='           {$$=$1;}
+	| MUL_ASSIGN    {$$=$1;}	
+	| DIV_ASSIGN    {$$=$1;}
+	| MOD_ASSIGN    {$$=$1;}
+	| ADD_ASSIGN    {$$=$1;}
+	| SUB_ASSIGN    {$$=$1;}
+	| LEFT_ASSIGN   {$$=$1;}
+	| RIGHT_ASSIGN  {$$=$1;}
+	| AND_ASSIGN    {$$=$1;}
+	| XOR_ASSIGN    {$$=$1;}
+	| OR_ASSIGN     {$$=$1;}
 	;
 
 expression
@@ -327,7 +327,7 @@ declaration
 declaration_specifiers
 	: storage_class_specifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
 	| storage_class_specifier { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);}
-	| type_specifier {/*$$ = $1;*/$$ = new Node("declaration_specifiers","",0);$$->addChild($1);}
+	| type_specifier {$$ = $1;/*$$ = new Node("declaration_specifiers","",0);$$->addChild($1);*/}
 	| type_specifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
 	| type_qualifier { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);}
 	| type_qualifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
@@ -411,7 +411,7 @@ struct_declaration
 
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list {/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);$$->addChild($2);}
-	| type_specifier						  { /*$$ = strdup($1);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);}
+	| type_specifier						  { /*$$ = strdup($1);$$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);*/$$=$1;}
 	| type_qualifier specifier_qualifier_list {/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);$$->addChild($2);}
 	| type_qualifier						  { /*$$ = strdup($1);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);}
 	;
@@ -485,7 +485,7 @@ declarator
 direct_declarator
 	: IDENTIFIER        {
 		/*$$ = strdup($1);*/
-		$$=new Node("direct declarator","",0);$$->addChild($1);
+		$$=$1;
     }
 	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
 	| direct_declarator '[' constant_expression ']' {/*currentType = currentType + " array";asprintf(&$$,"%s",$1);*/
