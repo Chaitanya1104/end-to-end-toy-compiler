@@ -34,6 +34,7 @@ class SymbolTable {
     public:
         SymbolTable(SymbolTable* parent = nullptr);
         bool insertSymbol(string name, Type* type, int scope, int lineDefined); // Updated
+        void insertsymbols(vector<string>& identifiers, Type* type, int scope, int lineDefined); // Updated
         bool insertFuncSymbol(string name, Type* type, int scope, int lineDefined, vector<Type*> paramTypes); // Updated
         Symbol* lookup(string name);
         SymbolTable* enterScope();

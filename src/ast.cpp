@@ -39,6 +39,16 @@ void Node::print(int depth) {
     }
 }
 
+void Node::addIdentifiers(std::vector<std::string>& identifiers) {
+    for (const std::string& id : identifiers) {
+        this->identifiers.push_back(id);
+    }
+}
+
+void Node::freeIdentifiers() {
+    identifiers.clear();
+}
+
 // Destructor to free memory
 // Node::~Node() {
 //     for (Node* child : children) {

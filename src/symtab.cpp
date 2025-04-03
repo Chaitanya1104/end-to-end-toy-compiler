@@ -6,12 +6,29 @@ Symbol::Symbol(string name, Type* type, int scope, int lineDefined)
 SymbolTable::SymbolTable(SymbolTable* parent) : parent(parent) {}
 
 bool SymbolTable::insertSymbol(string name, Type* type, int scope, int lineDefined) {
+    if (!type) {
+        cerr << "Error: Null type passed to insertsymbols.\n";
+        return false;
+    }
     if (table.find(name) != table.end()) {
         cout << "Error: '" << name << "' is already declared in this scope.\n";
         return false;
     }
     table[name] = Symbol(name, type, scope, lineDefined);
     return true;
+}
+
+void SymbolTable::insertsymbols(vector<string>& identifiers, Type* type, int scope, int lineDefined) {
+    if(!identifiers.size())return;
+    if (!type) {
+        cerr << "Error: Null type passed to insertsymbols.\n";
+        cerr << identifiers[0] << "\n";
+        return;
+    }
+    for(string id : identifiers) {
+        insertSymbol(id, type, scope, lineDefined);
+    }
+
 }
 
 bool SymbolTable::insertFuncSymbol(string name, Type* type, int scope, int lineDefined, vector<Type*> paramTypes) {

@@ -37,6 +37,14 @@ void printAllErrors() {
         }
 }
 
+
+// void insertsymbols(Type* dataType, int line_no) {
+// 	for (const auto& id : identifiers) {
+// 		currentScope->insertSymbol(id, dataType, 0, line_no);
+// 	}
+// 	identifiers.clear();
+// }attack
+
 // // Symbol table entry
 // struct Symbol {
 //     string type;
@@ -63,7 +71,7 @@ void printAllErrors() {
 
 // string currentType;
 // string ptr = "";
-// vector<char*> identifiers;
+//vector<string> identifiers; attack
 
 SymbolTable* currentScope = new SymbolTable(nullptr);
 %}
@@ -71,7 +79,7 @@ SymbolTable* currentScope = new SymbolTable(nullptr);
 %define parse.error verbose
 
 %union {
-	Node* node; 
+	Node* node;
 }
 %token <node> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
 %token <node> DO DOUBLE DYNAMIC_CAST ELSE ENUM EXPLICIT EXPORT EXTERN FALSE FLOAT FOR FRIEND GOTO IF INLINE INT LONG MUTABLE NAMESPACE NEW NOEXCEPT NULLPTR OPERATOR
@@ -321,7 +329,14 @@ constant_expression
 
 declaration
 	: declaration_specifiers ';'  { $$ = new Node("declaration","",0);$$->addChild($1);$$->addChild($2);}
-	| declaration_specifiers init_declarator_list ';' { $$ = new Node("declaration","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| declaration_specifiers init_declarator_list ';' { 
+		$$ = new Node("declaration","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		$$->addChild($3);
+		currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0);
+		 $2->freeIdentifiers();
+		} //attack
 	;
 
 declaration_specifiers
@@ -334,13 +349,26 @@ declaration_specifiers
 	;
 
 init_declarator_list
-	: init_declarator { $$ = new Node("init_declarator_list","",0);$$->addChild($1);}
-	| init_declarator_list ',' init_declarator {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: init_declarator { $$ = new Node("init_declarator_list","",0);$$->addChild($1);
+		$$->addIdentifiers($1->identifiers);
+		$1->freeIdentifiers();
+	}
+	| init_declarator_list ',' init_declarator {$1->addChild($3);$$ = $1;
+		$$->addIdentifiers($3->identifiers);
+		$3->freeIdentifiers();
+	}
 	;
 
 init_declarator
-	: declarator {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);currentScope->insertSymbol($1->);}
-	| declarator '=' initializer {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	: declarator {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);
+		$$->identifiers.push_back($1->value);
+	}
+	| declarator '=' initializer {/*insertSymbol($1,currentType);*/ 
+		$$ = new Node("init_declarator","",0);
+		$$->addChild($1);$$->addChild($2);
+		$$->addChild($3);
+		$$->identifiers.push_back($1->value);
+		}
 	;
 
 storage_class_specifier
@@ -352,13 +380,13 @@ storage_class_specifier
 	;
 
 type_specifier
-    : VOID                  { /*$$ = strdup("void");currentType = "void"; */ $$ = new Node("type_specifier","void",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);}
-    | CHAR                  { /*$$ = strdup("char");currentType = "char"; */ $$ = new Node("type_specifier","char",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"char",1);}
-	| SHORT                 { /*$$ = strdup("short");currentType = "short"; */ $$ = new Node("type_specifier","short",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"short",2);}
-    | INT                   { /*$$ = strdup("int");currentType = "int"; */ $$ = new Node("type_specifier","int",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);}
-    | LONG                  { /*$$ = strdup("long");currentType = "long"; */ $$ = new Node("type_specifier","long",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"long",8);}	
-    | FLOAT                 { /*$$ = strdup("float");currentType = "float"; */ $$ = new Node("type_specifier","float",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"float",4);}
-    | DOUBLE                { /*$$ = strdup("double");currentType = "double"; */ $$ = new Node("type_specifier","double",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"double",8);}
+    : VOID                  { /*$$ = strdup("void");currentType = "void"; */ $$ = new Node("type_specifier","void",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"void",0);$$->dataType = $1->dataType;}
+    | CHAR                  { /*$$ = strdup("char");currentType = "char"; */ $$ = new Node("type_specifier","char",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"char",1);$$->dataType = $1->dataType;}
+	| SHORT                 { /*$$ = strdup("short");currentType = "short"; */ $$ = new Node("type_specifier","short",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"short",2);$$->dataType = $1->dataType;}
+    | INT                   { /*$$ = strdup("int");currentType = "int"; */ $$ = new Node("type_specifier","int",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);$$->dataType = $1->dataType;}
+    | LONG                  { /*$$ = strdup("long");currentType = "long"; */ $$ = new Node("type_specifier","long",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"long",8);$$->dataType = $1->dataType;}	
+    | FLOAT                 { /*$$ = strdup("float");currentType = "float"; */ $$ = new Node("type_specifier","float",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"float",4);$$->dataType = $1->dataType;}
+    | DOUBLE                { /*$$ = strdup("double");currentType = "double"; */ $$ = new Node("type_specifier","double",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"double",8);$$->dataType = $1->dataType;}
     | SIGNED                { /*$$ = strdup("signed");currentType = "signed"; */ $$ = new Node("type_specifier","signed",0);$$->addChild($1);}
     | UNSIGNED              { /*$$ = strdup("unsigned");currentType = "unsigned"; */ $$ = new Node("type_specifier","unsigned",0);$$->addChild($1);}
 	| BOOL					{ /*$$ = strdup("bool");currentType = "bool"; */ $$ = new Node("type_specifier","bool",0);$$->addChild($1);}	
@@ -367,24 +395,23 @@ type_specifier
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';'{
+    : struct_or_union IDENTIFIER '{' {currentScope = currentScope->enterScope();} struct_declaration_list '}' ';'{
 		/*insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);*/ 
-		currentScope = currentScope->enterScope();
+		
 		$$ = new Node("struct_or_union_specifier","",0);
 		$$->addChild($1);
 		$$->addChild($2);
 		$$->addChild($3);
-		$$->addChild($4);$$->addChild($5);$$->addChild($6);
+		$$->addChild($5);$$->addChild($6);$$->addChild($7);
 		currentScope = currentScope->exitScope();
 		}
-    | struct_or_union '{' struct_declaration_list '}' ';' {
-		/*asprintf(&$$,"%s { %s }",$1,$3);*/
-		currentScope = currentScope->enterScope(); 
+    | struct_or_union '{' {currentScope = currentScope->enterScope();} struct_declaration_list '}' ';' {
+		/*asprintf(&$$,"%s { %s }",$1,$3);*/ 
 		$$ = new Node("struct_or_union_specifier","",0);
 		$$->addChild($1);
 		$$->addChild($2);
-		$$->addChild($3);
 		$$->addChild($4);
+		$$->addChild($5);
 		currentScope = currentScope->exitScope();
 		}         
     | struct_or_union IDENTIFIER                 		{
@@ -474,20 +501,21 @@ type_qualifier
 
 declarator
 	: pointer direct_declarator{ /*$$ = strdup($2);currentType= currentType+ptr;*/
-		$$=new Node("declarator","",0);$$->addChild($1);$$->addChild($1);
+		$$=new Node("declarator",$2->value,0);$$->addChild($1);$$->addChild($2);
 	}
 	| direct_declarator {
-		/*$$ = strdup($1);*/
-		$$=new Node("declarator","",0);$$->addChild($1);
+		/*$$ = strdup($1);attack*/
+		$$=new Node("declarator",$1->value,0);$$->addChild($1);
 	}
 	;
 
 direct_declarator
 	: IDENTIFIER        {
 		/*$$ = strdup($1);*/
-		$$=$1;
+		$$= new Node("direct_declarator",$1->value,0);
+		$$->addChild($1);
     }
-	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
+	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator",$2->value,0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
 	| direct_declarator '[' constant_expression ']' {/*currentType = currentType + " array";asprintf(&$$,"%s",$1);*/
 		$1->addChild($2);$1->addChild($3);$1->addChild($4);
 	}
@@ -590,19 +618,19 @@ labeled_statement
 	;
 
 compound_statement
-	: '{' '}'					{
-		currentScope = currentScope->enterScope();
+	: '{'  {currentScope = currentScope->enterScope();} '}'					
+		{
 		$$=new Node("labeled statement","",0);
 		$$->addChild($1);
-		$$->addChild($2);
+		$$->addChild($3);
 		currentScope = currentScope->exitScope();
 		}		
-	| '{' block_item_list '}'   	{
-		currentScope = currentScope->enterScope();
+	| '{' {currentScope = currentScope->enterScope();} block_item_list '}'   	
+		{	
 		$$=new Node("labeled statement","",0);
 		$$->addChild($1);
-		$$->addChild($2);
 		$$->addChild($3);
+		$$->addChild($4);
 		currentScope = currentScope->exitScope();
 		}
 	;
@@ -704,6 +732,7 @@ int main() {
 	printAllErrors();
 	//analyze(root);
 	//generateIR(root);
+	currentScope->display();
 	if (root) {
 		//printf("Generating AST...\n");
         generateGraph(root, "../ast.dot");

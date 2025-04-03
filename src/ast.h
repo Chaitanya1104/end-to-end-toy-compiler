@@ -16,6 +16,7 @@ public:
     std::string nodeType;
     std::string value;
     std::vector<Node*> children;
+    std::vector<std::string> identifiers;
     Type* dataType;
     int line_no;
     bool isLValue = false;
@@ -31,6 +32,9 @@ public:
 
     // Debugging function to print AST structure
     void print(int depth = 0);
+
+    void addIdentifiers(std::vector<std::string>& identifiers);
+    void freeIdentifiers();
 
     // Destructor
     // ~Node();
