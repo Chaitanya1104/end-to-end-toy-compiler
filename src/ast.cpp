@@ -40,11 +40,11 @@ void Node::print(int depth) {
 }
 
 // Destructor to free memory
-Node::~Node() {
-    for (Node* child : children) {
-        delete child;
-    }
-}
+// Node::~Node() {
+//     for (Node* child : children) {
+//         delete child;
+//     }
+// }
 
 // Define the global AST root node
 Node* root = nullptr;
@@ -61,6 +61,6 @@ void generateGraph(Node* root, const std::string& filename) {
     }
     out << "}\n";
     out.close();
-    std::cout << "Graph saved to " << filename << "\n";
+    //std::cout << "Graph saved to " << filename << "\n";
 }
 

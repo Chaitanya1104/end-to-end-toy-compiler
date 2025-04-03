@@ -4,6 +4,7 @@
 
 %{
 #include "ast.h"
+#include "symtab.h"
 #include <iostream>
 #include <cstdlib>
 #include <cstring>
@@ -20,18 +21,17 @@ void yyerror(const char *s);
 FILE* errorfile;
 
 void printAllErrors() {
-    if (errorfile) {
-        rewind(errorfile);
-        printf("\nError Report: \n");
-        printf("------------------------------------------------------\n");
-        char *buffer = NULL;
-        size_t len = 0;
-        ssize_t read;
-        while ((read = getline(&buffer, &len, errorfile)) != -1) {
-            printf("%s", buffer);
-        }
-		free(buffer);
-        fclose(errorfile); // close and delete temp file
+        if (errorfile) {
+            rewind(errorfile);
+            printf("\nError Report: \n");
+			printf("------------------------------------------------------\n");
+			//printf("hi\n");
+            char buffer[256];
+            while (fgets(buffer, sizeof(buffer), errorfile)) {
+                printf("%s", buffer);
+            }
+            fclose(errorfile); // close and delete temp file
+
         }
 }
 
@@ -62,6 +62,8 @@ void printAllErrors() {
 // string currentType;
 // string ptr = "";
 // vector<char*> identifiers;
+
+//SymbolTable* currentScope = new SymbolTable(nullptr);
 %}
 
 %define parse.error verbose
@@ -181,28 +183,28 @@ primary_expression
 	| CONSTANT        { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
 	| DECIMAL         { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
 	| CHAR_LITERAL    { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
-	| STRING_LITERAL  { $$ = new Node("primary_expression",$1->value,0);$$->addChild($1);}
+	| STRING_LITERAL  { $$ = new Node("primary_expression","",0);$$->addChild($1);}
 	| '(' expression ')'	{$$ = new Node("primary_expression",$2->value,0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 postfix_expression
-	: primary_expression {$$ = new Node("postfix_epression",$1->value,0);$$->addChild($1);}
-	| postfix_expression '[' expression ']' {$1->addChild($2);$1->addChild($3);$1->addChild($4);$$ = $1;}
-	| postfix_expression '(' ')'   {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| postfix_expression '(' argument_expression_list ')' {$1->addChild($2);$1->addChild($3);$1->addChild($4);	$$ = $1;}
-	| postfix_expression '.' IDENTIFIER   {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| postfix_expression PTR_OP IDENTIFIER {$1->addChild($2);$$->addChild($3);$$ = $1;}
-	| postfix_expression INC_OP			   {$1->addChild($2);$$ = $1;}
-	| postfix_expression DEC_OP			   {$1->addChild($2);$$ = $1;}
+	: primary_expression {$$ = $1;}
+	| postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
+	| postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);	}
+	| postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
+	| postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
 	;
 
 argument_expression_list
-	: assignment_expression								 {$$ = new Node("assignment_expression_list","",0);$$->addChild($1);}
-	| argument_expression_list ',' assignment_expression  {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: assignment_expression								 {$$ = $1;}
+	| argument_expression_list ',' assignment_expression  {$$ = new Node("argument_expression_list","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);$$ = $1;}
 	;
 
 unary_expression
-	: postfix_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);}
+	: postfix_expression {$$=$1;}
 	| INC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
 	| DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
 	| unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
@@ -220,75 +222,75 @@ unary_operator
 	;
 
 cast_expression
-	: unary_expression {$$ = new Node("cast_expression","",0);$$->addChild($1);}
+	: unary_expression {$$ = $1;}
 	| '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
 	;
 
 multiplicative_expression
-	: cast_expression {$$ = new Node("multiplicative_expression","",0);$$->addChild($1);}
-	| multiplicative_expression '*' cast_expression  {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| multiplicative_expression '/' cast_expression  {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| multiplicative_expression '%' cast_expression  {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: cast_expression {$$ = $1;}
+	| multiplicative_expression '*' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 additive_expression
-	: multiplicative_expression {$$ = new Node("additive_expression","",0);$$->addChild($1);}
-	| additive_expression '+' multiplicative_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| additive_expression '-' multiplicative_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: multiplicative_expression {$$ = $1; }
+	| additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
+	| additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
 	;
 
 shift_expression
-	: additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);}
-	| shift_expression LEFT_OP additive_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| shift_expression RIGHT_OP additive_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: additive_expression {$$=$1;}
+	| shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 relational_expression
-	: shift_expression { $$ = new Node("relational_expression","",0);$$->addChild($1);}
-	| relational_expression '<' shift_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| relational_expression '>' shift_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| relational_expression LE_OP shift_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| relational_expression GE_OP shift_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: shift_expression { $$ = $1;}
+	| relational_expression '<' shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| relational_expression '>' shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| relational_expression LE_OP shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| relational_expression GE_OP shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 equality_expression
-	: relational_expression { $$ = new Node("equality_expression","",0);$$->addChild($1);}
-	| equality_expression EQ_OP relational_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
-	| equality_expression NE_OP relational_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: relational_expression { $$=$1; }
+	| equality_expression EQ_OP relational_expression {$$ = new Node("equality_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| equality_expression NE_OP relational_expression {$$ = new Node("equality_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 and_expression
-	: equality_expression { $$ = new Node("and_expression","",0);$$->addChild($1);}
-	| and_expression '&' equality_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: equality_expression { $$=$1;}
+	| and_expression '&' equality_expression {$$ = new Node("and_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 exclusive_or_expression
-	: and_expression { $$ = new Node("exclusive_or_expression","",0);$$->addChild($1);}
-	| exclusive_or_expression '^' and_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: and_expression { $$=$1; }
+	| exclusive_or_expression '^' and_expression {$$ = new Node("exclusive_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 inclusive_or_expression
-	: exclusive_or_expression { $$ = new Node("inclusive_or_expression","",0);$$->addChild($1);}
-	| inclusive_or_expression '|' exclusive_or_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: exclusive_or_expression { $$=$1; }
+	| inclusive_or_expression '|' exclusive_or_expression {$$ = new Node("inclusive_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 logical_and_expression
-	: inclusive_or_expression { $$ = new Node("logical_and_expression","",0);$$->addChild($1);}
-	| logical_and_expression AND_OP inclusive_or_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: inclusive_or_expression { $$=$1; }
+	| logical_and_expression AND_OP inclusive_or_expression {$$ = new Node("logical_and_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 logical_or_expression
-	: logical_and_expression { $$ = new Node("logical_or_expression","",0);$$->addChild($1);}
-	| logical_or_expression OR_OP logical_and_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: logical_and_expression { $$=$1; }
+	| logical_or_expression OR_OP logical_and_expression {$$ = new Node("logical_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 conditional_expression
-	: logical_or_expression { $$ = new Node("conditional_expression","",0);$$->addChild($1);}
+	: logical_or_expression { $$=$1; }
 	| logical_or_expression '?' expression ':' conditional_expression {$$ = new Node("conditional_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
 	;
 
 assignment_expression
-	: conditional_expression { $$ = new Node("assignment_expression","",0);$$->addChild($1);}
+	: conditional_expression { $$ = $1; }
 	| unary_expression assignment_operator assignment_expression{ $$ = new Node("assignment_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
@@ -307,12 +309,12 @@ assignment_operator
 	;
 
 expression
-	: assignment_expression { $$ = new Node("expression","",0);$$->addChild($1);}
-	| expression ',' assignment_expression {$1->addChild($2);$1->addChild($3);$$ = $1;}
+	: assignment_expression { $$=$1; }
+	| expression ',' assignment_expression { $$ = new Node("expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 constant_expression
-	: conditional_expression { $$ = new Node("constant_expression","",0);$$->addChild($1);}
+	: conditional_expression { $$ = $1; }
 	;
 
 declaration
@@ -580,13 +582,13 @@ block_item
 
 expression_statement
 	: ';'				{$$=new Node("expression statement","",0);$$->addChild($1);}
-	| expression ';'    {{$$=new Node("expression statement","",0);$$->addChild($1);$$->addChild($2);}}
+	| expression ';'    {$$=new Node("expression statement","",0);$$->addChild($1);$$->addChild($2);}
 	;
 
 selection_statement:
-      IF '(' expression ')' statement %prec THEN 
-    | IF '(' expression ')' statement ELSE statement
-	| SWITCH '(' expression ')' statement
+      IF '(' expression ')' statement %prec THEN    {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
+    | IF '(' expression ')' statement ELSE statement {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
+	| SWITCH '(' expression ')' statement			{$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
     ;
 
 iteration_statement
@@ -642,7 +644,7 @@ void yyerror(const char *s) {
 }
 
 int main() {
-	errorfile = fopen("error_log.txt", "w+");
+	errorfile = tmpfile();
 	if (!errorfile) {
 	    perror("Could not open error_log.txt");
 	    exit(EXIT_FAILURE);
@@ -665,10 +667,10 @@ int main() {
 	//analyze(root);
 	//generateIR(root);
 	if (root) {
-		printf("Generating AST...\n");
-        generateGraph(root, "../astdot/ast.dot");
+		//printf("Generating AST...\n");
+        generateGraph(root, "../ast.dot");
     }
 
-	delete root;
+	// delete root;
     return 0;
 }

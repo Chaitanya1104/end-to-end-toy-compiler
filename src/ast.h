@@ -32,7 +32,7 @@ public:
     void print(int depth = 0);
 
     // Destructor
-    ~Node();
+    // ~Node();
 };
 
 // Global AST root node
