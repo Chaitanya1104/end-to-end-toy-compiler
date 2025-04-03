@@ -1,5 +1,7 @@
 %code requires {
     #include "ast.h"  // Make sure Node* is known before %union
+	#include "symtab.h"
+	//#include "type.h"
 }
 
 %{
@@ -63,7 +65,7 @@ void printAllErrors() {
 // string ptr = "";
 // vector<char*> identifiers;
 
-//SymbolTable* currentScope = new SymbolTable(nullptr);
+SymbolTable* currentScope = new SymbolTable(nullptr);
 %}
 
 %define parse.error verbose
@@ -235,8 +237,8 @@ multiplicative_expression
 
 additive_expression
 	: multiplicative_expression {$$ = $1; }
-	| additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
-	| additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
+	| additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	| additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
 shift_expression
@@ -337,7 +339,7 @@ init_declarator_list
 	;
 
 init_declarator
-	: declarator {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);}
+	: declarator {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);currentScope->insertSymbol($1->);}
 	| declarator '=' initializer {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	;
 
@@ -350,13 +352,13 @@ storage_class_specifier
 	;
 
 type_specifier
-    : VOID                  { /*$$ = strdup("void");currentType = "void"; */ $$ = new Node("type_specifier","void",0);$$->addChild($1);}
-    | CHAR                  { /*$$ = strdup("char");currentType = "char"; */ $$ = new Node("type_specifier","char",0);$$->addChild($1);}
-	| SHORT                 { /*$$ = strdup("short");currentType = "short"; */ $$ = new Node("type_specifier","short",0);$$->addChild($1);}
-    | INT                   { /*$$ = strdup("int");currentType = "int"; */ $$ = new Node("type_specifier","int",0);$$->addChild($1);}
-    | LONG                  { /*$$ = strdup("long");currentType = "long"; */ $$ = new Node("type_specifier","long",0);$$->addChild($1);}	
-    | FLOAT                 { /*$$ = strdup("float");currentType = "float"; */ $$ = new Node("type_specifier","float",0);$$->addChild($1);}
-    | DOUBLE                { /*$$ = strdup("double");currentType = "double"; */ $$ = new Node("type_specifier","double",0);$$->addChild($1);}
+    : VOID                  { /*$$ = strdup("void");currentType = "void"; */ $$ = new Node("type_specifier","void",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);}
+    | CHAR                  { /*$$ = strdup("char");currentType = "char"; */ $$ = new Node("type_specifier","char",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"char",1);}
+	| SHORT                 { /*$$ = strdup("short");currentType = "short"; */ $$ = new Node("type_specifier","short",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"short",2);}
+    | INT                   { /*$$ = strdup("int");currentType = "int"; */ $$ = new Node("type_specifier","int",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);}
+    | LONG                  { /*$$ = strdup("long");currentType = "long"; */ $$ = new Node("type_specifier","long",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"long",8);}	
+    | FLOAT                 { /*$$ = strdup("float");currentType = "float"; */ $$ = new Node("type_specifier","float",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"float",4);}
+    | DOUBLE                { /*$$ = strdup("double");currentType = "double"; */ $$ = new Node("type_specifier","double",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"double",8);}
     | SIGNED                { /*$$ = strdup("signed");currentType = "signed"; */ $$ = new Node("type_specifier","signed",0);$$->addChild($1);}
     | UNSIGNED              { /*$$ = strdup("unsigned");currentType = "unsigned"; */ $$ = new Node("type_specifier","unsigned",0);$$->addChild($1);}
 	| BOOL					{ /*$$ = strdup("bool");currentType = "bool"; */ $$ = new Node("type_specifier","bool",0);$$->addChild($1);}	
@@ -365,9 +367,32 @@ type_specifier
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';'{/*insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);*/ $$ = new Node("struct_or_union_specifier","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);}
-    | struct_or_union '{' struct_declaration_list '}'   {/*asprintf(&$$,"%s { %s }",$1,$3);*/ $$ = new Node("struct_or_union_specifier","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}         
-    | struct_or_union IDENTIFIER                 		{/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("struct_or_union_specifier","",0);$$->addChild($1);$$->addChild($2);}              
+    : struct_or_union IDENTIFIER '{' struct_declaration_list '}' ';'{
+		/*insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);*/ 
+		currentScope = currentScope->enterScope();
+		$$ = new Node("struct_or_union_specifier","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		$$->addChild($3);
+		$$->addChild($4);$$->addChild($5);$$->addChild($6);
+		currentScope = currentScope->exitScope();
+		}
+    | struct_or_union '{' struct_declaration_list '}' ';' {
+		/*asprintf(&$$,"%s { %s }",$1,$3);*/
+		currentScope = currentScope->enterScope(); 
+		$$ = new Node("struct_or_union_specifier","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		$$->addChild($3);
+		$$->addChild($4);
+		currentScope = currentScope->exitScope();
+		}         
+    | struct_or_union IDENTIFIER                 		{
+		/*asprintf(&$$,"%s %s",$1,$2);*/ 
+		$$ = new Node("struct_or_union_specifier","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		}              
     ;
 
 struct_or_union
@@ -565,8 +590,21 @@ labeled_statement
 	;
 
 compound_statement
-	: '{' '}'					{$$=new Node("labeled statement","",0);$$->addChild($1);$$->addChild($2);}		
-	| '{' block_item_list '}'   	{$$=new Node("labeled statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+	: '{' '}'					{
+		currentScope = currentScope->enterScope();
+		$$=new Node("labeled statement","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		currentScope = currentScope->exitScope();
+		}		
+	| '{' block_item_list '}'   	{
+		currentScope = currentScope->enterScope();
+		$$=new Node("labeled statement","",0);
+		$$->addChild($1);
+		$$->addChild($2);
+		$$->addChild($3);
+		currentScope = currentScope->exitScope();
+		}
 	;
 
 block_item_list

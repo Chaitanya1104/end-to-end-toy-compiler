@@ -8,21 +8,22 @@
 #include <map>
 #include <deque>
 #include <sstream>
+#include "type.h"
 
 using namespace std;
 
 struct Symbol {
     string name;
-    string type;
-    string scope;
+    Type* type; // Changed from string to Type*
+    int scope;
     bool isArray;
     int size;
     bool isFunction;
-    vector<string> paramTypes;
-    //string returnType;
+    vector<Type*> paramTypes; // Updated to use Type* for parameter types
     int lineDefined;
 
-    Symbol(string name, string type, string scope, int lineDefined);
+    Symbol() : name(""), type(nullptr), scope(0), lineDefined(0) {}
+    Symbol(string name, Type* type, int scope, int lineDefined);
 };
 
 class SymbolTable {
@@ -32,8 +33,8 @@ class SymbolTable {
 
     public:
         SymbolTable(SymbolTable* parent = nullptr);
-        bool insertSymbol(string name, string type, string scope, int lineDefined);
-        bool insertFuncSymbol(string name, string type, string scope, int lineDefined, vector<string> paramTypes);
+        bool insertSymbol(string name, Type* type, int scope, int lineDefined); // Updated
+        bool insertFuncSymbol(string name, Type* type, int scope, int lineDefined, vector<Type*> paramTypes); // Updated
         Symbol* lookup(string name);
         SymbolTable* enterScope();
         SymbolTable* exitScope();

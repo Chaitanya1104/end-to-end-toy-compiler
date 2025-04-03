@@ -5,6 +5,7 @@
 #include <vector>
 #include <fstream>
 #include <iostream>
+#include "type.h"
 
 class Node {
 private:
@@ -15,7 +16,7 @@ public:
     std::string nodeType;
     std::string value;
     std::vector<Node*> children;
-    std::string dataType;
+    Type* dataType;
     int line_no;
     bool isLValue = false;
 

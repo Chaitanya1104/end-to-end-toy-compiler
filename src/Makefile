@@ -16,12 +16,18 @@ BIS_OUT = parser.output
 AST_SRC = ast.cpp
 AST_HDR = ast.h
 
+SYMTAB_SRC = symtab.cpp
+SYMTAB_HDR = symtab.h
+
+TYPES_SRC = type.cpp
+TYPES_HDR = type.h
+
 all: $(TARGET)
 
 $(TARGET): $(LEX_SRC) $(BIS_SRC) $(AST_SRC) $(AST_HDR)
 	$(BIS) -d -v $(BIS_SRC) -o $(BIS_GEN)
 	$(LEX) -o $(LEX_GEN) $(LEX_SRC)
-	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN) $(AST_SRC)
+	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN) $(AST_SRC) $(SYMTAB_SRC) $(TYPES_SRC)
 
 clean:
 	rm -f $(TARGET) $(LEX_GEN) $(BIS_GEN) $(BIS_HDR) $(BIS_OUT)
