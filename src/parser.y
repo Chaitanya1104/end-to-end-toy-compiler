@@ -200,8 +200,8 @@ primary_expression
 postfix_expression
 	: primary_expression {$$ = $1;}
 	| postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
-	| postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);	}
+	| postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
+	| postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
 	| postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	| postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
 	| postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
@@ -209,9 +209,8 @@ postfix_expression
 	;
 
 argument_expression_list
-	: assignment_expression								 {$$ = $1;}
-	| argument_expression_list ',' assignment_expression  {$$ = new Node("argument_expression_list","",0);$$->addChild($1);$1->addChild($2);$1->addChild($3);$$ = $1;}
-	;
+	: assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);}
+	| argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;}
 
 unary_expression
 	: postfix_expression {$$=$1;}
@@ -219,7 +218,7 @@ unary_expression
 	| DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
 	| unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
 	| SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-	| SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
+	| SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
 	;
 
 unary_operator
@@ -233,7 +232,7 @@ unary_operator
 
 cast_expression
 	: unary_expression {$$ = $1;}
-	| '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
+	| '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);}
 	;
 
 multiplicative_expression
@@ -333,7 +332,7 @@ declaration
 		$$ = new Node("declaration","",0);
 		$$->addChild($1);
 		$$->addChild($2);
-		$$->addChild($3);
+		// $$->addChild($3);
 		currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0);
 		 $2->freeIdentifiers();
 		} //attack
@@ -505,7 +504,8 @@ declarator
 	}
 	| direct_declarator {
 		/*$$ = strdup($1);attack*/
-		$$=new Node("declarator",$1->value,0);$$->addChild($1);
+		// $$=new Node("declarator",$1->value,0);$$->addChild($1);
+		$$=$1;
 	}
 	;
 
@@ -515,21 +515,21 @@ direct_declarator
 		$$= new Node("direct_declarator",$1->value,0);
 		$$->addChild($1);
     }
-	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator",$2->value,0);$$->addChild($1);$1->addChild($2);$1->addChild($3);}
+	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator",$2->value,0);$1->addChild($2);}
 	| direct_declarator '[' constant_expression ']' {/*currentType = currentType + " array";asprintf(&$$,"%s",$1);*/
-		$1->addChild($2);$1->addChild($3);$1->addChild($4);
+		$1->addChild($3);$$=$1;
 	}
 	| direct_declarator '[' ']' {/*asprintf(&$$,"%s []",$1);*/
-		$1->addChild($2);$1->addChild($3);
+		$1->addChild($2);$1->addChild($3);$$=$1;
 	}
 	| direct_declarator '(' parameter_type_list ')' {/*asprintf(&$$,"%s ",$1);*/
-		$1->addChild($2);$1->addChild($3);$1->addChild($4);
+		$1->addChild($3);$$=$1;
 	}
 	| direct_declarator '(' identifier_list ')'     {/*asprintf(&$$,"%s",$1);*/
-		$1->addChild($2);$1->addChild($3);$1->addChild($4);
+		$1->addChild($3);$$=$1;
 	}
 	| direct_declarator '(' ')'						  {/*asprintf(&$$,"%s",$1);*/
-		$1->addChild($2);$1->addChild($3);
+		$$=$1;
 	}
 	;
 
@@ -548,13 +548,13 @@ type_qualifier_list
 
 
 parameter_type_list
-	: parameter_list	{$$=new Node("Parameter type list","",0);$$->addChild($1);}
-	| parameter_list ',' ELLIPSIS	{$1->addChild($2);$1->addChild($3);$$=$1;}
+	: parameter_list	{/*$$=new Node("Parameter type list","",0);$$->addChild($1);*/}
+	| parameter_list ',' ELLIPSIS	{$$=new Node("Parameter type list","",0);$$->addChild($1);$$->addChild($3);}
 	;
 
 parameter_list
 	: parameter_declaration		{$$=new Node("Parameter list","",0);$$->addChild($1);}
-	| parameter_list ',' parameter_declaration		{$1->addChild($2);$1->addChild($3);$$=$1;}
+	| parameter_list ',' parameter_declaration		{$1->addChild($3);$$=$1;}
 	;
 
 parameter_declaration
@@ -565,7 +565,7 @@ parameter_declaration
 
 identifier_list
 	: IDENTIFIER 						{$$=new Node("identifier list","",0);$$->addChild($1);}
-	| identifier_list ',' IDENTIFIER	{$1->addChild($2);$1->addChild($3);$$=$1;}
+	| identifier_list ',' IDENTIFIER	{$1->addChild($3);$$=$1;}
 	;
 
 type_name
@@ -580,15 +580,15 @@ abstract_declarator
 	;
 
 direct_abstract_declarator
-	: '(' abstract_declarator ')'  		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3); } 
+	: '(' abstract_declarator ')'  		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($2);} 
 	| '[' ']'		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2); }
 	| '[' constant_expression ']'		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3); }
 	| direct_abstract_declarator '[' ']'	{$1->addChild($2);$1->addChild($3);$$=$1;}
 	| direct_abstract_declarator '[' constant_expression ']'	{$1->addChild($2);$1->addChild($3);$1->addChild($4);$$=$1;}
 	| '(' ')'				{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2); }
-	| '(' parameter_type_list ')'	{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| direct_abstract_declarator '(' ')'		{$1->addChild($2);$1->addChild($3);$$=$1;}
-	| direct_abstract_declarator '(' parameter_type_list ')'		{$1->addChild($2);$1->addChild($3);$1->addChild($4);$$=$1;}
+	| '(' parameter_type_list ')'	{$$=new Node("direct_abstract_declarator","",0);$$->addChild($2);}
+	| direct_abstract_declarator '(' ')'		{$$=$1;}
+	| direct_abstract_declarator '(' parameter_type_list ')'		{$1->addChild($3);$$=$1;}
 	;
 
 initializer
@@ -603,12 +603,12 @@ initializer_list
 	;
 
 statement
-	: labeled_statement		{$$=new Node("statement","",0);$$->addChild($1);}
-	| compound_statement	{$$=new Node("statement","",0);$$->addChild($1);}
-	| expression_statement  {$$=new Node("statement","",0);$$->addChild($1);}
-	| selection_statement	{$$=new Node("statement","",0);$$->addChild($1);}
-	| iteration_statement	{$$=new Node("statement","",0);$$->addChild($1);}
-	| jump_statement		{$$=new Node("statement","",0);$$->addChild($1);}
+	: labeled_statement		{$$=$1;}
+	| compound_statement	{$$=$1;}
+	| expression_statement  {$$=$1;}
+	| selection_statement	{$$=$1;}
+	| iteration_statement	{$$=$1;}
+	| jump_statement		{$$=$1;}
 	;
 
 labeled_statement
@@ -636,43 +636,43 @@ compound_statement
 	;
 
 block_item_list
-	: block_item						{$$=new Node("labeled statement","",0);$$->addChild($1);}
+	: block_item						{$$=new Node("block_item_list","",0);$$->addChild($1);}
 	| block_item_list block_item		{$1->addChild($2);$$=$1;}
 	;
 
 block_item
-	: declaration						{$$=new Node("declaration","",0);$$->addChild($1);}
-	| statement						{$$=new Node("statement","",0);$$->addChild($1);}
+	: declaration						{$$=new Node("block_item","",0);$$->addChild($1);}
+	| statement						{$$=new Node("block_item","",0);$$->addChild($1);}
 	| error  { yyerrok; }
 	;
 
 expression_statement
-	: ';'				{$$=new Node("expression statement","",0);$$->addChild($1);}
-	| expression ';'    {$$=new Node("expression statement","",0);$$->addChild($1);$$->addChild($2);}
+	: ';'				{$$=new Node("expression statement","",0);}
+	| expression ';'    {/*$$=new Node("expression statement","",0);*/$$=$1;}
 	;
 
 selection_statement:
-      IF '(' expression ')' statement %prec THEN    {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
-    | IF '(' expression ')' statement ELSE statement {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
-	| SWITCH '(' expression ')' statement			{$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
+      IF '(' expression ')' statement %prec THEN    {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);}
+    | IF '(' expression ')' statement ELSE statement {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
+	| SWITCH '(' expression ')' statement			{$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);}
     ;
 
 iteration_statement
-	: WHILE '(' expression ')' statement											{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);}
-	| DO statement WHILE '(' expression ')' ';'										{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
-	| FOR '(' expression_statement expression_statement ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);}
-	| FOR '(' expression_statement expression_statement expression ')' statement	{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
-	| FOR '(' declaration expression_statement ')' statement						{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);}
-	| FOR '(' declaration expression_statement expression ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
-	| UNTIL '(' expression ')' statement 											{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($4);$$->addChild($5);}
+	: WHILE '(' expression ')' statement											{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($5);}
+	| DO statement WHILE '(' expression ')' ';'										{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($5);}
+	| FOR '(' expression_statement expression_statement ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($6);}
+	| FOR '(' expression_statement expression_statement expression ')' statement	{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($7);}
+	| FOR '(' declaration expression_statement ')' statement						{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($6);}
+	| FOR '(' declaration expression_statement expression ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($7);}
+	| UNTIL '(' expression ')' statement 											{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($5);}
 	;
 
 jump_statement
-	: GOTO IDENTIFIER ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);}
-	| CONTINUE ';' {$$=new Node("jump_statement","",0); $$->addChild($1);$$->addChild($2);}
-	| BREAK ';'    {$$=new Node("jump_statement","",0); $$->addChild($1);$$->addChild($2);}
-	| RETURN ';'   {$$=new Node("jump_statement","",0); $$->addChild($1);$$->addChild($2);}
-	| RETURN expression ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2);$$->addChild($3);}
+	: GOTO IDENTIFIER ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); }
+	| CONTINUE ';' {$$=new Node("jump_statement","",0); $$->addChild($1);}
+	| BREAK ';'    {$$=new Node("jump_statement","",0); $$->addChild($1);}
+	| RETURN ';'   {$$=new Node("jump_statement","",0); $$->addChild($1);}
+	| RETURN expression ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2);}
 	;
 
 translation_unit
