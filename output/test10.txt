@@ -1,6 +1,156 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                a                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                b                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+keyword                   if                       
+LEFT_PARENTHESIS          (                        
+Identifier                a                        
+EQUALITY_OPERATOR         ==                       
+Literal                   5                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                a                        
+ADD_ASSIGN                +=                       
+Literal                   1                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   if                       
+LEFT_PARENTHESIS          (                        
+Identifier                a                        
+GREATER_THAN              >                        
+Identifier                b                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                a                        
+ADD_ASSIGN                +=                       
+Identifier                b                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   else                     
+LEFT_BRACE                {                        
+Identifier                b                        
+ADD_ASSIGN                +=                       
+Identifier                a                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   for                      
+LEFT_PARENTHESIS          (                        
+Identifier                b                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+Identifier                b                        
+LESS_THAN                 <                        
+Literal                   10                       
+SEMICOLON                 ;                        
+Identifier                b                        
+INCREMENT_OPERATOR        ++                       
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                a                        
+ADD_ASSIGN                +=                       
+Identifier                b                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+Identifier                b                        
+ADD_ASSIGN                +=                       
+Literal                   5                        
+SEMICOLON                 ;                        
+keyword                   for                      
+LEFT_PARENTHESIS          (                        
+Identifier                a                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+Identifier                a                        
+LESS_THAN                 <                        
+Literal                   10                       
+SEMICOLON                 ;                        
+Identifier                a                        
+INCREMENT_OPERATOR        ++                       
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                b                        
+ADD_ASSIGN                +=                       
+Identifier                a                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   do                       
+LEFT_BRACE                {                        
+Identifier                a                        
+DECREMENT_OPERATOR        --                       
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   while                    
+LEFT_PARENTHESIS          (                        
+Identifier                a                        
+GREATER_THAN              >                        
+Literal                   0                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+b              int            0       0       no      no      no        -
+a              int            0       0       no      no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -9,7 +159,12 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================

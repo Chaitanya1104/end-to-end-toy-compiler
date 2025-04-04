@@ -1,6 +1,136 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   int                      
+Identifier                a                        
+COMMA                     ,                        
+Identifier                b                        
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                str                      
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   "hello"                  
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                arr                      
+LEFT_BRACKET              [                        
+Literal                   10                       
+RIGHT_BRACKET             ]                        
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   1                        
+COMMA                     ,                        
+Literal                   2                        
+COMMA                     ,                        
+Literal                   3                        
+COMMA                     ,                        
+Literal                   4                        
+COMMA                     ,                        
+Literal                   5                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+Identifier                ptr                      
+ASSIGNMENT_OPERATOR       =                        
+BITWISE_AND               &                        
+Identifier                a                        
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+Identifier                arr_ptr                  
+ASSIGNMENT_OPERATOR       =                        
+Identifier                arr                      
+SEMICOLON                 ;                        
+keyword                   void                     
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                a                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "%d\n"                   
+COMMA                     ,                        
+Identifier                a                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+func           void           0       0       yes     no      yes       (a:int)
+a              int            0       0       no      no      no        -
+==================================================
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+Literal                   10                       
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                i                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+keyword                   for                      
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                i                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+Identifier                i                        
+LESS_THAN                 <                        
+Literal                   10                       
+SEMICOLON                 ;                        
+Identifier                i                        
+INCREMENT_OPERATOR        ++                       
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "%d "                    
+COMMA                     ,                        
+Identifier                arr                      
+LEFT_BRACKET              [                        
+Identifier                i                        
+RIGHT_BRACKET             ]                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+i              int            0       0       no      no      no        -
+==================================================
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+i              int            0       0       no      no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -9,22 +139,18 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
-At line_no:6 syntax error, unexpected IDENTIFIER, expecting ';'
-At line_no:6 syntax error, unexpected ';'
-At line_no:8 syntax error, unexpected '&', expecting '(' or IDENTIFIER
-At line_no:8 syntax error, unexpected IDENTIFIER
-At line_no:8 syntax error, unexpected ';'
-At line_no:9 syntax error, unexpected '&', expecting '*' or ';' or '(' or IDENTIFIER
-At line_no:9 syntax error, unexpected IDENTIFIER
-At line_no:9 syntax error, unexpected '='
-At line_no:9 syntax error, unexpected IDENTIFIER
-At line_no:9 syntax error, unexpected ';'
-At line_no:23 syntax error, unexpected FOR, expecting ',' or ';'
-At line_no:23 syntax error, unexpected ';', expecting ',' or ')'
-At line_no:23 syntax error, unexpected ')', expecting ',' or ';'
-At line_no:38 syntax error, unexpected IDENTIFIER, expecting ',' or ')'
-At line_no:68 syntax error, unexpected IDENTIFIER, expecting ':'
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+ptr            int            0       0       no      no      yes       -
+str            char           0       0       no      yes     no        -
+b              int            0       0       no      yes     no        -
+arr_ptr        int            0       0       no      no      yes       -
+arr            int            0       0       no      yes     no        -
+a              int            0       0       no      no      no        -
+==================================================

@@ -1,7 +1,7 @@
 %code requires {
     #include "ast.h"  // Make sure Node* is known before %union
-	#include "symtab.h"
-	//#include "type.h"
+    #include "symtab.h"
+    //#include "type.h"
 }
 
 %{
@@ -23,43 +23,17 @@ void yyerror(const char *s);
 FILE* errorfile;
 
 void printAllErrors() {
-        if (errorfile) {
-            rewind(errorfile);
-            printf("\nError Report: \n");
-			printf("------------------------------------------------------\n");
-			//printf("hi\n");
-            char buffer[256];
-            while (fgets(buffer, sizeof(buffer), errorfile)) {
-                printf("%s", buffer);
-            }
-            fclose(errorfile); // close and delete temp file
-
+    if (errorfile) {
+        rewind(errorfile);
+        printf("\nError Report: \n");
+        printf("------------------------------------------------------\n");
+        char buffer[256];
+        while (fgets(buffer, sizeof(buffer), errorfile)) {
+            printf("%s", buffer);
         }
+        fclose(errorfile); // close and delete temp file
+    }
 }
-
-
-// void insertsymbols(Type* dataType, int line_no) {
-// 	for (const auto& id : identifiers) {
-// 		currentScope->insertSymbol(id, dataType, 0, line_no);
-// 	}
-// 	identifiers.clear();
-// }attack
-
-// // Symbol table entry
-// struct Symbol {
-//     string type;
-// };
-
-// // Symbol table
-// vector<pair<string, string>> symbolTable;
-
-// // Function to insert a symbol into the symbol table
-// void insertSymbol(const string &name, const string &type) {
-// 	// for(auto &name : identifiers){
-//     	symbolTable.push_back(make_pair(name, type));
-// 	// }
-// 	// identifiers.clear();
-// }
 
 // void insertFuncSymbol(const string &name, const string &type) {
 // 	if(!type.empty())symbolTable.push_back(make_pair(name,"function/procedure with return type " +type));
@@ -69,34 +43,43 @@ void printAllErrors() {
 // 	symbolTable.push_back(make_pair(name,"enum"));
 // }
 
-// string currentType;
 // string ptr = "";
-//vector<string> identifiers; attack
+
 
 SymbolTable* currentScope = new SymbolTable(nullptr);
+
+//Predefined types
+Type* intType = new Type(TypeKind::Primitive, "int", 4);
+Type* charType = new Type(TypeKind::Primitive, "char", 1);
+Type* floatType = new Type(TypeKind::Primitive, "float", 4);
+Type* doubleType = new Type(TypeKind::Primitive, "double", 8);
+Type* shortType = new Type(TypeKind::Primitive, "short", 2);
+Type* longType = new Type(TypeKind::Primitive, "long", 8);
+Type* voidType = new Type(TypeKind::Primitive, "void", 0);
+Type* boolType = new Type(TypeKind::Primitive, "bool", 1);
+
+bool isFor = false;
+
 %}
 
 %define parse.error verbose
 
 %union {
-	Node* node;
+    Node* node;
 }
+
 %token <node> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
 %token <node> DO DOUBLE DYNAMIC_CAST ELSE ENUM EXPLICIT EXPORT EXTERN FALSE FLOAT FOR FRIEND GOTO IF INLINE INT LONG MUTABLE NAMESPACE NEW NOEXCEPT NULLPTR OPERATOR
 %token <node> PRIVATE PROTECTED PUBLIC REGISTER REINTERPRET_CAST RETURN SHORT SIGNED SIZEOF STATIC STATIC_ASSERT STATIC_CAST STRUCT SWITCH TEMPLATE
 %token <node> THIS THREAD_LOCAL TRUE TYPEDEF TYPEID TYPE_NAME UNION UNSIGNED USING VOID VIRTUAL VOLATILE WCHAR_T WHILE UNTIL
 
 %token <node> CONSTANT CHAR_LITERAL STRING_LITERAL DECIMAL 
-
 %token <node> ELLIPSIS SCOPE_RESOLUTION LEFT_OP RIGHT_OP ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN
 %token <node> XOR_ASSIGN AND_ASSIGN OR_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN EQ_OP NE_OP LE_OP GE_OP AND_OP OR_OP
 %token <node> INC_OP DEC_OP PTR_OP
 %token <node> POINTER_MEMBER_ACCESS MEMBER_POINTER_ACCESS 
-
 %token <node> '<' '>' '=' '+' '-' '*' '/' '%' '^' '~' '&' '|' '!' '?' '.' ',' ';' ':' '(' ')' '{' '}' '[' ']'
-
 %token <node> IDENTIFIER
-
 
 %left ','
 %right '=' ADD_ASSIGN SUB_ASSIGN MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN XOR_ASSIGN OR_ASSIGN
@@ -154,10 +137,10 @@ SymbolTable* currentScope = new SymbolTable(nullptr);
 %type <node> inclusive_or_expression
 %type <node> logical_and_expression
 %type <node> logical_or_expression
-%type <node> declaration_list
 %type <node> statement
 %type <node> labeled_statement
 %type <node> compound_statement
+%type <node> compound_statement_no_scope
 %type <node> block_item_list
 %type <node> block_item
 %type <node> expression_statement
@@ -184,557 +167,647 @@ SymbolTable* currentScope = new SymbolTable(nullptr);
 %type <node> type_qualifier_list
 %type <node> initializer_list
 %type <node> assignment_operator
+%type <node> for_nonterm
 
 %start translation_unit
 %%
 
 primary_expression
-	: IDENTIFIER      { $$ = $1;}
-	| CONSTANT        { $$ = $1;}
-	| DECIMAL         { $$ = $1;}
-	| CHAR_LITERAL    { $$ = $1;}
-	| STRING_LITERAL  { $$ = new Node("primary_expression","",0);$$->addChild($1);}
-	| '(' expression ')'	{$$ = $2;}
-	;
+    : IDENTIFIER 		{ $$ = $1; }
+    | CONSTANT 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); }
+    | DECIMAL 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8); }
+    | CHAR_LITERAL 		{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
+    | STRING_LITERAL 	{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; }
+    | '(' expression ')'{ $$ = $2; }
+    ;
 
 postfix_expression
-	: primary_expression {$$ = $1;}
-	| postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
-	| postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
-	| postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
-	| postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
-	| postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
-	;
+    : primary_expression {$$ = $1;}
+    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
+    | postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
+    | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
+    | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
+    | postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
+    ;
 
 argument_expression_list
-	: assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);}
-	| argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;}
+    : assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);}
+    | argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;}
 
 unary_expression
-	: postfix_expression {$$=$1;}
-	| INC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-	| DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-	| unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-	| SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-	| SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
-	;
+    : postfix_expression {$$=$1;}
+    | INC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
+    ;
 
 unary_operator
-	: '&'   { $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	| '*'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	| '+'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	| '-'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	| '~'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	| '!'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-	;
+    : '&'   { $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    | '*'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    | '+'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    | '-'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    | '~'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    | '!'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    ;
 
 cast_expression
-	: unary_expression {$$ = $1;}
-	| '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);}
-	;
+    : unary_expression {$$ = $1;}
+    | '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);}
+    ;
 
 multiplicative_expression
-	: cast_expression {$$ = $1;}
-	| multiplicative_expression '*' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : cast_expression {$$ = $1;}
+    | multiplicative_expression '*' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    ;
 
 additive_expression
-	: multiplicative_expression {$$ = $1; }
-	| additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : multiplicative_expression {$$ = $1; }
+    | additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    ;
 
 shift_expression
-	: additive_expression {$$=$1;}
-	| shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : additive_expression {$$=$1;}
+    | shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    ;
 
 relational_expression
-	: shift_expression { $$ = $1;}
-	| relational_expression '<' shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| relational_expression '>' shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| relational_expression LE_OP shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| relational_expression GE_OP shift_expression {$$ = new Node("relational_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : shift_expression { $$ = $1; }
+    | relational_expression '<' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | relational_expression '>' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | relational_expression LE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | relational_expression GE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 equality_expression
-	: relational_expression { $$=$1; }
-	| equality_expression EQ_OP relational_expression {$$ = new Node("equality_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| equality_expression NE_OP relational_expression {$$ = new Node("equality_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : relational_expression { $$ = $1; }
+    | equality_expression EQ_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | equality_expression NE_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 and_expression
-	: equality_expression { $$=$1;}
-	| and_expression '&' equality_expression {$$ = new Node("and_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : equality_expression { $$ = $1; }
+    | and_expression '&' equality_expression { $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 exclusive_or_expression
-	: and_expression { $$=$1; }
-	| exclusive_or_expression '^' and_expression {$$ = new Node("exclusive_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : and_expression { $$ = $1; }
+    | exclusive_or_expression '^' and_expression { $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 inclusive_or_expression
-	: exclusive_or_expression { $$=$1; }
-	| inclusive_or_expression '|' exclusive_or_expression {$$ = new Node("inclusive_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : exclusive_or_expression { $$ = $1; }
+    | inclusive_or_expression '|' exclusive_or_expression { $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 logical_and_expression
-	: inclusive_or_expression { $$=$1; }
-	| logical_and_expression AND_OP inclusive_or_expression {$$ = new Node("logical_and_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : inclusive_or_expression { $$ = $1; }
+    | logical_and_expression AND_OP inclusive_or_expression { $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 logical_or_expression
-	: logical_and_expression { $$=$1; }
-	| logical_or_expression OR_OP logical_and_expression {$$ = new Node("logical_or_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : logical_and_expression { $$ = $1; }
+    | logical_or_expression OR_OP logical_and_expression { $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 conditional_expression
-	: logical_or_expression { $$=$1; }
-	| logical_or_expression '?' expression ':' conditional_expression {$$ = new Node("conditional_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);}
-	;
+    : logical_or_expression { $$ = $1; }
+    | logical_or_expression '?' expression ':' conditional_expression { $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5); }
+    ;
 
 assignment_expression
-	: conditional_expression { $$ = $1; }
-	| unary_expression assignment_operator assignment_expression{ $$ = new Node("assignment_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : conditional_expression { $$ = $1; }
+    | unary_expression assignment_operator assignment_expression { $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 assignment_operator
-	: '='           {$$=$1;}
-	| MUL_ASSIGN    {$$=$1;}	
-	| DIV_ASSIGN    {$$=$1;}
-	| MOD_ASSIGN    {$$=$1;}
-	| ADD_ASSIGN    {$$=$1;}
-	| SUB_ASSIGN    {$$=$1;}
-	| LEFT_ASSIGN   {$$=$1;}
-	| RIGHT_ASSIGN  {$$=$1;}
-	| AND_ASSIGN    {$$=$1;}
-	| XOR_ASSIGN    {$$=$1;}
-	| OR_ASSIGN     {$$=$1;}
-	;
+    : '=' { $$ = $1; }
+    | MUL_ASSIGN { $$ = $1; }
+    | DIV_ASSIGN { $$ = $1; }
+    | MOD_ASSIGN { $$ = $1; }
+    | ADD_ASSIGN { $$ = $1; }
+    | SUB_ASSIGN { $$ = $1; }
+    | LEFT_ASSIGN { $$ = $1; }
+    | RIGHT_ASSIGN { $$ = $1; }
+    | AND_ASSIGN { $$ = $1; }
+    | XOR_ASSIGN { $$ = $1; }
+    | OR_ASSIGN { $$ = $1; }
+    ;
 
 expression
-	: assignment_expression { $$=$1; }
-	| expression ',' assignment_expression { $$ = new Node("expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : assignment_expression { $$ = $1; }
+    | expression ',' assignment_expression { $$ = new Node("expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 constant_expression
-	: conditional_expression { $$ = $1; }
-	;
+    : conditional_expression { $$ = $1; }
+    ;
 
 declaration
-	: declaration_specifiers ';'  { $$ = new Node("declaration","",0);$$->addChild($1);$$->addChild($2);}
-	| declaration_specifiers init_declarator_list ';' { 
-		$$ = new Node("declaration","",0);
-		$$->addChild($1);
-		$$->addChild($2);
-		// $$->addChild($3);
-		currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0);
-		 $2->freeIdentifiers();
-		} //attack
-	;
+    : declaration_specifiers ';' { $$ = new Node("declaration", "", 0); $$->addChild($1); $$->addChild($2); }
+    | declaration_specifiers init_declarator_list ';' {
+        $$ = new Node("declaration", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
+        $2->freeIdentifiers();
+    }
+    ;
 
 declaration_specifiers
-	: storage_class_specifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
-	| storage_class_specifier { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);}
-	| type_specifier {$$ = $1;/*$$ = new Node("declaration_specifiers","",0);$$->addChild($1);*/}
-	| type_specifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
-	| type_qualifier { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);}
-	| type_qualifier declaration_specifiers { $$ = new Node("declaration_specifiers","",0);$$->addChild($1);$$->addChild($2);}
-	;
+    : storage_class_specifier declaration_specifiers { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); $$->addChild($2); $$->dataType = $2->dataType; $$->storageClass = $1->storageClass; }
+    | storage_class_specifier { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); }
+    | type_specifier { $$ = $1; }
+    | type_specifier declaration_specifiers { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); $$->addChild($2); }
+    | type_qualifier { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); }
+    | type_qualifier declaration_specifiers { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); $$->addChild($2); }
+    ;
 
 init_declarator_list
-	: init_declarator { $$ = new Node("init_declarator_list","",0);$$->addChild($1);
-		$$->addIdentifiers($1->identifiers);
-		$1->freeIdentifiers();
-	}
-	| init_declarator_list ',' init_declarator {$1->addChild($3);$$ = $1;
-		$$->addIdentifiers($3->identifiers);
-		$3->freeIdentifiers();
-	}
-	;
+    : init_declarator {
+        $$ = new Node("init_declarator_list", "", 0);
+        $$->addChild($1);
+        $$->addIdentifiers($1->identifiers);
+        $1->freeIdentifiers();
+    }
+    | init_declarator_list ',' init_declarator {
+        $1->addChild($3);
+        $$ = $1;
+        $$->addIdentifiers($3->identifiers);
+        $3->freeIdentifiers();
+    }
+    ;
 
 init_declarator
-	: declarator {/*insertSymbol($1,currentType);*/ $$ = new Node("init_declarator","",0);$$->addChild($1);
-		$$->identifiers.push_back($1->value);
-	}
-	| declarator '=' initializer {/*insertSymbol($1,currentType);*/ 
-		$$ = new Node("init_declarator","",0);
-		$$->addChild($1);$$->addChild($2);
-		$$->addChild($3);
-		$$->identifiers.push_back($1->value);
-		}
-	;
+    : declarator {
+        $$ = new Node("init_declarator", "", 0);
+        $$->addChild($1);
+        $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
+    }
+    | declarator '=' initializer {
+        $$ = new Node("init_declarator", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
+    }
+    ;
 
 storage_class_specifier
-	: TYPEDEF { $$ = new Node("storage_class_specifier","typedef",0);$$->addChild($1);}
-	| EXTERN  { $$ = new Node("storage_class_specifier","extern",0);$$->addChild($1);}
-	| STATIC { /*$$=strdup($1);*/ $$ = new Node("storage_class_specifier","static",0);$$->addChild($1);}
-	| AUTO   { $$ = new Node("storage_class_specifier","auto",0);$$->addChild($1);}
-	| REGISTER { $$ = new Node("storage_class_specifier","register",0);$$->addChild($1);}
-	;
+    : TYPEDEF { $$ = new Node("storage_class_specifier", "typedef", 0); $$->addChild($1); }
+    | EXTERN { $$ = new Node("storage_class_specifier", "extern", 0); $$->addChild($1); }
+    | STATIC { $$ = new Node("storage_class_specifier", "static", 0); $$->addChild($1); $$->storageClass = "static"; }
+    | AUTO { $$ = new Node("storage_class_specifier", "auto", 0); $$->addChild($1); }
+    | REGISTER { $$ = new Node("storage_class_specifier", "register", 0); $$->addChild($1); }
+    ;
 
 type_specifier
-    : VOID                  { /*$$ = strdup("void");currentType = "void"; */ $$ = new Node("type_specifier","void",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"void",0);$$->dataType = $1->dataType;}
-    | CHAR                  { /*$$ = strdup("char");currentType = "char"; */ $$ = new Node("type_specifier","char",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"char",1);$$->dataType = $1->dataType;}
-	| SHORT                 { /*$$ = strdup("short");currentType = "short"; */ $$ = new Node("type_specifier","short",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"short",2);$$->dataType = $1->dataType;}
-    | INT                   { /*$$ = strdup("int");currentType = "int"; */ $$ = new Node("type_specifier","int",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"int",4);$$->dataType = $1->dataType;}
-    | LONG                  { /*$$ = strdup("long");currentType = "long"; */ $$ = new Node("type_specifier","long",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"long",8);$$->dataType = $1->dataType;}	
-    | FLOAT                 { /*$$ = strdup("float");currentType = "float"; */ $$ = new Node("type_specifier","float",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"float",4);$$->dataType = $1->dataType;}
-    | DOUBLE                { /*$$ = strdup("double");currentType = "double"; */ $$ = new Node("type_specifier","double",0);$$->addChild($1);$1->dataType = new Type(TypeKind::Primitive,"double",8);$$->dataType = $1->dataType;}
-    | SIGNED                { /*$$ = strdup("signed");currentType = "signed"; */ $$ = new Node("type_specifier","signed",0);$$->addChild($1);}
-    | UNSIGNED              { /*$$ = strdup("unsigned");currentType = "unsigned"; */ $$ = new Node("type_specifier","unsigned",0);$$->addChild($1);}
-	| BOOL					{ /*$$ = strdup("bool");currentType = "bool"; */ $$ = new Node("type_specifier","bool",0);$$->addChild($1);}	
-    | struct_or_union_specifier  {/*$$ = strdup($1);currentType = $1;*/ $$ = new Node("type_specifier","struct_or_union_specifier",0);$$->addChild($1);} 
-    | enum_specifier  {/*$$ = strdup($1);currentType = $1;*/ $$ = new Node("type_specifier","enum_specifier",0);$$->addChild($1);}                 
+    : VOID { $$ = new Node("type_specifier", "void", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "void", 0); $$->dataType = $1->dataType; }
+    | CHAR { $$ = new Node("type_specifier", "char", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "char", 1); $$->dataType = $1->dataType; }
+    | SHORT { $$ = new Node("type_specifier", "short", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "short", 2); $$->dataType = $1->dataType; }
+    | INT { $$ = new Node("type_specifier", "int", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "int", 4); $$->dataType = $1->dataType; }
+    | LONG { $$ = new Node("type_specifier", "long", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "long", 8); $$->dataType = $1->dataType; }
+    | FLOAT { $$ = new Node("type_specifier", "float", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "float", 4); $$->dataType = $1->dataType; }
+    | DOUBLE { $$ = new Node("type_specifier", "double", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "double", 8); $$->dataType = $1->dataType; }
+    | SIGNED { $$ = new Node("type_specifier", "signed", 0); $$->addChild($1); }
+    | UNSIGNED { $$ = new Node("type_specifier", "unsigned", 0); $$->addChild($1); }
+    | BOOL { $$ = new Node("type_specifier", "bool", 0); $$->addChild($1); $1->dataType = new Type(TypeKind::Primitive, "bool", 1); $$->dataType = $1->dataType; }
+    | struct_or_union_specifier { $$ = new Node("type_specifier", "struct_or_union_specifier", 0); $$->addChild($1); $$->dataType = $1->dataType; }
+    | enum_specifier { $$ = new Node("type_specifier", "enum_specifier", 0); $$->addChild($1); }
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER '{' {currentScope = currentScope->enterScope();} struct_declaration_list '}' ';'{
-		/*insertSymbol($2,$1); asprintf(&$$,"%s %s { %s }",$1,$2,$4);*/ 
-		
-		$$ = new Node("struct_or_union_specifier","",0);
-		$$->addChild($1);
-		$$->addChild($2);
-		$$->addChild($3);
-		$$->addChild($5);$$->addChild($6);$$->addChild($7);
-		currentScope = currentScope->exitScope();
-		}
-    | struct_or_union '{' {currentScope = currentScope->enterScope();} struct_declaration_list '}' ';' {
-		/*asprintf(&$$,"%s { %s }",$1,$3);*/ 
-		$$ = new Node("struct_or_union_specifier","",0);
-		$$->addChild($1);
-		$$->addChild($2);
-		$$->addChild($4);
-		$$->addChild($5);
-		currentScope = currentScope->exitScope();
-		}         
-    | struct_or_union IDENTIFIER                 		{
-		/*asprintf(&$$,"%s %s",$1,$2);*/ 
-		$$ = new Node("struct_or_union_specifier","",0);
-		$$->addChild($1);
-		$$->addChild($2);
-		}              
+    : struct_or_union IDENTIFIER '{' { currentScope = currentScope->enterScope(); } struct_declaration_list '}'  {
+        $$ = new Node("struct_or_union_specifier", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        $$->addChild($5);
+        $$->addChild($6);
+        $$->dataType = $1->dataType;
+        currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0, $5->paramTypes, 0, $1->storageClass);
+        //currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
+        currentScope = currentScope->exitScope();
+    }
+    | struct_or_union '{' { currentScope = currentScope->enterScope(); } struct_declaration_list '}'  {
+        $$ = new Node("struct_or_union_specifier", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($4);
+        $$->addChild($5);
+        currentScope = currentScope->exitScope();
+    }
+    | struct_or_union IDENTIFIER {
+        $$ = new Node("struct_or_union_specifier",$1->value, 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->dataType = new Type(TypeKind::Struct,$2->value, 0);
+    }
     ;
 
 struct_or_union
-	: STRUCT { /*$$ = strdup($1);*/ $$ = new Node("struct_or_union","struct",0);$$->addChild($1);}
-	| UNION  { /*$$ = strdup($1);*/ $$ = new Node("struct_or_union","union",0);$$->addChild($1);}
-	;
+    : STRUCT { $$ = new Node("struct_or_union", "struct", 0); $$->addChild($1);$$->dataType = new Type(TypeKind::Struct, $1->value, 0); }
+    | UNION { $$ = new Node("struct_or_union", "union", 0); $$->addChild($1);$$->dataType = new Type(TypeKind::Struct, $1->value, 0); }
+    ;
 
 struct_declaration_list
-	: struct_declaration {/*asprintf(&$$,"%s",$1);*/ $$ = new Node("struct_declaration_list","",0);$$->addChild($1);}
-	| struct_declaration_list struct_declaration {/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("struct_declaration_list","",0);$$->addChild($1);$$->addChild($2);}
-	;
+    : struct_declaration { $$ = new Node("struct_declaration_list", "", 0); $$->addChild($1);
+       for(int i = 0; i < $1->paramTypes.size(); i++) {
+            if(!$1->paramTypes.empty())$$->paramTypes.push_back({$1->paramTypes[i].first,$1->paramTypes[i].second});
+       } }
+    | struct_declaration_list struct_declaration { $$ = new Node("struct_declaration_list", "", 0); $$->addChild($1); $$->addChild($2);
+      for(int i = 0; i < $2->paramTypes.size(); i++) {
+            if(!$2->paramTypes.empty())$$->paramTypes.push_back({$2->paramTypes[i].first,$2->paramTypes[i].second});
+
+       }
+       for(int i = 0; i < $1->paramTypes.size(); i++) {
+            if(!$2->paramTypes.empty())$$->paramTypes.push_back({$1->paramTypes[i].first,$1->paramTypes[i].second});
+
+       }
+        }
+    ;
 
 struct_declaration
-	: specifier_qualifier_list struct_declarator_list ';' {/*asprintf(&$$,"%s %s;",$1,$2);*/ $$ = new Node("struct_declaration","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : specifier_qualifier_list struct_declarator_list ';' { 
+        $$ = new Node("struct_declaration", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
+        for(auto & id : $2->identifiers) {
+            $$->paramTypes.push_back({id.first,$1->dataType});
+        }
+        $2->freeIdentifiers();
+         }
+    ;
 
 specifier_qualifier_list
-	: type_specifier specifier_qualifier_list {/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);$$->addChild($2);}
-	| type_specifier						  { /*$$ = strdup($1);$$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);*/$$=$1;}
-	| type_qualifier specifier_qualifier_list {/*asprintf(&$$,"%s %s",$1,$2);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);$$->addChild($2);}
-	| type_qualifier						  { /*$$ = strdup($1);*/ $$ = new Node("specifier_qualifier_list","",0);$$->addChild($1);}
-	;
+    : type_specifier specifier_qualifier_list { $$ = new Node("specifier_qualifier_list", "", 0); $$->addChild($1); $$->addChild($2); }
+    | type_specifier { $$ = $1; }
+    | type_qualifier specifier_qualifier_list { $$ = new Node("specifier_qualifier_list", "", 0); $$->addChild($1); $$->addChild($2); }
+    | type_qualifier { $$ = new Node("specifier_qualifier_list", "", 0); $$->addChild($1); }
+    ;
 
 struct_declarator_list
-	: struct_declarator								 { /*$$ = strdup($1);*/ $$ = new Node("struct_declarator_list","",0);$$->addChild($1);}
-	| struct_declarator_list ',' struct_declarator   { /*asprintf(&$$,"%s , %s",$1,$3);*/ $1->addChild($2);$1->addChild($3);$$ = $1;}
-	;
+    : struct_declarator { $$ = new Node("struct_declarator_list", "", 0); $$->addChild($1);
+        $$->addIdentifiers($1->identifiers);
+        $1->freeIdentifiers();}
+    | struct_declarator_list ',' struct_declarator { $1->addChild($2); $1->addChild($3); $$ = $1;
+        $$->addIdentifiers($3->identifiers);
+        $3->freeIdentifiers(); }
+    ;
 
 struct_declarator
-	: declarator { /*$$ = strdup($1);insertSymbol($1,currentType);*/ $$ = new Node("struct_declarator","",0);$$->addChild($1);}
-	| ':' constant_expression {/*asprintf(&$$,": %s",$2);*/ $$ = new Node("struct_declarator","",0);$$->addChild($1);$$->addChild($2);}
-	| declarator ':' constant_expression {/*asprintf(&$$,"%s : %s",$1,$3);*/ $$ = new Node("struct_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : declarator { $$ = new Node("struct_declarator", "", 0); $$->addChild($1);
+        $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});}
+    | ':' constant_expression { $$ = new Node("struct_declarator", "", 0); $$->addChild($1); $$->addChild($2); }
+    | declarator ':' constant_expression { $$ = new Node("struct_declarator", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}}); }
+    ;
 
 enum_specifier
-    : ENUM '{' enumerator_list '}' { 
-        //asprintf(&$$, "enum { %s }", $3); 
-        $$ = new Node("enum_specifier","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
-    | ENUM IDENTIFIER '{' enumerator_list '}' { 
-        //insertEnumSymbol($2); 
-        //asprintf(&$$, "enum %s { %s }", $2, $4);
-		$$ = new Node("enum_specifier","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);$$->addChild($5);
+    : ENUM '{' enumerator_list '}' {
+        $$ = new Node("enum_specifier", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        $$->addChild($4);
     }
-    | ENUM IDENTIFIER { 
-        //insertEnumSymbol($2); 
-        //asprintf(&$$, "enum %s", $2);
-		$$ = new Node("enum_specifier","",0);$$->addChild($1);$$->addChild($2);
+    | ENUM IDENTIFIER '{' enumerator_list '}' {
+        $$ = new Node("enum_specifier", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        $$->addChild($4);
+        $$->addChild($5);
+    }
+    | ENUM IDENTIFIER {
+        $$ = new Node("enum_specifier", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
     }
     ;
 
 enumerator_list
-    : enumerator { //asprintf(&$$, "%s", $1); 
-			$$ = new Node("enumerator_list","",0);$$->addChild($1);
-	}
-    | enumerator_list ',' enumerator { 
-        //asprintf(&$$, "%s, %s", $1, $3); 
-		$1->addChild($2);$1->addChild($3);$$ = $1;
+    : enumerator {
+        $$ = new Node("enumerator_list", "", 0);
+        $$->addChild($1);
+    }
+    | enumerator_list ',' enumerator {
+        $1->addChild($2);
+        $1->addChild($3);
+        $$ = $1;
     }
     ;
 
 enumerator
-    : IDENTIFIER { 
-        //insertSymbol($1, strdup("enum_constant")); 
-        //asprintf(&$$, "%s", $1);
-		$$ = new Node("enumerator","",0);$$->addChild($1);
+    : IDENTIFIER {
+        $$ = new Node("enumerator", "", 0);
+        $$->addChild($1);
     }
-    | IDENTIFIER '=' constant_expression { 
-        //insertSymbol($1, strdup("enum_constant"));
-        //asprintf(&$$, "%s = %s", $1, $3);
-		$$ = new Node("enumerator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | IDENTIFIER '=' constant_expression {
+        $$ = new Node("enumerator", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
     }
     ;
 
-
 type_qualifier
-	: CONST   { $$ = new Node("type qualifier","const",0);$$->addChild($1);}
-	| VOLATILE { $$ = new Node("type qualifier","volatile",0);$$->addChild($1);}
-	;
+    : CONST { $$ = new Node("type qualifier", "const", 0); $$->addChild($1); }
+    | VOLATILE { $$ = new Node("type qualifier", "volatile", 0); $$->addChild($1); }
+    ;
 
 declarator
-	: pointer direct_declarator{ /*$$ = strdup($2);currentType= currentType+ptr;*/
-		$$=new Node("declarator",$2->value,0);$$->addChild($1);$$->addChild($2);
-	}
-	| direct_declarator {
-		/*$$ = strdup($1);attack*/
-		// $$=new Node("declarator",$1->value,0);$$->addChild($1);
-		$$=$1;
-	}
-	;
+    : pointer direct_declarator {
+        $$ = new Node("declarator", $2->value, 0);
+        $$->addChild($1);
+        $$->addChild($2);
+		$$->isPointer = true;
+    }
+    | direct_declarator {
+        $$ = $1;
+    }
+    ;
 
 direct_declarator
-	: IDENTIFIER        {
-		/*$$ = strdup($1);*/
-		$$= new Node("direct_declarator",$1->value,0);
-		$$->addChild($1);
+    : IDENTIFIER {
+        $$ = new Node("direct_declarator", $1->value, 0);
+        $$->addChild($1);
     }
-	| '(' declarator ')' {/*$$ = strdup($2);*/ $$=new Node("direct declarator",$2->value,0);$1->addChild($2);}
-	| direct_declarator '[' constant_expression ']' {/*currentType = currentType + " array";asprintf(&$$,"%s",$1);*/
-		$1->addChild($3);$$=$1;
-	}
-	| direct_declarator '[' ']' {/*asprintf(&$$,"%s []",$1);*/
-		$1->addChild($2);$1->addChild($3);$$=$1;
-	}
-	| direct_declarator '(' parameter_type_list ')' {/*asprintf(&$$,"%s ",$1);*/
-		$1->addChild($3);$$=$1;
-	}
-	| direct_declarator '(' identifier_list ')'     {/*asprintf(&$$,"%s",$1);*/
-		$1->addChild($3);$$=$1;
-	}
-	| direct_declarator '(' ')'						  {/*asprintf(&$$,"%s",$1);*/
-		$$=$1;
-	}
-	;
-
+    | '(' declarator ')' { $$ = new Node("direct declarator", $2->value, 0); $1->addChild($2); }
+    | direct_declarator '[' constant_expression ']' {
+        $1->addChild($3);
+        $$ = $1;
+		$$->isArray = true;
+    }
+    | direct_declarator '[' ']' {
+        $1->addChild($2);
+        $1->addChild($3);
+        $$ = $1;
+		$$->isArray = true;
+    }
+    | direct_declarator '(' {currentScope = currentScope->enterScope();} parameter_type_list ')' {
+        $1->addChild($4);
+        $$ = $1;
+		$$->value = $1->value;
+		$$->paramTypes = $4->paramTypes;
+		$$->isFunction = true;
+    }
+    | direct_declarator '(' identifier_list ')' {
+        $1->addChild($3);
+        $$ = $1;
+    }
+    | direct_declarator '(' {currentScope = currentScope->enterScope();} ')' {
+        $$ = $1;
+		$$->value = $1->value;
+		$$->isFunction = true;
+    }
+    ;
 
 pointer
-	: '*' {/*ptr += "*";*/  $$=new Node("pointer","",0);$$->addChild($1);}
-	| '*' type_qualifier_list		{$$=new Node("pointer","",0);$$->addChild($1);$$->addChild($2);}
-	| '*' pointer					{$$=new Node("pointer","",0);$$->addChild($1);$$->addChild($2);}
-	| '*' type_qualifier_list pointer	{$$=new Node("pointer","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : '*' { $$ = new Node("pointer", "", 0); $$->addChild($1); $$->isPointer = true; }
+    | '*' type_qualifier_list { $$ = new Node("pointer", "", 0); $$->addChild($1); $$->addChild($2); $$->isPointer = true; }
+    | '*' pointer { $$ = new Node("pointer", "", 0); $$->addChild($1); $$->addChild($2); $$->isPointer = true; }
+    | '*' type_qualifier_list pointer { $$ = new Node("pointer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->isPointer = true; }
+    ;
 
 type_qualifier_list
-	: type_qualifier	{$$=new Node("type qualifier list","",0);$$->addChild($1);}
-	| type_qualifier_list type_qualifier	{$1->addChild($2);$$=$1;}
-	;
-
+    : type_qualifier { $$ = new Node("type qualifier list", "", 0); $$->addChild($1); }
+    | type_qualifier_list type_qualifier { $1->addChild($2); $$ = $1; }
+    ;
 
 parameter_type_list
-	: parameter_list	{/*$$=new Node("Parameter type list","",0);$$->addChild($1);*/}
-	| parameter_list ',' ELLIPSIS	{$$=new Node("Parameter type list","",0);$$->addChild($1);$$->addChild($3);}
-	;
+    : parameter_list { 
+		$$ = $1;
+		$$->paramTypes = $1->paramTypes;
+		}
+    | parameter_list ',' ELLIPSIS { 
+		$$ = new Node("Parameter type list", "", 0);
+		$$->addChild($1);
+		$$->addChild($3);
+		$$->paramTypes = $1->paramTypes;
+		}
+    ;
 
 parameter_list
-	: parameter_declaration		{$$=new Node("Parameter list","",0);$$->addChild($1);}
-	| parameter_list ',' parameter_declaration		{$1->addChild($3);$$=$1;}
-	;
+    : parameter_declaration { 
+		$$ = new Node("Parameter list", "", 0);
+		$$->addChild($1);
+		if(!$1->paramTypes.empty())$$->paramTypes.push_back({$1->paramTypes[0].first,$1->paramTypes[0].second});
+		}
+    | parameter_list ',' parameter_declaration { 
+		$1->addChild($3);
+		$$ = $1;
+		if(!$3->paramTypes.empty())$$->paramTypes.push_back({$3->paramTypes[0].first,$3->paramTypes[0].second});
+		}
+    ;
 
 parameter_declaration
-	: declaration_specifiers declarator {/*insertSymbol($2,$1);*/ $$=new Node("parameter declaration","",0);$$->addChild($1);$$->addChild($2);}
-	| declaration_specifiers abstract_declarator			{$$=new Node("parameter declaration","",0);$$->addChild($1);$$->addChild($2);}
-	| declaration_specifiers					{$$=new Node("parameter declaration","",0);$$->addChild($1);}
-	;
+    : declaration_specifiers declarator { 
+		$$ = new Node("parameter declaration", "", 0);
+		$$->addChild($1);
+		$$->addChild($2);
+		$$->paramTypes.push_back({$2->value,$1->dataType});
+		currentScope->insertSymbol({$2->value,{$2->isArray,$2->isPointer}}, $1->dataType, 0, 0, $1->storageClass);
+		 }
+    | declaration_specifiers abstract_declarator { $$ = new Node("parameter declaration", "", 0); $$->addChild($1); $$->addChild($2); }
+    | declaration_specifiers { $$ = new Node("parameter declaration", "", 0); $$->addChild($1); }
+    ;
 
 identifier_list
-	: IDENTIFIER 						{$$=new Node("identifier list","",0);$$->addChild($1);}
-	| identifier_list ',' IDENTIFIER	{$1->addChild($3);$$=$1;}
-	;
+    : IDENTIFIER { $$ = new Node("identifier list", "", 0); $$->addChild($1); }
+    | identifier_list ',' IDENTIFIER { $1->addChild($3); $$ = $1; }
+    ;
 
 type_name
-	: specifier_qualifier_list						{$$=new Node("type name","",0);$$->addChild($1);}
-	| specifier_qualifier_list abstract_declarator	{$$=new Node("type name","",0);$$->addChild($1);$$->addChild($2);}
-	;
+    : specifier_qualifier_list { $$ = new Node("type name", "", 0); $$->addChild($1); }
+    | specifier_qualifier_list abstract_declarator { $$ = new Node("type name", "", 0); $$->addChild($1); $$->addChild($2); }
+    ;
 
 abstract_declarator
-	: pointer					{$$=new Node("abstract declarator","",0);$$->addChild($1);}
-	| direct_abstract_declarator				{$$=new Node("abstract declarator","",0);$$->addChild($1);}
-	| pointer direct_abstract_declarator		{$$=new Node("abstract declarator","",0);$$->addChild($1);$$->addChild($2);}
-	;
+    : pointer { $$ = new Node("abstract declarator", "", 0); $$->addChild($1); }
+    | direct_abstract_declarator { $$ = new Node("abstract declarator", "", 0); $$->addChild($1); }
+    | pointer direct_abstract_declarator { $$ = new Node("abstract declarator", "", 0); $$->addChild($1); $$->addChild($2); }
+    ;
 
 direct_abstract_declarator
-	: '(' abstract_declarator ')'  		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($2);} 
-	| '[' ']'		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2); }
-	| '[' constant_expression ']'		{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3); }
-	| direct_abstract_declarator '[' ']'	{$1->addChild($2);$1->addChild($3);$$=$1;}
-	| direct_abstract_declarator '[' constant_expression ']'	{$1->addChild($2);$1->addChild($3);$1->addChild($4);$$=$1;}
-	| '(' ')'				{$$=new Node("direct_abstract_declarator","",0);$$->addChild($1);$$->addChild($2); }
-	| '(' parameter_type_list ')'	{$$=new Node("direct_abstract_declarator","",0);$$->addChild($2);}
-	| direct_abstract_declarator '(' ')'		{$$=$1;}
-	| direct_abstract_declarator '(' parameter_type_list ')'		{$1->addChild($3);$$=$1;}
-	;
+    : '(' abstract_declarator ')' { $$ = new Node("direct_abstract_declarator", "", 0); $$->addChild($2); }
+    | '[' ']' { $$ = new Node("direct_abstract_declarator", "", 0); $$->addChild($1); $$->addChild($2); }
+    | '[' constant_expression ']' { $$ = new Node("direct_abstract_declarator", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | direct_abstract_declarator '[' ']' { $1->addChild($2); $1->addChild($3); $$ = $1; }
+    | direct_abstract_declarator '[' constant_expression ']' { $1->addChild($2); $1->addChild($3); $1->addChild($4); $$ = $1; }
+    | '(' ')' { $$ = new Node("direct_abstract_declarator", "", 0); $$->addChild($1); $$->addChild($2); }
+    | '(' parameter_type_list ')' { $$ = new Node("direct_abstract_declarator", "", 0); $$->addChild($2); }
+    | direct_abstract_declarator '(' ')' { $$ = $1; }
+    | direct_abstract_declarator '(' parameter_type_list ')' { $1->addChild($3); $$ = $1; }
+    ;
 
 initializer
-	: assignment_expression { /*$$ = strdup($1);*/ $$=new Node("initializer","",0);$$->addChild($1); }
-	| '{' initializer_list '}'			{$$=new Node("initializer","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3); }
-	| '{' initializer_list ',' '}'   	{$$=new Node("initializer","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4); }
-	;
+    : assignment_expression { $$ = new Node("initializer", "", 0); $$->addChild($1); }
+    | '{' initializer_list '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | '{' initializer_list ',' '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); }
+    ;
 
 initializer_list
-	: initializer						{$$=new Node("initializer list","",0);$$->addChild($1);}
-	| initializer_list ',' initializer	{$1->addChild($2);$1->addChild($3);$$=$1;}
-	;
+    : initializer { $$ = new Node("initializer list", "", 0); $$->addChild($1); }
+    | initializer_list ',' initializer { $1->addChild($2); $1->addChild($3); $$ = $1; }
+    ;
 
 statement
-	: labeled_statement		{$$=$1;}
-	| compound_statement	{$$=$1;}
-	| expression_statement  {$$=$1;}
-	| selection_statement	{$$=$1;}
-	| iteration_statement	{$$=$1;}
-	| jump_statement		{$$=$1;}
-	;
+    : labeled_statement { $$ = $1; }
+    | compound_statement { $$ = $1; }
+    | expression_statement { $$ = $1; }
+    | selection_statement { $$ = $1; }
+    | iteration_statement { $$ = $1; }
+    | jump_statement { $$ = $1; }
+    ;
 
 labeled_statement
-	: IDENTIFIER ':' statement		{$$=new Node("labeled statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	| CASE constant_expression ':' block_item {$$=new Node("labeled statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
-	| DEFAULT ':' statement 		{$$=new Node("labeled statement","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-	;
+    : IDENTIFIER ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | CASE constant_expression ':' block_item { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); }
+    | DEFAULT ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    ;
 
 compound_statement
-	: '{'  {currentScope = currentScope->enterScope();} '}'					
-		{
-		$$=new Node("labeled statement","",0);
+    : '{' 
+        {if(!isFor){
+            currentScope = currentScope->enterScope();
+            }
+         else isFor=false; } '}' {
+        $$ = new Node("labeled statement", "", 0);
+        $$->addChild($1);
+        $$->addChild($3);
+        currentScope = currentScope->exitScope();
+    }
+    | '{' {
+        if(!isFor){
+            currentScope = currentScope->enterScope();
+            }
+        else isFor=false;
+         } block_item_list '}' {
+        $$ = new Node("labeled statement", "", 0);
+        $$->addChild($1);
+        $$->addChild($3);
+        $$->addChild($4);
+        currentScope = currentScope->exitScope();
+    }
+    ;
+
+compound_statement_no_scope
+	: '{' '}' {
+		$$ = new Node("labeled statement", "", 0);
 		$$->addChild($1);
-		$$->addChild($3);
-		currentScope = currentScope->exitScope();
-		}		
-	| '{' {currentScope = currentScope->enterScope();} block_item_list '}'   	
-		{	
-		$$=new Node("labeled statement","",0);
+		$$->addChild($2);
+	}
+	| '{' block_item_list '}' {
+		$$ = new Node("labeled statement", "", 0);
 		$$->addChild($1);
+		$$->addChild($2);
 		$$->addChild($3);
-		$$->addChild($4);
-		currentScope = currentScope->exitScope();
-		}
+	}
 	;
 
 block_item_list
-	: block_item						{$$=new Node("block_item_list","",0);$$->addChild($1);}
-	| block_item_list block_item		{$1->addChild($2);$$=$1;}
-	;
+    : block_item { $$ = new Node("block_item_list", "", 0); $$->addChild($1); }
+    | block_item_list block_item { $1->addChild($2); $$ = $1; }
+    ;
 
 block_item
-	: declaration						{$$=new Node("block_item","",0);$$->addChild($1);}
-	| statement						{$$=new Node("block_item","",0);$$->addChild($1);}
-	| error  { yyerrok; }
-	;
+    : declaration { $$ = new Node("block_item", "", 0); $$->addChild($1); }
+    | statement { $$ = new Node("block_item", "", 0); $$->addChild($1); }
+    | error { yyerrok; }
+    ;
 
 expression_statement
-	: ';'				{$$=new Node("expression statement","",0);}
-	| expression ';'    {/*$$=new Node("expression statement","",0);*/$$=$1;}
-	;
+    : ';' { $$ = new Node("expression statement", "", 0); }
+    | expression ';' { $$ = $1; }
+    ;
 
-selection_statement:
-      IF '(' expression ')' statement %prec THEN    {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);}
-    | IF '(' expression ')' statement ELSE statement {$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);$$->addChild($6);$$->addChild($7);}
-	| SWITCH '(' expression ')' statement			{$$ = new Node("selection_statement","",0);$$->addChild($1);$$->addChild($3);$$->addChild($5);}
+selection_statement
+    : IF '(' expression ')' statement %prec THEN { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    | IF '(' expression ')' statement ELSE statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($6); $$->addChild($7); }
+    | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
     ;
 
 iteration_statement
-	: WHILE '(' expression ')' statement											{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($5);}
-	| DO statement WHILE '(' expression ')' ';'										{$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->addChild($5);}
-	| FOR '(' expression_statement expression_statement ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($6);}
-	| FOR '(' expression_statement expression_statement expression ')' statement	{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($7);}
-	| FOR '(' declaration expression_statement ')' statement						{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($6);}
-	| FOR '(' declaration expression_statement expression ')' statement				{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($4);$$->addChild($5);$$->addChild($7);}
-	| UNTIL '(' expression ')' statement 											{$$=new Node("jump_statement","",0); $$->addChild($1);  $$->addChild($3);$$->addChild($5);}
-	;
+    : WHILE '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    | DO statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); }
+    | for_nonterm '(' expression_statement expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
+    | for_nonterm '(' expression_statement expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
+    | for_nonterm '('  declaration expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
+    | for_nonterm '('  declaration expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
+    | UNTIL '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    ;
+
+for_nonterm
+    : FOR {currentScope = currentScope->enterScope();isFor =true;$$ = $1;}
+    ;
 
 jump_statement
-	: GOTO IDENTIFIER ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2); }
-	| CONTINUE ';' {$$=new Node("jump_statement","",0); $$->addChild($1);}
-	| BREAK ';'    {$$=new Node("jump_statement","",0); $$->addChild($1);}
-	| RETURN ';'   {$$=new Node("jump_statement","",0); $$->addChild($1);}
-	| RETURN expression ';' {$$=new Node("jump_statement","",0); $$->addChild($1); $$->addChild($2);}
-	;
+    : GOTO IDENTIFIER ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
+    | CONTINUE ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
+    | BREAK ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
+    | RETURN ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
+    | RETURN expression ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
+    ;
 
 translation_unit
-	: external_declaration {root = new Node("translation_unit","",0);root->addChild($1);}
-	| translation_unit external_declaration {$1->addChild($2);root = $1;}
-	;
+    : external_declaration { root = new Node("translation_unit", "", 0); root->addChild($1); }
+    | translation_unit external_declaration { $1->addChild($2); root = $1; }
+    ;
 
 external_declaration
-	: function_definition	{$$=new Node("external_declaration","",0);$$->addChild($1);}
-	| declaration	{$$=new Node("external_declaration","",0);$$->addChild($1);}
-	| error  { yyerrok; }
-	;
+    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
+    | declaration { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
+    | error { yyerrok; }
+    ;
 
 function_definition
-	: declaration_specifiers declarator declaration_list compound_statement {
-		//insertFuncSymbol($2,$1); 
-		$$=new Node("function_definition","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
-	}
-	| declaration_specifiers declarator compound_statement{
-//		insertFuncSymbol($2,$1); 
-		$$=new Node("function_definition","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
-	}
-	;
+    : declaration_specifiers declarator compound_statement_no_scope {
+        $$ = new Node("function_definition", "", 0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+		currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
+		currentScope = currentScope->exitScope();
+    }
+    ;
 
-declaration_list
-	: declaration		{$$=new Node("declaration","",0);$$->addChild($1);}
-	| declaration_list declaration	{$1->addChild($2);$$=$1;}
-	;
 
 %%
 
 void yyerror(const char *s) {
-	fprintf(errorfile, "At line_no:%d %s\n",yylineno, s);
-	yyclearin;
+    fprintf(errorfile, "At line_no:%d %s\n", yylineno, s);
+    yyclearin;
 }
 
 int main() {
-	errorfile = tmpfile();
-	if (!errorfile) {
-	    perror("Could not open error_log.txt");
-	    exit(EXIT_FAILURE);
-	}
+    errorfile = tmpfile();
+    if (!errorfile) {
+        perror("Could not open error_log.txt");
+        exit(EXIT_FAILURE);
+    }
     printf("------------------------------------------------------\n");
-    printf("%-25s %-25s\n" , "Lexeme","Token");
+    printf("%-25s %-25s\n", "Lexeme", "Token");
     printf("------------------------------------------------------\n");
     yyparse();
     printf("------------------------------------------------------\n");
-	printf("\n\n\n");
-	printf("Parser output: \n");
-	printf("------------------------------------------------------\n");
-	printf("%-25s %-25s\n" , "Lexeme","Token_type");
-	printf("------------------------------------------------------\n");
-	// for(const auto& entry : symbolTable){
-	// 	printf("%-25s %-25s\n", entry.first.c_str(), entry.second.c_str());
-	// }
-	printf("------------------------------------------------------\n");
-	printAllErrors();
-	//analyze(root);
-	//generateIR(root);
-	currentScope->display();
-	if (root) {
-		//printf("Generating AST...\n");
+    printf("\n\n\n");
+    printf("Parser output: \n");
+    printf("------------------------------------------------------\n");
+    printf("%-25s %-25s\n", "Lexeme", "Token_type");
+    printf("------------------------------------------------------\n");
+    printAllErrors();
+    currentScope->display();
+    if (root) {
         generateGraph(root, "../ast.dot");
     }
 

@@ -1,6 +1,132 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   int                      
+Identifier                arr                      
+LEFT_BRACKET              [                        
+Literal                   5                        
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                numbers                  
+LEFT_BRACKET              [                        
+Literal                   4                        
+RIGHT_BRACKET             ]                        
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   1                        
+Literal                   2                        
+COMMA                     ,                        
+Literal                   3                        
+COMMA                     ,                        
+Literal                   4                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                message                  
+LEFT_BRACKET              [                        
+Literal                   12                       
+RIGHT_BRACKET             ]                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   " Hello, world"          
+SEMICOLON                 ;                        
+keyword                   int                      
+keyword                   int                      
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+SEMICOLON                 ;                        
+keyword                   int                      
+MUL_OPERATOR              *                        
+Identifier                ptr                      
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                arr2                     
+LEFT_BRACKET              [                        
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+keyword                   struct                   
+Identifier                Person                   
+LEFT_BRACE                {                        
+keyword                   char                     
+Identifier                name                     
+LEFT_BRACKET              [                        
+Literal                   20                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                age                      
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+Person         struct struct  0       0       yes     no      yes       (age:int, name:char)
+age            int            0       0       no      no      no        -
+name           char           0       0       no      yes     no        -
+==================================================
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Hello, World!"          
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                scanf                    
+LEFT_PARENTHESIS          (                        
+Literal                   "%d"                     
+BITWISE_AND               &                        
+Identifier                num                      
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+==================================================
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                num                      
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Enter a number: "       
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                scanf                    
+LEFT_PARENTHESIS          (                        
+Literal                   "%d"                     
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+num            int            0       0       no      no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -8,7 +134,6 @@ Lexeme                    Token
 Parser output: 
 ------------------------------------------------------
 Lexeme                    Token_type               
-------------------------------------------------------
 ------------------------------------------------------
 
 Error Report: 
@@ -23,4 +148,13 @@ At line_no:2 syntax error, unexpected ';'
 At line_no:4 syntax error, unexpected '=', expecting '*' or ';' or '(' or IDENTIFIER
 At line_no:4 syntax error, unexpected CONSTANT
 At line_no:4 syntax error, unexpected ';'
-At line_no:13 syntax error, unexpected ';', expecting ',' or ')'
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+arr2           int            0       0       no      yes     no        -
+ptr            int            0       0       no      no      yes       -
+message        char           0       0       no      yes     no        -
+arr            int            0       0       no      yes     no        -
+==================================================

@@ -10,7 +10,7 @@ struct Person {
 }; 
 
 int main() {
-    printf("Hello, World!";  
+    printf("Hello, World!");  
     scanf("%d" &num);  
     return 0;
 }

@@ -1,10 +1,12 @@
 // Structure definition
+int hil;
 struct Person {
     char name[50];
     int age;
     float height;
 };
 
+int h;
 
 
 int main() {
@@ -12,7 +14,7 @@ int main() {
     int numbers[MAX_SIZE] = {10, 20, 30, 40, 50};
     
     // Character array (string)
-    char greeting[] = "Hello, World!";
+    char greeting[] = "Hello, World!";   
     
     // Pointer to integer
     int *ptr = numbers;
@@ -60,3 +62,4 @@ void printArray(int *arr, int size) {
     }
     printf("\n");
 }
+int a;

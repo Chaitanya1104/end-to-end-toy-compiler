@@ -13,13 +13,19 @@ private:
     unsigned long long int id; // Unique ID for each node
 
 public:
-    std::string nodeType;
-    std::string value;
-    std::vector<Node*> children;
-    std::vector<std::string> identifiers;
+    string nodeType;
+    string value;
+    vector<Node*> children;
+    vector<pair<string,pair<bool,bool>>> identifiers;
     Type* dataType;
+    string storageClass;
+    vector<pair<string,Type*>> paramTypes;
     int line_no;
     bool isLValue = false;
+    bool isArray = false;
+    bool isFunction = false;
+    bool isStruct = false;
+    bool isPointer = false;
 
     // Constructor
     Node(std::string type, std::string val = "", int line_no = 0);
@@ -33,7 +39,7 @@ public:
     // Debugging function to print AST structure
     void print(int depth = 0);
 
-    void addIdentifiers(std::vector<std::string>& identifiers);
+    void addIdentifiers(std::vector<pair<std::string,pair<bool,bool>>>& identifiers);
     void freeIdentifiers();
 
     // Destructor

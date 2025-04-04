@@ -1,6 +1,123 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   enum                     
+Identifier                Color                    
+LEFT_BRACE                {                        
+Identifier                RED                      
+COMMA                     ,                        
+Identifier                GREEN                    
+COMMA                     ,                        
+Identifier                BLUE                     
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Size                     
+LEFT_BRACE                {                        
+Identifier                SMALL                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+COMMA                     ,                        
+Identifier                MEDIUM                   
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+COMMA                     ,                        
+Identifier                LARGE                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Color                    
+Identifier                myColor                  
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Size                     
+Identifier                mySize                   
+ASSIGNMENT_OPERATOR       =                        
+Identifier                MEDIUM                   
+SEMICOLON                 ;                        
+keyword                   struct                   
+Identifier                Shirt                    
+LEFT_BRACE                {                        
+keyword                   enum                     
+Identifier                Size                     
+Identifier                size                     
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                brand                    
+LEFT_BRACKET              [                        
+Literal                   20                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+Shirt          struct struct  0       0       yes     no      yes       (brand:char, size:null)
+brand          char           0       0       no      yes     no        -
+==================================================
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Status                   
+LEFT_BRACE                {                        
+Identifier                SUCCESS                  
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+COMMA                     ,                        
+Identifier                FAILURE                  
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+COMMA                     ,                        
+Identifier                ERROR                    
+ASSIGNMENT_OPERATOR       =                        
+Literal                   1                        
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   enum                     
+Identifier                Days                     
+LEFT_BRACE                {                        
+Identifier                MONDAY                   
+COMMA                     ,                        
+Identifier                TUESDAY                  
+COMMA                     ,                        
+Identifier                WEDNESDAY                
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+COMMA                     ,                        
+Identifier                THURSDAY                 
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
+keyword                   union                    
+Identifier                Value                    
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                x                        
+SEMICOLON                 ;                        
+keyword                   double                   
+Identifier                y                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+Value          struct union   0       0       yes     no      yes       (y:double, x:int)
+y              double         0       0       no      no      no        -
+x              int            0       0       no      no      no        -
+==================================================
+SEMICOLON                 ;                        
+keyword                   union                    
+Identifier                Value                    
+Identifier                v1                       
+ASSIGNMENT_OPERATOR       =                        
+LEFT_BRACE                {                        
+Literal                   10                       
+RIGHT_BRACE               }                        
+SEMICOLON                 ;                        
 ------------------------------------------------------
 
 
@@ -9,23 +126,13 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
-At line_no:20 syntax error, unexpected ENUM, expecting ';'
-At line_no:20 syntax error, unexpected IDENTIFIER
-At line_no:20 syntax error, unexpected '{'
-At line_no:20 syntax error, unexpected IDENTIFIER
-At line_no:20 syntax error, unexpected '='
-At line_no:20 syntax error, unexpected CONSTANT
-At line_no:20 syntax error, unexpected ','
-At line_no:20 syntax error, unexpected IDENTIFIER
-At line_no:20 syntax error, unexpected '='
-At line_no:20 syntax error, unexpected CONSTANT
-At line_no:20 syntax error, unexpected ','
-At line_no:20 syntax error, unexpected IDENTIFIER
-At line_no:20 syntax error, unexpected '='
-At line_no:20 syntax error, unexpected CONSTANT
-At line_no:20 syntax error, unexpected '}'
-At line_no:20 syntax error, unexpected ';'
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+v1             struct Value   0       0       no      no      no        -
+==================================================

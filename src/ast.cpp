@@ -39,8 +39,8 @@ void Node::print(int depth) {
     }
 }
 
-void Node::addIdentifiers(std::vector<std::string>& identifiers) {
-    for (const std::string& id : identifiers) {
+void Node::addIdentifiers(std::vector<pair<std::string,pair<bool,bool>>>& identifiers) {
+    for (auto id : identifiers) {
         this->identifiers.push_back(id);
     }
 }

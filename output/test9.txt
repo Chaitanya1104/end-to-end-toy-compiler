@@ -1,6 +1,111 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   int                      
+Identifier                factorial                
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                n                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   if                       
+LEFT_PARENTHESIS          (                        
+Identifier                n                        
+EQUALITY_OPERATOR         ==                       
+Literal                   0                        
+RIGHT_PARENTHESIS         )                        
+keyword                   return                   
+Literal                   1                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Identifier                n                        
+MUL_OPERATOR              *                        
+Identifier                factorial                
+LEFT_PARENTHESIS          (                        
+Identifier                n                        
+SUB_OPERATOR              -                        
+Literal                   1                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+factorial      int            0       0       yes     no      yes       (n:int)
+n              int            0       0       no      no      no        -
+==================================================
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                num                      
+ASSIGNMENT_OPERATOR       =                        
+Literal                   5                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                result                   
+ASSIGNMENT_OPERATOR       =                        
+Identifier                factorial                
+LEFT_PARENTHESIS          (                        
+Identifier                num                      
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Factorial of %d is %d\n"
+COMMA                     ,                        
+Identifier                num                      
+COMMA                     ,                        
+Identifier                result                   
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                i                        
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+keyword                   until                    
+LEFT_PARENTHESIS          (                        
+Identifier                i                        
+EQUALITY_OPERATOR         ==                       
+Literal                   5                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "%d\n"                   
+COMMA                     ,                        
+Identifier                i                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                i                        
+INCREMENT_OPERATOR        ++                       
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+i              int            0       0       no      no      no        -
+result         int            0       0       no      no      no        -
+num            int            0       0       no      no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -9,7 +114,12 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+==================================================

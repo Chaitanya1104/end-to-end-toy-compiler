@@ -8,6 +8,7 @@
 #include <map>
 #include <deque>
 #include <sstream>
+#include <iomanip>
 #include "type.h"
 
 using namespace std;
@@ -15,11 +16,14 @@ using namespace std;
 struct Symbol {
     string name;
     Type* type; // Changed from string to Type*
+    string storageClass;
     int scope;
     bool isArray;
+    bool isPointer;
     int size;
     bool isFunction;
-    vector<Type*> paramTypes; // Updated to use Type* for parameter types
+    bool isDefined;
+    vector<pair<string,Type*>> paramTypes; // Updated to use Type* for parameter types
     int lineDefined;
 
     Symbol() : name(""), type(nullptr), scope(0), lineDefined(0) {}
@@ -29,13 +33,14 @@ struct Symbol {
 class SymbolTable {
     private:
         unordered_map<string, Symbol> table;
+        vector<SymbolTable*> children;
         SymbolTable* parent;
 
     public:
         SymbolTable(SymbolTable* parent = nullptr);
-        bool insertSymbol(string name, Type* type, int scope, int lineDefined); // Updated
-        void insertsymbols(vector<string>& identifiers, Type* type, int scope, int lineDefined); // Updated
-        bool insertFuncSymbol(string name, Type* type, int scope, int lineDefined, vector<Type*> paramTypes); // Updated
+        bool insertSymbol(pair<string,pair<bool,bool>> name_type, Type* type, int scope, int lineDefined, string storageClass); // Updated
+        void insertsymbols(vector<pair<string,pair<bool,bool>>>& identifiers, Type* type, int scope, int lineDefined, string storageClass); // Updated
+        bool insertFuncSymbol(string name, Type* return_type, int scope, int lineDefined, vector<pair<string,Type*>> paramTypes, bool isDefinition, string storageClass); // Updated
         Symbol* lookup(string name);
         SymbolTable* enterScope();
         SymbolTable* exitScope();

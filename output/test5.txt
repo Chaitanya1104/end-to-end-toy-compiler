@@ -1,6 +1,93 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   static                   
+keyword                   int                      
+Identifier                global_static            
+ASSIGNMENT_OPERATOR       =                        
+Literal                   10                       
+SEMICOLON                 ;                        
+keyword                   static                   
+keyword                   void                     
+Identifier                staticFunction           
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Inside static function\n"
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+staticFunction void           0       0       yes     no      no        -
+==================================================
+keyword                   void                     
+Identifier                testStaticLocal          
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   static                   
+keyword                   int                      
+Identifier                counter                  
+ASSIGNMENT_OPERATOR       =                        
+Literal                   0                        
+SEMICOLON                 ;                        
+Identifier                counter                  
+INCREMENT_OPERATOR        ++                       
+SEMICOLON                 ;                        
+Identifier                printf                   
+LEFT_PARENTHESIS          (                        
+Literal                   "Static local variable counter: %d\n"
+COMMA                     ,                        
+Identifier                counter                  
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+testStaticLocalvoid           0       0       yes     no      no        -
+counter        int            0       0       no      no      no        -
+==================================================
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                testStaticLocal          
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                testStaticLocal          
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                testStaticLocal          
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                staticFunction           
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -9,7 +96,13 @@ Parser output:
 ------------------------------------------------------
 Lexeme                    Token_type               
 ------------------------------------------------------
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+global_static  int            0       0       no      no      no        -
+==================================================
