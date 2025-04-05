@@ -179,7 +179,7 @@ digraph AST {
   node115 -> node114;
   node114 [label="IDENTIFIER (main)"];
   node146 -> node145;
-  node145 [label="labeled statement"];
+  node145 [label="compound_statement_no_scope"];
   node145 -> node118;
   node118 [label="{ ({)"];
   node145 -> node127;
@@ -233,7 +233,7 @@ digraph AST {
   node151 -> node150;
   node150 [label="IDENTIFIER (main)"];
   node188 -> node187;
-  node187 [label="labeled statement"];
+  node187 [label="compound_statement_no_scope"];
   node187 -> node154;
   node154 [label="{ ({)"];
   node187 -> node164;

@@ -71,17 +71,6 @@ LEFT_PARENTHESIS          (
 Literal                   "Enter two integers: "   
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d %d"                  
-COMMA                     ,                        
-BITWISE_AND               &                        
-Identifier                x                        
-COMMA                     ,                        
-BITWISE_AND               &                        
-Identifier                y                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 Identifier                sum                      
 ASSIGNMENT_OPERATOR       =                        
 Identifier                add                      
@@ -93,38 +82,12 @@ RIGHT_PARENTHESIS         )
 SEMICOLON                 ;                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
-Literal                   "The sum of %d and %d is %d\n"
-COMMA                     ,                        
-Identifier                x                        
-COMMA                     ,                        
-Identifier                y                        
-COMMA                     ,                        
-Identifier                sum                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
 Literal                   "Enter your name: "      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%49s"                   
-COMMA                     ,                        
-Identifier                name                     
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
 Literal                   "Enter your age: "       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-COMMA                     ,                        
-BITWISE_AND               &                        
-Identifier                age                      
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 Identifier                printInfo                
@@ -143,13 +106,10 @@ Identifier                scanf
 LEFT_PARENTHESIS          (                        
 Literal                   "%f %f %f"               
 COMMA                     ,                        
-BITWISE_AND               &                        
 Identifier                num1                     
 COMMA                     ,                        
-BITWISE_AND               &                        
 Identifier                num2                     
 COMMA                     ,                        
-BITWISE_AND               &                        
 Identifier                num3                     
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
@@ -218,7 +178,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-add            int            0       0       yes     no      yes       (a:int, b:int)
+add            int            0       0       yes     no      no        (a:int, b:int)
 b              int            0       0       no      no      no        -
 a              int            0       0       no      no      no        -
 ==================================================
@@ -249,7 +209,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-printInfo      void           0       0       yes     no      yes       (name:char, age:int)
+printInfo      void           0       0       yes     no      no        (name:char, age:int)
 age            int            0       0       no      no      no        -
 name           char           0       0       no      yes     no        -
 ==================================================
@@ -283,7 +243,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-calculateAveragefloat          0       0       yes     no      yes       (num1:float, num2:float, num3:float)
+calculateAveragefloat          0       0       yes     no      no        (num1:float, num2:float, num3:float)
 num3           float          0       0       no      no      no        -
 num2           float          0       0       no      no      no        -
 num1           float          0       0       no      no      no        -
@@ -299,6 +259,13 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:69 Variable printf not declared
+Semantic error at line_no:79 Variable printf not declared
+Semantic error at line_no:81 Variable printf not declared
+Semantic error at line_no:88 Variable printf not declared
+Semantic error at line_no:89 Variable scanf not declared
+Semantic error at line_no:95 Variable printf not declared
+Semantic error at line_no:106 Variable printf not declared
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

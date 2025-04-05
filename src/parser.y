@@ -22,6 +22,10 @@ extern int yylineno;
 void yyerror(const char *s);
 FILE* errorfile;
 
+void semanticError(const char *s, int line_no) {
+    fprintf(errorfile, "Semantic error at line_no:%d %s\n", line_no, s);
+}
+
 void printAllErrors() {
     if (errorfile) {
         rewind(errorfile);
@@ -173,45 +177,137 @@ bool isFor = false;
 %%
 
 primary_expression
-    : IDENTIFIER 		{ $$ = $1; }
+    : IDENTIFIER 		{ $$ = $1; 
+                          if(currentScope->lookup($1->value) == nullptr) {
+                              
+                              semanticError(("Variable " + $1->value + " not declared").c_str(), yylineno);
+                              $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+                          }
+                          else $$->dataType = currentScope->lookup($1->value)->type;
+                           }
     | CONSTANT 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); }
     | DECIMAL 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8); }
     | CHAR_LITERAL 		{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
     | STRING_LITERAL 	{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; }
-    | '(' expression ')'{ $$ = $2; }
+    | '(' expression ')'{ $$ = $2; $$->dataType = $2->dataType; }
     ;
 
 postfix_expression
-    : primary_expression {$$ = $1;}
-    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
-    | postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
-    | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
-    | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    : primary_expression {
+        $$ = $1;
+
+        }
+    | postfix_expression '[' expression ']' {
+        $$ = new Node("postfix_epression","",0);
+        $$->addChild($1);
+        $$->addChild($2);
+        $$->addChild($3);
+        $$->addChild($4);
+        if($3->dataType->name != "int" && $3->dataType != shortType && $3->dataType != longType) {
+            semanticError("Array index must be an constant", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        else if(!$1->dataType->isArray){
+            semanticError("Attempting to index a non-array variable", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        else $$->dataType = $1->dataType;
+    }
+    | postfix_expression '(' ')'   {
+        $$ = new Node("postfix_epression","",0);
+        $$->addChild($1);
+        // if(!currentScope->lookup($1->value)->paramTypes.empty()){
+        //     semanticError(("Function " + $1->value + " called with wrong arguments").c_str(), yylineno);
+        // }
+        $$->dataType = currentScope->lookup($1->value)->type;
+        }
+    | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);
+    
+        // if(!currentScope->lookup($1->value)->paramTypes.size()!=$3->argCount){
+        //     semanticError(("Function " + $1->value + " called with wrong arguments").c_str(), yylineno);
+        // }
+        $$->dataType = $1->dataType;
+        // cout<<$$->dataType->name<<endl; 
+    	}
+    | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        if($1->dataType->isPointer){
+            semanticError("Attempting to access member of a pointer variable", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        else if(currentScope->lookup($3->value) == nullptr) {
+            semanticError(("Variable " + $3->value + " not declared").c_str(), yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        else $$->dataType = $3->dataType;
+    }
     | postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
-    | postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
+    | postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        if ($1->dataType->name != "int" && $1->dataType->name != "float" && $1->dataType->name != "double" && $1->dataType->name != "short" && $1->dataType->name != "long") {
+            semanticError("Increment operator requires numeric type", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+
+        } else {
+            $$->dataType = $1->dataType;
+        }
+    }
+    | postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        if ($1->dataType->name != "int" && $1->dataType->name != "float" && $1->dataType->name != "double" && $1->dataType->name != "short" && $1->dataType->name != "long") {
+            semanticError("Decrement operator requires numeric type", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+
+        } else {
+            $$->dataType = $1->dataType;
+        }
+    }
     ;
 
 argument_expression_list
-    : assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);}
-    | argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;}
+    : assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);
+    // $$->argCount=1;
+    }
+    | argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;
+    // $$->argCount++;
+    }
 
 unary_expression
-    : postfix_expression {$$=$1;}
-    | INC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-    | DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-    | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    : postfix_expression {$$=$1;$$->dataType = $1->dataType;}
+    | INC_OP unary_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        if ($2->dataType->name != "int" && $2->dataType->name != "float" && $2->dataType->name != "double" && $2->dataType->name != "short" && $2->dataType->name != "long") {
+            semanticError("Increment operator requires numeric type", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+
+        } else {
+            $$->dataType = $2->dataType;
+        }
+        }
+    | DEC_OP unary_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        if ($2->dataType->name != "int" && $2->dataType->name != "float" && $2->dataType->name != "double" && $2->dataType->name != "short" && $2->dataType->name != "long") {
+            semanticError("Decrement operator requires numeric type", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+
+        } else {
+            $$->dataType = $2->dataType;
+        }
+    }
+    | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+            $$->dataType = getResultType($2->dataType, $1->value);
+            if($$->dataType->name == "type_error"){
+                semanticError(("Invalid unary operator '" + $1->value + "' for type " + $2->dataType->name).c_str(), yylineno);
+            }
+        }
     | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
     ;
 
 unary_operator
-    : '&'   { $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '*'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '+'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '-'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '~'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '!'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    : '&'   { $$ = $1;}
+    | '*'	{ $$ = $1;}
+    | '+'	{ $$ = $1;}
+    | '-'	{ $$ = $1;}
+    | '~'	{ $$ = $1;}
+    | '!'	{ $$ = $1;}
     ;
 
 cast_expression
@@ -221,70 +317,465 @@ cast_expression
 
 multiplicative_expression
     : cast_expression {$$ = $1;}
-    | multiplicative_expression '*' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | multiplicative_expression '*' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+    }
+    | multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+    }
+    | multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+    }
     ;
 
 additive_expression
     : multiplicative_expression {$$ = $1; }
-    | additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        }
+    | additive_expression '-' multiplicative_expression {
+        $$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        }
     ;
 
 shift_expression
     : additive_expression {$$=$1;}
-    | shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+    }
+    | shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+        }
     ;
 
 relational_expression
     : shift_expression { $$ = $1; }
-    | relational_expression '<' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression '>' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression LE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression GE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | relational_expression '<' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+      pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+      if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+     }
+    | relational_expression '>' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+      pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+      if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+     }
+    | relational_expression LE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
+    | relational_expression GE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        }
+    }
     ;
 
 equality_expression
     : relational_expression { $$ = $1; }
-    | equality_expression EQ_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | equality_expression NE_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | equality_expression EQ_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
+    | equality_expression NE_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 and_expression
     : equality_expression { $$ = $1; }
-    | and_expression '&' equality_expression { $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | and_expression '&' equality_expression { $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 exclusive_or_expression
     : and_expression { $$ = $1; }
-    | exclusive_or_expression '^' and_expression { $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | exclusive_or_expression '^' and_expression { $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 inclusive_or_expression
     : exclusive_or_expression { $$ = $1; }
-    | inclusive_or_expression '|' exclusive_or_expression { $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | inclusive_or_expression '|' exclusive_or_expression { $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+    if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP inclusive_or_expression { $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | logical_and_expression AND_OP inclusive_or_expression { $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+    if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP logical_and_expression { $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | logical_or_expression OR_OP logical_and_expression { $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+    if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 conditional_expression
     : logical_or_expression { $$ = $1; }
-    | logical_or_expression '?' expression ':' conditional_expression { $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5); }
+    | logical_or_expression '?' expression ':' conditional_expression { $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5);
+      //attack
+      
+       }
     ;
 
 assignment_expression
     : conditional_expression { $$ = $1; }
-    | unary_expression assignment_operator assignment_expression { $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | unary_expression assignment_operator assignment_expression { $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
+        if(p.first){
+            if(p.second == 0){
+                $$->dataType = $1->dataType;
+            }
+            if(p.second == 1){
+                //promoting type1
+
+                $$->dataType = $3->dataType;
+            }
+            else if(p.second == 2){
+                //promoting type2
+                $$->dataType = $1->dataType;
+            }
+        }
+        else{
+            cout << "Error: incompatible types for operation " << $2->value << endl;
+            semanticError("Incompatible types", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } }
     ;
 
 assignment_operator
@@ -303,7 +794,7 @@ assignment_operator
 
 expression
     : assignment_expression { $$ = $1; }
-    | expression ',' assignment_expression { $$ = new Node("expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | expression ',' assignment_expression { $$ = new Node("expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->dataType = $3->dataType; }
     ;
 
 constant_expression
@@ -682,7 +1173,7 @@ compound_statement
             currentScope = currentScope->enterScope();
             }
          else isFor=false; } '}' {
-        $$ = new Node("labeled statement", "", 0);
+        $$ = new Node("compound_statement", "", 0);
         $$->addChild($1);
         $$->addChild($3);
         currentScope = currentScope->exitScope();
@@ -693,7 +1184,7 @@ compound_statement
             }
         else isFor=false;
          } block_item_list '}' {
-        $$ = new Node("labeled statement", "", 0);
+        $$ = new Node("compound_statement", "", 0);
         $$->addChild($1);
         $$->addChild($3);
         $$->addChild($4);
@@ -703,12 +1194,12 @@ compound_statement
 
 compound_statement_no_scope
 	: '{' '}' {
-		$$ = new Node("labeled statement", "", 0);
+		$$ = new Node("compound_statement_no_scope", "", 0);
 		$$->addChild($1);
 		$$->addChild($2);
 	}
 	| '{' block_item_list '}' {
-		$$ = new Node("labeled statement", "", 0);
+		$$ = new Node("compound_statement_no_scope", "", 0);
 		$$->addChild($1);
 		$$->addChild($2);
 		$$->addChild($3);
@@ -732,19 +1223,52 @@ expression_statement
     ;
 
 selection_statement
-    : IF '(' expression ')' statement %prec THEN { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
-    | IF '(' expression ')' statement ELSE statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($6); $$->addChild($7); }
-    | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    : IF '(' expression ')' statement %prec THEN { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+      if($3->dataType->name != "bool"){
+            semanticError("Condition of if statement should be boolean", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } else {
+            //$$->dataType = $5->dataType;
+      } }
+    | IF '(' expression ')' statement ELSE statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($6); $$->addChild($7);
+        if($3->dataType->name != "bool"){
+            semanticError("Condition of if statement should be boolean", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } else {
+            //$$->dataType = $5->dataType;
+      }
+         }
+    | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+        
+         }
     ;
 
 iteration_statement
-    : WHILE '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
-    | DO statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); }
+    : WHILE '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+        if($3->dataType->name != "bool"){
+            semanticError("Condition of if statement should be boolean", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } else {
+            //$$->dataType = $5->dataType;
+      } }
+    | DO statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5);
+        if($5->dataType->name != "bool"){
+            semanticError("Condition of if statement should be boolean", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } else {
+            //$$->dataType = $5->dataType;
+      } }
     | for_nonterm '(' expression_statement expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
     | for_nonterm '(' expression_statement expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
     | for_nonterm '('  declaration expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
     | for_nonterm '('  declaration expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
-    | UNTIL '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    | UNTIL '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+        if($3->dataType->name != "bool"){
+            semanticError("Condition of if statement should be boolean", yylineno);
+            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+        } else {
+            //$$->dataType = $5->dataType;
+      } }
     ;
 
 for_nonterm
@@ -755,8 +1279,9 @@ jump_statement
     : GOTO IDENTIFIER ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
     | CONTINUE ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
     | BREAK ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | RETURN ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | RETURN expression ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
+    | RETURN ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->dataType = voidType; }
+    | RETURN expression ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2);$$->dataType = $2->dataType;
+         }
     ;
 
 translation_unit
@@ -788,6 +1313,8 @@ void yyerror(const char *s) {
     fprintf(errorfile, "At line_no:%d %s\n", yylineno, s);
     yyclearin;
 }
+
+
 
 int main() {
     errorfile = tmpfile();

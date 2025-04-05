@@ -1,7 +1,6 @@
-void fun(int ***p) {
-    ***p = 20;
+void fun(int p) {
+    p = 20;
 }
-
 
 int main() {
     // Multi-level pointers
@@ -11,22 +10,22 @@ int main() {
     int ***ptr3 = &ptr2;
 
     // Multi-dimensional array
-    int matrix[ROWS][COLS] = {
+    int matrix[3][4] = {
         {1, 2, 3, 4},
         {5, 6, 7, 8},
         {9, 10, 11, 12}
     };
 
     // Using multi-level pointers
-    printf("Value: %d\n", ***ptr3);
+    // printf("Value: %d\n", ***ptr3);
 
     // Using multi-dimensional array
-    printf("Matrix:\n");
-    for (int i = 0; i < ROWS; i++) {
-        for (int j = 0; j < COLS; j++) {
-            printf("%3d ", matrix[i][j]);
+    // printf("Matrix:\n");
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 4; j++) {
+            // printf("%3d ", matrix[i][j]);
         }
-        printf("\n");
+        // printf("\n");
     }
 
     return 0;

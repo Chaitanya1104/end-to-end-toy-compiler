@@ -19,8 +19,10 @@ bool SymbolTable::insertSymbol(pair<string,pair<bool,bool>> name_type, Type* dat
     table[name_type.first].storageClass = storageClass;
     //for arrays
     table[name_type.first].isArray = name_type.second.first;
+    table[name_type.first].type->isArray = name_type.second.first;
     //for pointers
     table[name_type.first].isPointer = name_type.second.second;
+    table[name_type.first].type->isPointer = name_type.second.second;
     
     return true;
 }
@@ -50,6 +52,7 @@ bool SymbolTable::insertFuncSymbol(string name, Type* return_type, int scope, in
     }
     table[name] = Symbol(name, return_type, scope, lineDefined);
     table[name].isFunction = true;
+    table[name].isPointer = false;
     table[name].storageClass = storageClass;
     if(!paramTypes.empty())table[name].paramTypes = paramTypes;
     return true;

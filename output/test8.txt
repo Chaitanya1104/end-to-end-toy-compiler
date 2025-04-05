@@ -5,15 +5,9 @@ keyword                   void
 Identifier                fun                      
 LEFT_PARENTHESIS          (                        
 keyword                   int                      
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
 Identifier                p                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
 Identifier                p                        
 ASSIGNMENT_OPERATOR       =                        
 Literal                   20                       
@@ -24,8 +18,8 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-fun            void           0       0       yes     no      yes       (p:int)
-p              int            0       0       no      no      yes       -
+fun            void           0       0       yes     no      no        (p:int)
+p              int            0       0       no      no      no        -
 ==================================================
 keyword                   int                      
 Identifier                main                     
@@ -64,10 +58,10 @@ SEMICOLON                 ;
 keyword                   int                      
 Identifier                matrix                   
 LEFT_BRACKET              [                        
-Identifier                ROWS                     
+Literal                   3                        
 RIGHT_BRACKET             ]                        
 LEFT_BRACKET              [                        
-Identifier                COLS                     
+Literal                   4                        
 RIGHT_BRACKET             ]                        
 ASSIGNMENT_OPERATOR       =                        
 LEFT_BRACE                {                        
@@ -102,21 +96,6 @@ Literal                   12
 RIGHT_BRACE               }                        
 RIGHT_BRACE               }                        
 SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Value: %d\n"            
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
-MUL_OPERATOR              *                        
-Identifier                ptr3                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Matrix:\n"              
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 keyword                   for                      
 LEFT_PARENTHESIS          (                        
 keyword                   int                      
@@ -126,7 +105,7 @@ Literal                   0
 SEMICOLON                 ;                        
 Identifier                i                        
 LESS_THAN                 <                        
-Identifier                ROWS                     
+Literal                   3                        
 SEMICOLON                 ;                        
 Identifier                i                        
 INCREMENT_OPERATOR        ++                       
@@ -141,25 +120,12 @@ Literal                   0
 SEMICOLON                 ;                        
 Identifier                j                        
 LESS_THAN                 <                        
-Identifier                COLS                     
+Literal                   4                        
 SEMICOLON                 ;                        
 Identifier                j                        
 INCREMENT_OPERATOR        ++                       
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%3d "                   
-COMMA                     ,                        
-Identifier                matrix                   
-LEFT_BRACKET              [                        
-Identifier                i                        
-RIGHT_BRACKET             ]                        
-LEFT_BRACKET              [                        
-Identifier                j                        
-RIGHT_BRACKET             ]                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -168,11 +134,6 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 j              int            0       0       no      no      no        -
 ==================================================
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):

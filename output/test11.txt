@@ -64,7 +64,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-Person         struct struct  0       0       yes     no      yes       (age:int, name:char)
+Person         struct struct  0       0       yes     no      no        (age:int, name:char)
 age            int            0       0       no      no      no        -
 name           char           0       0       no      yes     no        -
 ==================================================
@@ -85,6 +85,7 @@ Literal                   "%d"
 BITWISE_AND               &                        
 Identifier                num                      
 RIGHT_PARENTHESIS         )                        
+Error: incompatible types for operation &
 SEMICOLON                 ;                        
 keyword                   return                   
 Literal                   0                        
@@ -148,6 +149,12 @@ At line_no:2 syntax error, unexpected ';'
 At line_no:4 syntax error, unexpected '=', expecting '*' or ';' or '(' or IDENTIFIER
 At line_no:4 syntax error, unexpected CONSTANT
 At line_no:4 syntax error, unexpected ';'
+Semantic error at line_no:13 Variable printf not declared
+Semantic error at line_no:14 Variable scanf not declared
+Semantic error at line_no:14 Variable num not declared
+Semantic error at line_no:14 Incompatible types
+Semantic error at line_no:19 Variable printf not declared
+Semantic error at line_no:20 Variable scanf not declared
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

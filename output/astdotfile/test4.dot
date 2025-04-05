@@ -13,7 +13,7 @@ digraph AST {
   node3 -> node2;
   node2 [label="IDENTIFIER (main)"];
   node169 -> node168;
-  node168 [label="labeled statement"];
+  node168 [label="compound_statement_no_scope"];
   node168 -> node6;
   node6 [label="{ ({)"];
   node168 -> node19;
@@ -103,7 +103,7 @@ digraph AST {
   node58 -> node57;
   node57 [label="INC_OP (++)"];
   node101 -> node100;
-  node100 [label="labeled statement"];
+  node100 [label="compound_statement"];
   node100 -> node60;
   node60 [label="{ ({)"];
   node100 -> node89;
@@ -123,7 +123,7 @@ digraph AST {
   node67 -> node65;
   node65 [label="CONSTANT (3)"];
   node87 -> node85;
-  node85 [label="labeled statement"];
+  node85 [label="compound_statement"];
   node85 -> node68;
   node68 [label="{ ({)"];
   node85 -> node79;
@@ -191,7 +191,7 @@ digraph AST {
   node117 -> node116;
   node116 [label="INC_OP (++)"];
   node160 -> node159;
-  node159 [label="labeled statement"];
+  node159 [label="compound_statement"];
   node159 -> node119;
   node119 [label="{ ({)"];
   node159 -> node148;
@@ -211,7 +211,7 @@ digraph AST {
   node126 -> node124;
   node124 [label="CONSTANT (2)"];
   node146 -> node144;
-  node144 [label="labeled statement"];
+  node144 [label="compound_statement"];
   node144 -> node127;
   node127 [label="{ ({)"];
   node144 -> node138;

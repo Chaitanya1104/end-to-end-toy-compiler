@@ -22,7 +22,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-func           int            0       0       yes     no      yes       (a:int, b:int)
+func           int            0       0       yes     no      no        (a:int, b:int)
 b              int            0       0       no      no      no        -
 a              int            0       0       no      no      no        -
 ==================================================
@@ -204,7 +204,18 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:7 Variable scanf not declared
+Semantic error at line_no:8 Variable func not declared
 At line_no:10 syntax error, unexpected ')'
+Semantic error at line_no:11 Variable printf not declared
+Semantic error at line_no:12 Condition of if statement should be boolean
+Semantic error at line_no:16 Variable printf not declared
+Semantic error at line_no:19 Variable printf not declared
+Semantic error at line_no:22 Variable printf not declared
+Semantic error at line_no:26 Variable printf not declared
+Semantic error at line_no:29 Variable printf not declared
+Semantic error at line_no:30 Condition of if statement should be boolean
+Semantic error at line_no:31 Variable func not declared
 At line_no:31 syntax error, unexpected INT
 At line_no:31 syntax error, unexpected INT
 At line_no:31 syntax error, unexpected ')', expecting ',' or ';'

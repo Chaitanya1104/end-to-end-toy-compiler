@@ -151,6 +151,14 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:6 Variable printf not declared
+Semantic error at line_no:9 Variable printf not declared
+Semantic error at line_no:14 Variable printf not declared
+Semantic error at line_no:17 Condition of if statement should be boolean
+Semantic error at line_no:17 Variable printf not declared
+Semantic error at line_no:23 Variable printf not declared
+Semantic error at line_no:26 Condition of if statement should be boolean
+Semantic error at line_no:26 Variable printf not declared
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

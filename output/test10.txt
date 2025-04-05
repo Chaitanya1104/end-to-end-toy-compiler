@@ -162,6 +162,9 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:7 Condition of if statement should be boolean
+Semantic error at line_no:12 Condition of if statement should be boolean
+Semantic error at line_no:24 Condition of if statement should be boolean
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

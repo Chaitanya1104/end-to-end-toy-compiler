@@ -67,26 +67,26 @@ int main() {
 
     // scanf example
     printf("Enter two integers: ");
-    scanf("%d %d", &x, &y);
+    // scanf("%d %d", x, y);
 
     // Function call with arguments
     sum = add(x, y);
 
     // printf example
-    printf("The sum of %d and %d is %d\n", x, y, sum);
+    // printf("The sum of %d and %d is %d\n", x, y, sum);
 
     // More scanf and printf examples
     printf("Enter your name: ");
-    scanf("%49s", name); // Limits input to avoid buffer overflow
+    // scanf("%49s", name); // Limits input to avoid buffer overflow
     printf("Enter your age: ");
-    scanf("%d", &age);
+    // scanf("%d", age);
 
     // Function call with array and int arguments
     printInfo(name, age);
 
     // scanf with multiple float inputs
     printf("Enter three float numbers: ");
-    scanf("%f %f %f", &num1, &num2, &num3);
+    scanf("%f %f %f", num1, num2, num3);
 
     // Function call with multiple float arguments
     average = calculateAverage(num1, num2, num3);

@@ -68,7 +68,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-func           void           0       0       yes     no      yes       (a:int)
+func           void           0       0       yes     no      no        (a:int)
 a              int            0       0       no      no      no        -
 ==================================================
 keyword                   int                      
@@ -142,6 +142,9 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:10 Variable printf not declared
+Semantic error at line_no:14 Variable func not declared
+Semantic error at line_no:17 Variable printf not declared
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

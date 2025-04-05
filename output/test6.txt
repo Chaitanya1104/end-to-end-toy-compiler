@@ -56,7 +56,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-Shirt          struct struct  0       0       yes     no      yes       (brand:char, size:null)
+Shirt          struct struct  0       0       yes     no      no        (brand:char, size:null)
 brand          char           0       0       no      yes     no        -
 ==================================================
 SEMICOLON                 ;                        
@@ -105,7 +105,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-Value          struct union   0       0       yes     no      yes       (y:double, x:int)
+Value          struct union   0       0       yes     no      no        (y:double, x:int)
 y              double         0       0       no      no      no        -
 x              int            0       0       no      no      no        -
 ==================================================
@@ -129,6 +129,7 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:11 Variable MEDIUM not declared
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

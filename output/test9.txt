@@ -2,41 +2,6 @@
 Lexeme                    Token                    
 ------------------------------------------------------
 keyword                   int                      
-Identifier                factorial                
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                n                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                n                        
-EQUALITY_OPERATOR         ==                       
-Literal                   0                        
-RIGHT_PARENTHESIS         )                        
-keyword                   return                   
-Literal                   1                        
-SEMICOLON                 ;                        
-keyword                   return                   
-Identifier                n                        
-MUL_OPERATOR              *                        
-Identifier                factorial                
-LEFT_PARENTHESIS          (                        
-Identifier                n                        
-SUB_OPERATOR              -                        
-Literal                   1                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-factorial      int            0       0       yes     no      yes       (n:int)
-n              int            0       0       no      no      no        -
-==================================================
-keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
 RIGHT_PARENTHESIS         )                        
@@ -45,14 +10,6 @@ keyword                   int
 Identifier                num                      
 ASSIGNMENT_OPERATOR       =                        
 Literal                   5                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                result                   
-ASSIGNMENT_OPERATOR       =                        
-Identifier                factorial                
-LEFT_PARENTHESIS          (                        
-Identifier                num                      
-RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 Identifier                printf                   
 LEFT_PARENTHESIS          (                        
@@ -103,7 +60,6 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 main           int            0       0       yes     no      no        -
 i              int            0       0       no      no      no        -
-result         int            0       0       no      no      no        -
 num            int            0       0       no      no      no        -
 ==================================================
 ------------------------------------------------------
@@ -117,6 +73,10 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:10 Variable printf not declared
+Semantic error at line_no:10 Variable result not declared
+Semantic error at line_no:13 Variable printf not declared
+Semantic error at line_no:15 Condition of if statement should be boolean
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

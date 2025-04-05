@@ -25,7 +25,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-Person         struct struct  0       0       yes     no      yes       (height:float, age:int, name:char)
+Person         struct struct  0       0       yes     no      no        (height:float, age:int, name:char)
 height         float          0       0       no      no      no        -
 age            int            0       0       no      no      no        -
 name           char           0       0       no      yes     no        -
@@ -42,7 +42,7 @@ LEFT_BRACE                {
 keyword                   int                      
 Identifier                numbers                  
 LEFT_BRACKET              [                        
-Identifier                MAX_SIZE                 
+Literal                   5                        
 RIGHT_BRACKET             ]                        
 ASSIGNMENT_OPERATOR       =                        
 LEFT_BRACE                {                        
@@ -74,27 +74,22 @@ keyword                   struct
 Identifier                Person                   
 Identifier                person1                  
 SEMICOLON                 ;                        
-Identifier                strcpy                   
-LEFT_PARENTHESIS          (                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                name                     
-COMMA                     ,                        
-Literal                   "John Doe"               
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 Identifier                person1                  
 DOT_OPERATOR              .                        
 Identifier                age                      
 ASSIGNMENT_OPERATOR       =                        
 Literal                   30                       
 SEMICOLON                 ;                        
+type_error int
+Error: incompatible types for operation =
 Identifier                person1                  
 DOT_OPERATOR              .                        
 Identifier                height                   
 ASSIGNMENT_OPERATOR       =                        
 Literal                   1.75                     
 SEMICOLON                 ;                        
+type_error double
+Error: incompatible types for operation =
 keyword                   struct                   
 Identifier                Person                   
 MUL_OPERATOR              *                        
@@ -102,110 +97,6 @@ Identifier                personPtr
 ASSIGNMENT_OPERATOR       =                        
 BITWISE_AND               &                        
 Identifier                person1                  
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Integer Array: "        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Identifier                MAX_SIZE                 
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                numbers                  
-LEFT_BRACKET              [                        
-Identifier                i                        
-RIGHT_BRACKET             ]                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-i              int            0       0       no      no      no        -
-==================================================
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Character Array: %s\n"  
-COMMA                     ,                        
-Identifier                greeting                 
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "First element using pointer: %d\n"
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-Identifier                ptr                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Second element using pointer: %d\n"
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-LEFT_PARENTHESIS          (                        
-Identifier                ptr                      
-ADD_OPERATOR              +                        
-Literal                   1                        
-RIGHT_PARENTHESIS         )                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Person: %s, Age: %d, Height: %.2f\n"
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                name                     
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                age                      
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                height                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Person (using pointer): %s, Age: %d, Height: %.2f\n"
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                name                     
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                age                      
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                height                   
-RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 keyword                   return                   
 Literal                   0                        
@@ -234,11 +125,6 @@ keyword                   int
 Identifier                size                     
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Array elements: "       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 keyword                   for                      
 LEFT_PARENTHESIS          (                        
 keyword                   int                      
@@ -254,18 +140,6 @@ Identifier                i
 INCREMENT_OPERATOR        ++                       
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-LEFT_PARENTHESIS          (                        
-Identifier                arr                      
-ADD_OPERATOR              +                        
-Identifier                i                        
-RIGHT_PARENTHESIS         )                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -274,18 +148,13 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 i              int            0       0       no      no      no        -
 ==================================================
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-printArray     void           0       0       yes     no      yes       (arr:int, size:int)
+printArray     void           0       0       yes     no      no        (arr:int, size:int)
 size           int            0       0       no      no      no        -
 arr            int            0       0       no      no      yes       -
 ==================================================
@@ -303,6 +172,10 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+Semantic error at line_no:24 Variable age not declared
+Semantic error at line_no:24 Incompatible types
+Semantic error at line_no:25 Variable height not declared
+Semantic error at line_no:25 Incompatible types
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

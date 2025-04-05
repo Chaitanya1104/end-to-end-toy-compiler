@@ -26,6 +26,7 @@ public:
     bool isFunction = false;
     bool isStruct = false;
     bool isPointer = false;
+    int argCount = 0;
 
     // Constructor
     Node(std::string type, std::string val = "", int line_no = 0);
