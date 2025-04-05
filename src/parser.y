@@ -13,6 +13,8 @@
 #include <cstdio>
 #include <vector>
 #include <string>
+#include "3ac.h"
+#include "generate_3ac.h"
 
 using namespace std;
 
@@ -173,11 +175,23 @@ bool isFor = false;
 %%
 
 primary_expression
-    : IDENTIFIER 		{ $$ = $1; }
-    | CONSTANT 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); }
-    | DECIMAL 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8); }
-    | CHAR_LITERAL 		{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
-    | STRING_LITERAL 	{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; }
+    : IDENTIFIER 		{ $$ = $1;
+        $$->res=new Address($1->value,VAR);
+    }
+    | CONSTANT 			{ 
+        $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); 
+        $$->res=new Address($1->value,constant);
+        }
+    | DECIMAL 			{ 
+        $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8);
+        $$->res=new Address($1->value,constant);
+         }
+    | CHAR_LITERAL 		{
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
+    | STRING_LITERAL 	{
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; 
+    
+    }
     | '(' expression ')'{ $$ = $2; }
     ;
 
@@ -188,8 +202,14 @@ postfix_expression
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
     | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
     | postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
-    | postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);}
+    | postfix_expression INC_OP			   {
+        $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        $$ = performpostfixop($2,$1,$$);
+        }
+    | postfix_expression DEC_OP			   {
+        $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        $$=performpostfixop($2,$1,$$);
+        }
     ;
 
 argument_expression_list
@@ -198,93 +218,162 @@ argument_expression_list
 
 unary_expression
     : postfix_expression {$$=$1;}
-    | INC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
-    | DEC_OP unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | INC_OP unary_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        $$ = performprefixop($1,$2,$$);
+        }
+    | DEC_OP unary_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        $$ = performprefixop($1,$2,$$);
+        }
     | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
     ;
 
 unary_operator
-    : '&'   { $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '*'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '+'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '-'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '~'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
-    | '!'	{ $$ = new Node("unary_operator",$1->value,0);$$->addChild($1);}
+    : '&'   { $$=$1;}
+    | '*'	{ $$=$1;}
+    | '+'	{ $$=$1;}
+    | '-'	{ $$=$1;}
+    | '~'	{ $$=$1;}
+    | '!'	{ $$=$1;}
     ;
 
 cast_expression
     : unary_expression {$$ = $1;}
-    | '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);}
+    | '(' type_name ')' cast_expression {
+        $$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);
+        }
     ;
 
 multiplicative_expression
     : cast_expression {$$ = $1;}
-    | multiplicative_expression '*' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | multiplicative_expression '*' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        $$=performarthimaticop($2,$1,$3,$$);
+    }
+    | multiplicative_expression '/' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        $$=performarthimaticop($2,$1,$3,$$);
+    }
+    | multiplicative_expression '%' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        $$=performarthimaticop($2,$1,$3,$$);
+        }
     ;
 
 additive_expression
     : multiplicative_expression {$$ = $1; }
-    | additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | additive_expression '-' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | additive_expression '+' multiplicative_expression {
+        $$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        $$=performarthimaticop($2,$1,$3,$$);
+    
+        }
+    | additive_expression '-' multiplicative_expression {
+        $$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        $$=performarthimaticop($2,$1,$3,$$);
+        }
     ;
 
 shift_expression
     : additive_expression {$$=$1;}
-    | shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
+    | shift_expression LEFT_OP additive_expression {
+        $$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+         $$=performarthimaticop($2,$1,$3,$$);
+        }
+    | shift_expression RIGHT_OP additive_expression {
+        $$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+         $$=performarthimaticop($2,$1,$3,$$);
+        }
     ;
 
 relational_expression
     : shift_expression { $$ = $1; }
-    | relational_expression '<' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression '>' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression LE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | relational_expression GE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | relational_expression '<' shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performrelop($2,$1,$3,$$);
+        }
+    | relational_expression '>' shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performrelop($2,$1,$3,$$);
+        }
+    | relational_expression LE_OP shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+        $$ = performrelop($2,$1,$3,$$);
+        }
+    | relational_expression GE_OP shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performrelop($2,$1,$3,$$);
+        }
     ;
 
 equality_expression
     : relational_expression { $$ = $1; }
-    | equality_expression EQ_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | equality_expression NE_OP relational_expression { $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | equality_expression EQ_OP relational_expression { 
+        $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performrelop($2,$1,$3,$$);
+        }   
+    | equality_expression NE_OP relational_expression { 
+        $$ = new Node("equality_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performrelop($2,$1,$3,$$);
+      }
     ;
 
 and_expression
     : equality_expression { $$ = $1; }
-    | and_expression '&' equality_expression { $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | and_expression '&' equality_expression { 
+         $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+         $$=performarthimaticop($2,$1,$3,$$);
+        }
     ;
 
 exclusive_or_expression
     : and_expression { $$ = $1; }
-    | exclusive_or_expression '^' and_expression { $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | exclusive_or_expression '^' and_expression { 
+        $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+         $$=performarthimaticop($2,$1,$3,$$);
+    }
     ;
 
 inclusive_or_expression
     : exclusive_or_expression { $$ = $1; }
-    | inclusive_or_expression '|' exclusive_or_expression { $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | inclusive_or_expression '|' exclusive_or_expression { 
+        $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+         $$=performarthimaticop($2,$1,$3,$$);
+ }
     ;
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP inclusive_or_expression { $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | logical_and_expression AND_OP inclusive_or_expression {
+         $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+         
+    }
     ;
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP logical_and_expression { $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | logical_or_expression OR_OP logical_and_expression {
+         $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+        
+         }
     ;
 
 conditional_expression
     : logical_or_expression { $$ = $1; }
-    | logical_or_expression '?' expression ':' conditional_expression { $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5); }
+    | logical_or_expression '?' expression ':' conditional_expression { 
+        $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5); 
+        
+        }
     ;
 
 assignment_expression
     : conditional_expression { $$ = $1; }
-    | unary_expression assignment_operator assignment_expression { $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    | unary_expression assignment_operator assignment_expression { 
+        $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        $$ = performassignment($2, $1, $3);
+    }
     ;
 
 assignment_operator
@@ -738,7 +827,8 @@ selection_statement
     ;
 
 iteration_statement
-    : WHILE '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    : WHILE '(' expression ')' statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
     | DO statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); }
     | for_nonterm '(' expression_statement expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
     | for_nonterm '(' expression_statement expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }

@@ -7,6 +7,22 @@
 #include <iostream>
 #include "type.h"
 
+typedef enum EXTRA_Type_{    
+    VAR=1,
+    constant=2,
+    TEMP=3,
+    MEM=4,
+} variable;
+
+class Address{
+    public:
+        string name;
+        variable type;
+        Address(string n, variable t);
+};
+
+
+
 class Node {
 private:
     static unsigned long long int id_counter; // Global ID counter for nodes
@@ -20,6 +36,15 @@ public:
     Type* dataType;
     string storageClass;
     vector<pair<string,Type*>> paramTypes;
+
+    Address* res;
+    vector<string> truelist;
+    vector<string> falselist;
+    vector<string> nextlist;
+    vector<string> breaklist;
+    vector<string> continuelist;
+    vector<string> returnlist;
+    
     int line_no;
     bool isLValue = false;
     bool isArray = false;
