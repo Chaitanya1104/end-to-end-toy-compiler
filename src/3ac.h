@@ -21,11 +21,9 @@ class Quad : public ThreeAC{
 };
 void Quad_print(Quad* q);
 
-class Label : public ThreeAC{
-    public:
-        string label;
-        Label(string n);
-};
+
+
+
 
 extern int label_count;
 extern int instruction_count;
@@ -34,6 +32,12 @@ extern int temp_count;
 Label* create_new_label();
 Address* create_new_temp_variable();
 
+GOTO_* makeGOTO1();
+GOTO_* makeGOTO2(Label* l);
+GOTO_* makeGOTO3(Address* l,bool cond);
+
+void merge_list(vector<GOTO_*> &a, vector<GOTO_*> &b);
+void backpatch(vector<GOTO_*> &a, Label* b);
 
 void emit(string op, Address* arg1, Address* arg2, Address* result);
 

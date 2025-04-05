@@ -7,6 +7,8 @@
 #include <iostream>
 #include "type.h"
 
+
+
 typedef enum EXTRA_Type_{    
     VAR=1,
     constant=2,
@@ -21,6 +23,19 @@ class Address{
         Address(string n, variable t);
 };
 
+class Label {
+    public:
+        string label;
+        Label(string n);
+};
+
+class GOTO_{
+    public:
+        Label* label;
+        Address* res;
+        bool condition; 
+        GOTO_();
+};
 
 
 class Node {
@@ -38,13 +53,13 @@ public:
     vector<pair<string,Type*>> paramTypes;
 
     Address* res;
-    vector<string> truelist;
-    vector<string> falselist;
-    vector<string> nextlist;
-    vector<string> breaklist;
-    vector<string> continuelist;
-    vector<string> returnlist;
-    
+    vector<GOTO_*> truelist;
+    vector<GOTO_*> falselist;
+    vector<GOTO_*> nextlist;
+    vector<GOTO_*> breaklist;
+    vector<GOTO_*> continuelist;
+    vector<GOTO_*> returnlist;
+
     int line_no;
     bool isLValue = false;
     bool isArray = false;
@@ -73,6 +88,7 @@ public:
 
 // Global AST root node
 extern Node* root;
+extern FILE* tacfile;
 void generateGraph(Node* root, const std::string& filename);
 
 #endif 

@@ -1,6 +1,9 @@
 %code requires {
+    
     #include "ast.h"  // Make sure Node* is known before %union
     #include "symtab.h"
+    #include "3ac.h"
+    #include "generate_3ac.h"
     //#include "type.h"
 }
 
@@ -13,8 +16,7 @@
 #include <cstdio>
 #include <vector>
 #include <string>
-#include "3ac.h"
-#include "generate_3ac.h"
+
 
 using namespace std;
 
@@ -34,6 +36,19 @@ void printAllErrors() {
             printf("%s", buffer);
         }
         fclose(errorfile); // close and delete temp file
+    }
+}
+
+void print_tac() {
+    if (tacfile) {
+        rewind(tacfile);
+        printf("\n3AC code: \n");
+        printf("------------------------------------------------------\n");
+        char buffer[256];
+        while (fgets(buffer, sizeof(buffer), tacfile)) {
+            printf("%s", buffer);
+        }
+        fclose(tacfile); // close and delete temp file
     }
 }
 
@@ -68,6 +83,9 @@ bool isFor = false;
 
 %union {
     Node* node;
+    Label* label;
+    GOTO_* _goto;
+
 }
 
 %token <node> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
@@ -171,6 +189,9 @@ bool isFor = false;
 %type <node> assignment_operator
 %type <node> for_nonterm
 
+%type <label> M_label
+%type <_goto> M_GOTO M_FALSE
+
 %start translation_unit
 %%
 
@@ -197,7 +218,9 @@ primary_expression
 
 postfix_expression
     : primary_expression {$$ = $1;}
-    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
+    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);
+        
+        }
     | postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
     | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
@@ -346,17 +369,17 @@ inclusive_or_expression
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP inclusive_or_expression {
-         $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
-         
-    }
+    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, create_new_label());}} inclusive_or_expression {
+         $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
+         $$ = performlogicalop($2,$1,$4,$$);
+         }
     ;
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP logical_and_expression {
-         $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
-        
+    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, create_new_label() ); }} logical_and_expression {
+         $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
+         $$=performlogicalop($2,$1,$4,$$);
          }
     ;
 
@@ -871,6 +894,10 @@ function_definition
     }
     ;
 
+M_label : %empty {$$=create_new_label();} ;
+M_GOTO  : %empty {$$=makeGOTO1();} ;
+M_FALSE : %empty {$$=makeGOTO3(nullptr,false);} ;
+
 
 %%
 
@@ -882,7 +909,12 @@ void yyerror(const char *s) {
 int main() {
     errorfile = tmpfile();
     if (!errorfile) {
-        perror("Could not open error_log.txt");
+        perror("Could not open errorfile");
+        exit(EXIT_FAILURE);
+    }
+    tacfile = tmpfile();
+    if (!tacfile) {
+        perror("Could not open tacfile");
         exit(EXIT_FAILURE);
     }
     printf("------------------------------------------------------\n");
@@ -896,6 +928,8 @@ int main() {
     printf("%-25s %-25s\n", "Lexeme", "Token_type");
     printf("------------------------------------------------------\n");
     printAllErrors();
+    printf("------------------------------------------------------\n");
+    print_tac();
     currentScope->display();
     if (root) {
         generateGraph(root, "../ast.dot");

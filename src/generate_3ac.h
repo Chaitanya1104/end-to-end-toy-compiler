@@ -11,5 +11,6 @@ Node* performprefixop(Node* op, Node* var, Node* result);
 Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result);
 Node* performassignment(Node* op, Node* left,  Node* right);
 Node* performrelop(Node* op, Node* var1, Node* var2, Node* result);
+Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) ;
 
 #endif

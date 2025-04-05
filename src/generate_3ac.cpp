@@ -146,3 +146,44 @@ Node* performassignment(Node* op,Node* left, Node* right){
     }
     return left;
 }
+
+Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) {
+    if (var1 == nullptr || var2 == nullptr) {
+        std::cerr << "Error: Null variable in logical operation.\n";
+        return result;
+    }
+
+    if(op->nodeType == "AND_OP"){
+        merge_list(result->truelist,var2->truelist);
+        merge_list(result->falselist,var1->falselist);
+        merge_list(result->falselist,var2->falselist);
+        return result;
+    }
+    else if(op->nodeType == "OR_OP"){
+        merge_list(result->truelist,var1->truelist);
+        merge_list(result->truelist,var2->truelist);
+        merge_list(result->falselist,var2->falselist);
+        return result;
+    }
+    return result;
+}
+
+
+Node* performArrayAccess(Node* var, Node* index, Node* result) {
+    if (var == nullptr || index == nullptr) {
+        std::cerr << "Error: Null variable or index in array access.\n";
+        return result;
+    }
+
+    // Step 1: Create a temporary variable for the address
+    Address* temp = create_new_temp_variable();
+
+    // Step 2: Calculate the address of the array element
+    emit("*", index->res, new Address("4", constant), temp); // Assuming int size is 4 bytes, T1 = i * size
+    emit("+", var->res, temp, temp); // temp = base_address + offset,                         
+
+    // Step 3: Assign the address to the result node
+    result->res = temp;
+
+    return result;
+}

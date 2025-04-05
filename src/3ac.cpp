@@ -11,15 +11,24 @@ Quad::Quad(): op(""), arg1(nullptr), arg2(nullptr), result(nullptr) {};
 
 void Quad_print(Quad *q){
 	if ( q->arg2 != nullptr ) {
-        cout  << q->result->name << " = " << q->arg1->name << " " << q->op << " " << q->arg2->name <<endl;
-        } else if ( q->op == "()" ) {
-        cout << q->result->name << " = " <<  "(" << q->arg1->name << ")" <<endl;
-        } else if ( q->op == "()s" ) {
-        cout << "(" << q->result->name << ")" << " = " << q->arg1->name <<endl ;
-        } else if ( q->op == "=" ) {
-        cout <<  q->result->name  << " = " << q->arg1->name <<endl;
-        } else {
-        cout << q->result->name << " = " << q->op << " " << q->arg1->name <<endl;
+         fprintf(tacfile, "%s = %s %s %s\n", q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
+        // cout  << q->result->name << " = " << q->arg1->name << " " << q->op << " " << q->arg2->name <<endl;
+        }
+    else if ( q->op == "()" ) {
+         fprintf(tacfile, "%s = (%s)\n", q->result->name.c_str(), q->arg1->name.c_str());
+        // cout << q->result->name << " = " <<  "(" << q->arg1->name << ")" <<endl;
+        } 
+    else if ( q->op == "()s" ) {
+        fprintf(tacfile, "(%s) = %s\n", q->result->name.c_str(), q->arg1->name.c_str());
+        // cout << "(" << q->result->name << ")" << " = " << q->arg1->name <<endl ;
+        }
+    else if ( q->op == "=" ) {
+        fprintf(tacfile, "%s = %s\n", q->result->name.c_str(), q->arg1->name.c_str());
+        // cout <<  q->result->name  << " = " << q->arg1->name <<endl;
+        } 
+    else {
+        fprintf(tacfile, "%s = %s %s\n", q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
+        // cout << q->result->name << " = " << q->op << " " << q->arg1->name <<endl;
         }
 }
 
@@ -43,3 +52,32 @@ void emit(string op, Address* arg1, Address* arg2, Address* result){
     Quad_print(q);
 }
 
+GOTO_::GOTO_() : res(nullptr), condition(false) {};
+
+GOTO_* makeGOTO1(){
+    GOTO_* g = new GOTO_();
+    return g;
+}
+
+GOTO_* makeGOTO2(Label* l){
+    GOTO_* g = new GOTO_();
+    g->label = l;
+    return g;
+}
+
+GOTO_* makeGOTO3(Address* l,bool cond){
+    GOTO_* g = new GOTO_();
+    g->res = l;
+    g->condition = cond;
+    return g;
+}
+
+void merge_list(vector<GOTO_*> &a, vector<GOTO_*> &b){
+    a.insert(a.end(), b.begin(), b.end());
+}
+
+void backpatch(vector<GOTO_*> &a, Label* b){
+    for (auto *gotoItem : a) {
+        gotoItem->label = b;
+    }
+}
