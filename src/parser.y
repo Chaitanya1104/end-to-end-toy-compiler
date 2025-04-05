@@ -1,6 +1,9 @@
 %code requires {
+    
     #include "ast.h"  // Make sure Node* is known before %union
     #include "symtab.h"
+    #include "3ac.h"
+    #include "generate_3ac.h"
     //#include "type.h"
 }
 
@@ -13,6 +16,7 @@
 #include <cstdio>
 #include <vector>
 #include <string>
+
 
 using namespace std;
 
@@ -36,6 +40,19 @@ void printAllErrors() {
             printf("%s", buffer);
         }
         fclose(errorfile); // close and delete temp file
+    }
+}
+
+void print_tac() {
+    if (tacfile) {
+        rewind(tacfile);
+        printf("\n3AC code: \n");
+        printf("------------------------------------------------------\n");
+        char buffer[256];
+        while (fgets(buffer, sizeof(buffer), tacfile)) {
+            printf("%s", buffer);
+        }
+        fclose(tacfile); // close and delete temp file
     }
 }
 
@@ -70,6 +87,9 @@ bool isFor = false;
 
 %union {
     Node* node;
+    Label* label;
+    GOTO_* _goto;
+
 }
 
 %token <node> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
@@ -173,22 +193,40 @@ bool isFor = false;
 %type <node> assignment_operator
 %type <node> for_nonterm
 
+%type <label> M_label
+%type <_goto> M_GOTO M_FALSE
+
 %start translation_unit
 %%
 
 primary_expression
-    : IDENTIFIER 		{ $$ = $1; 
+    : IDENTIFIER 		{ $$ = $1;
+        
+    
                           if(currentScope->lookup($1->value) == nullptr) {
                               
                               semanticError(("Variable " + $1->value + " not declared").c_str(), yylineno);
                               $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
                           }
-                          else $$->dataType = currentScope->lookup($1->value)->type;
+                          else {
+                            $$->dataType = currentScope->lookup($1->value)->type;
+                            $$->res=new Address($1->value,VAR);
+                          }
                            }
-    | CONSTANT 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); }
-    | DECIMAL 			{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8); }
-    | CHAR_LITERAL 		{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
-    | STRING_LITERAL 	{ $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; }
+    | CONSTANT 			{ 
+        $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); 
+        $$->res=new Address($1->value,constant);
+        }
+    | DECIMAL 			{ 
+        $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "double", 8);
+        $$->res=new Address($1->value,constant);
+         }
+    | CHAR_LITERAL 		{
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
+    | STRING_LITERAL 	{
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; 
+    
+    }
     | '(' expression ')'{ $$ = $2; $$->dataType = $2->dataType; }
     ;
 
@@ -241,22 +279,30 @@ postfix_expression
         else $$->dataType = $3->dataType;
     }
     | postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
-    | postfix_expression INC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+    | postfix_expression INC_OP			   {
+        $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        
+        
         if ($1->dataType->name != "int" && $1->dataType->name != "float" && $1->dataType->name != "double" && $1->dataType->name != "short" && $1->dataType->name != "long") {
             semanticError("Increment operator requires numeric type", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
 
         } else {
             $$->dataType = $1->dataType;
+            $$ = performpostfixop($2,$1,$$);
         }
     }
-    | postfix_expression DEC_OP			   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+    | postfix_expression DEC_OP			   {
+        $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
+        
+        
         if ($1->dataType->name != "int" && $1->dataType->name != "float" && $1->dataType->name != "double" && $1->dataType->name != "short" && $1->dataType->name != "long") {
             semanticError("Decrement operator requires numeric type", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
 
         } else {
             $$->dataType = $1->dataType;
+            $$=performpostfixop($2,$1,$$);
         }
     }
     ;
@@ -272,23 +318,31 @@ argument_expression_list
 unary_expression
     : postfix_expression {$$=$1;$$->dataType = $1->dataType;}
     | INC_OP unary_expression {
+        
         $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        
+        
         if ($2->dataType->name != "int" && $2->dataType->name != "float" && $2->dataType->name != "double" && $2->dataType->name != "short" && $2->dataType->name != "long") {
             semanticError("Increment operator requires numeric type", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
 
         } else {
             $$->dataType = $2->dataType;
+            $$ = performprefixop($1,$2,$$);
         }
         }
     | DEC_OP unary_expression {
+        
         $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        
+        
         if ($2->dataType->name != "int" && $2->dataType->name != "float" && $2->dataType->name != "double" && $2->dataType->name != "short" && $2->dataType->name != "long") {
             semanticError("Decrement operator requires numeric type", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
 
         } else {
             $$->dataType = $2->dataType;
+            $$ = performprefixop($1,$2,$$);
         }
     }
     | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
@@ -312,26 +366,34 @@ unary_operator
 
 cast_expression
     : unary_expression {$$ = $1;}
-    | '(' type_name ')' cast_expression {$$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);}
+    | '(' type_name ')' cast_expression {
+        $$ = new Node("cast_expression","",0);$$->addChild($2);$$->addChild($4);
+        }
     ;
 
 multiplicative_expression
     : cast_expression {$$ = $1;}
     | multiplicative_expression '*' cast_expression  { 
+        
         $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        
+    
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -340,20 +402,26 @@ multiplicative_expression
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
     }
-    | multiplicative_expression '/' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | multiplicative_expression '/' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        
+    
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -362,20 +430,26 @@ multiplicative_expression
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
     }
-    | multiplicative_expression '%' cast_expression  { $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | multiplicative_expression '%' cast_expression  { 
+        $$=new Node("multiplicative_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        
+        
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -388,20 +462,27 @@ multiplicative_expression
 
 additive_expression
     : multiplicative_expression {$$ = $1; }
-    | additive_expression '+' multiplicative_expression {$$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | additive_expression '+' multiplicative_expression {
+        $$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        
+    
+        
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -411,20 +492,26 @@ additive_expression
         }
         }
     | additive_expression '-' multiplicative_expression {
+        
         $$=new Node("additive_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+        
+        
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -437,20 +524,26 @@ additive_expression
 
 shift_expression
     : additive_expression {$$=$1;}
-    | shift_expression LEFT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | shift_expression LEFT_OP additive_expression {
+        $$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+         
+        
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -459,20 +552,26 @@ shift_expression
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
     }
-    | shift_expression RIGHT_OP additive_expression {$$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+    | shift_expression RIGHT_OP additive_expression {
+        $$ = new Node("shift_expression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
+         
+        
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -485,20 +584,26 @@ shift_expression
 
 relational_expression
     : shift_expression { $$ = $1; }
-    | relational_expression '<' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | relational_expression '<' shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        
+       
       pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
       if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -507,20 +612,26 @@ relational_expression
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
      }
-    | relational_expression '>' shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | relational_expression '>' shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        
+       
       pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
       if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -529,20 +640,26 @@ relational_expression
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
      }
-    | relational_expression LE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | relational_expression LE_OP shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+        
+       
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -550,20 +667,26 @@ relational_expression
             semanticError("Incompatible types", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } }
-    | relational_expression GE_OP shift_expression { $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | relational_expression GE_OP shift_expression { 
+        $$ = new Node("relational_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        
+       
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -581,15 +704,18 @@ equality_expression
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -602,15 +728,18 @@ equality_expression
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performrelop($2,$1,$3,$$);
             }
         }
         else{
@@ -622,20 +751,26 @@ equality_expression
 
 and_expression
     : equality_expression { $$ = $1; }
-    | and_expression '&' equality_expression { $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | and_expression '&' equality_expression { 
+         $$ = new Node("and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+         
+       
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -647,20 +782,26 @@ and_expression
 
 exclusive_or_expression
     : and_expression { $$ = $1; }
-    | exclusive_or_expression '^' and_expression { $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | exclusive_or_expression '^' and_expression { 
+        $$ = new Node("exclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+         
+   
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -672,20 +813,26 @@ exclusive_or_expression
 
 inclusive_or_expression
     : exclusive_or_expression { $$ = $1; }
-    | inclusive_or_expression '|' exclusive_or_expression { $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | inclusive_or_expression '|' exclusive_or_expression { 
+        $$ = new Node("inclusive_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); 
+         
+
     pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
     if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performarthimaticop($2,$1,$3,$$);
             }
         }
         else{
@@ -697,20 +844,26 @@ inclusive_or_expression
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP inclusive_or_expression { $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, create_new_label());}} inclusive_or_expression {
+         $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
+         
+        
     pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
     if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performlogicalop($2,$1,$4,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performlogicalop($2,$1,$4,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performlogicalop($2,$1,$4,$$);
             }
         }
         else{
@@ -722,20 +875,26 @@ logical_and_expression
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP logical_and_expression { $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, create_new_label() ); }} logical_and_expression {
+         $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
+         
+        
     pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
     if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$=performlogicalop($2,$1,$4,$$);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$=performlogicalop($2,$1,$4,$$);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$=performlogicalop($2,$1,$4,$$);
             }
         }
         else{
@@ -747,28 +906,37 @@ logical_or_expression
 
 conditional_expression
     : logical_or_expression { $$ = $1; }
-    | logical_or_expression '?' expression ':' conditional_expression { $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5);
+    | logical_or_expression '?' expression ':' conditional_expression { 
+        $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5);
       //attack
       
-       }
+       
+        
+        }
     ;
 
 assignment_expression
     : conditional_expression { $$ = $1; }
-    | unary_expression assignment_operator assignment_expression { $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | unary_expression assignment_operator assignment_expression { 
+        $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+        
+   
         pair<bool,int> p = areCompatible($1->dataType,$3->dataType,$2->value);
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
+                $$ = performassignment($2, $1, $3);
             }
             if(p.second == 1){
                 //promoting type1
 
                 $$->dataType = $3->dataType;
+                $$ = performassignment($2, $1, $3);
             }
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
+                $$ = performassignment($2, $1, $3);
             }
         }
         else{
@@ -1244,7 +1412,8 @@ selection_statement
     ;
 
 iteration_statement
-    : WHILE '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+    : WHILE '(' expression ')' statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
         if($3->dataType->name != "bool"){
             semanticError("Condition of if statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1306,6 +1475,10 @@ function_definition
     }
     ;
 
+M_label : %empty {$$=create_new_label();} ;
+M_GOTO  : %empty {$$=makeGOTO1();} ;
+M_FALSE : %empty {$$=makeGOTO3(nullptr,false);} ;
+
 
 %%
 
@@ -1319,7 +1492,12 @@ void yyerror(const char *s) {
 int main() {
     errorfile = tmpfile();
     if (!errorfile) {
-        perror("Could not open error_log.txt");
+        perror("Could not open errorfile");
+        exit(EXIT_FAILURE);
+    }
+    tacfile = tmpfile();
+    if (!tacfile) {
+        perror("Could not open tacfile");
         exit(EXIT_FAILURE);
     }
     printf("------------------------------------------------------\n");
@@ -1333,6 +1511,8 @@ int main() {
     printf("%-25s %-25s\n", "Lexeme", "Token_type");
     printf("------------------------------------------------------\n");
     printAllErrors();
+    printf("------------------------------------------------------\n");
+    print_tac();
     currentScope->display();
     if (root) {
         generateGraph(root, "../ast.dot");

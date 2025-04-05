@@ -7,6 +7,37 @@
 #include <iostream>
 #include "type.h"
 
+
+
+typedef enum EXTRA_Type_{    
+    VAR=1,
+    constant=2,
+    TEMP=3,
+    MEM=4,
+} variable;
+
+class Address{
+    public:
+        string name;
+        variable type;
+        Address(string n, variable t);
+};
+
+class Label {
+    public:
+        string label;
+        Label(string n);
+};
+
+class GOTO_{
+    public:
+        Label* label;
+        Address* res;
+        bool condition; 
+        GOTO_();
+};
+
+
 class Node {
 private:
     static unsigned long long int id_counter; // Global ID counter for nodes
@@ -20,6 +51,15 @@ public:
     Type* dataType;
     string storageClass;
     vector<pair<string,Type*>> paramTypes;
+
+    Address* res;
+    vector<GOTO_*> truelist;
+    vector<GOTO_*> falselist;
+    vector<GOTO_*> nextlist;
+    vector<GOTO_*> breaklist;
+    vector<GOTO_*> continuelist;
+    vector<GOTO_*> returnlist;
+
     int line_no;
     bool isLValue = false;
     bool isArray = false;
@@ -49,6 +89,7 @@ public:
 
 // Global AST root node
 extern Node* root;
+extern FILE* tacfile;
 void generateGraph(Node* root, const std::string& filename);
 
 #endif 
