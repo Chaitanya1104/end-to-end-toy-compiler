@@ -7,14 +7,14 @@ int* ptr = &a;
 int* arr_ptr = arr;
 
 void func(int a){
-    printf("%d\n", a);
+    // printf("%d\n", a);
 }
 
 int main() {
-    func(10);
+     func(10);
     int i=0;
     for(int i=0; i<10; i++){
-        printf("%d ", arr[i]);
+        // printf("%d ", arr[i]);
     }
     return 0;
 }

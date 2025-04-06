@@ -162,12 +162,49 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:7 Condition of if statement should be boolean
-Semantic error at line_no:12 Condition of if statement should be boolean
-Semantic error at line_no:24 Condition of if statement should be boolean
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a == 5
+T2 = a + 1
+a = T2
+T3 = a > b
+T4 = a + b
+a = T4
+T5 = b + a
+b = T5
+b = 0
+T6 = b < 10
+T7 = b
+T8 = b + 1
+b = T8
+T9 = a + b
+a = T9
+T10 = b + 5
+b = T10
+a = 0
+T11 = a < 10
+T12 = a
+T13 = a + 1
+a = T13
+T14 = b + a
+b = T14
+T15 = a
+T16 = a - 1
+a = T16
+T17 = a > 0
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
 ==================================================

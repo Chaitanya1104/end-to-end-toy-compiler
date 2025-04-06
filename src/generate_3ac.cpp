@@ -106,6 +106,7 @@ Node* performrelop(Node* op, Node* var1, Node* var2, Node* result) {
 
 Node* performassignment(Node* op,Node* left, Node* right){
     if (left == nullptr || left->res == nullptr || right == nullptr || right->res == nullptr) {
+        // cerr << left->value << " " << right->value << "\n"; 
         cerr << "Error: Null operand in assignment.\n";
         return left;
     }

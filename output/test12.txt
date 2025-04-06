@@ -2,197 +2,10 @@
 Lexeme                    Token                    
 ------------------------------------------------------
 keyword                   int                      
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                a                        
-COMMA                     ,                        
-keyword                   int                      
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   return                   
-Identifier                a                        
-ADD_OPERATOR              +                        
-Identifier                b                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-func           int            0       0       yes     no      no        (a:int, b:int)
-b              int            0       0       no      no      no        -
-a              int            0       0       no      no      no        -
-==================================================
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                num                      
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-COMMA                     ,                        
-BITWISE_AND               &                        
-Identifier                num                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
 Identifier                a                        
 ASSIGNMENT_OPERATOR       =                        
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-Identifier                num                      
-COMMA                     ,                        
-Literal                   6                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   while                    
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-DECREMENT_OPERATOR        --                       
-GREATER_THAN              >                        
-Literal                   0                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-keyword                   continue                 
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Example\n"              
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-==================================================
-keyword                   int                      
-Identifier                b                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   2                        
-SEMICOLON                 ;                        
-keyword                   switch                   
-LEFT_PARENTHESIS          (                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   case                     
-Literal                   1                        
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Case 1\n"               
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   break                    
-SEMICOLON                 ;                        
-keyword                   case                     
-Literal                   2                        
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Case 2\n"               
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   break                    
-SEMICOLON                 ;                        
-keyword                   default                  
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Default\n"              
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-==================================================
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                b                        
-EQUALITY_OPERATOR         ==                       
-Literal                   0                        
-BITWISE_AND               &                        
-Identifier                a                        
-EQUALITY_OPERATOR         ==                       
-Literal                   10                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Hi"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-==================================================
-keyword                   else                     
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Hello"                  
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-==================================================
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                a                        
-COMMA                     ,                        
-keyword                   int                      
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   return                   
-Identifier                a                        
-ADD_OPERATOR              +                        
-Identifier                b                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-==================================================
-keyword                   return                   
 Literal                   0                        
 SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-main           int            0       0       yes     no      no        -
-b              int            0       0       no      no      no        -
-a              int            0       0       no      no      no        -
-num            int            0       0       no      no      no        -
-==================================================
 ------------------------------------------------------
 
 
@@ -204,24 +17,22 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:7 Variable scanf not declared
-Semantic error at line_no:8 Variable func not declared
-At line_no:10 syntax error, unexpected ')'
-Semantic error at line_no:11 Variable printf not declared
-Semantic error at line_no:12 Condition of if statement should be boolean
-Semantic error at line_no:16 Variable printf not declared
-Semantic error at line_no:19 Variable printf not declared
-Semantic error at line_no:22 Variable printf not declared
-Semantic error at line_no:26 Variable printf not declared
-Semantic error at line_no:29 Variable printf not declared
-Semantic error at line_no:30 Condition of if statement should be boolean
-Semantic error at line_no:31 Variable func not declared
-At line_no:31 syntax error, unexpected INT
-At line_no:31 syntax error, unexpected INT
-At line_no:31 syntax error, unexpected ')', expecting ',' or ';'
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+a              int            0       0       no      no      no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+a              int            0       0       no      no      no        -
 ==================================================

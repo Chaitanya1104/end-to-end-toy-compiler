@@ -192,12 +192,19 @@ pair<bool,int> areCompatible(Type* type1, Type* type2, string op){
             if(type2->name == "int" && (type1->name == "float" || type1->name == "double")){
                 return {true, 2}; // promote type2 to type1
             }
+            // if(type1->name == "int" && (type2->name == "float" || type2->name == "double")){
+            //     return {true, 1}; // demote type2 to type1
+            // }
             if(type2->name == "float" && type1->name == "double"){
                 return {true, 2}; // promote type2 to type1
             }
+            // if(type1->name == "float" && type2->name == "double"){
+            //     return {true, 1}; // demote type2 to type1
+            // }
             if(type2->name == "char" && (type1->name == "int" || type1->name == "float" || type1->name == "double")){
                 return {true, 2}; // promote type2 to type1
             }
+
             return {false,0};
             
         }

@@ -30,14 +30,8 @@ digraph AST {
   node19 [label="block_item_list"];
   node19 -> node18;
   node18 [label="block_item"];
-  node18 -> node17;
-  node17 [label="assignment_expression"];
-  node17 -> node13;
+  node18 -> node13;
   node13 [label="IDENTIFIER (p)"];
-  node17 -> node14;
-  node14 [label="= (=)"];
-  node17 -> node15;
-  node15 [label="CONSTANT (20)"];
   node21 -> node20;
   node20 [label="} (})"];
   node23 -> node232;

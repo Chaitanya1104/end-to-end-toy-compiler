@@ -15,6 +15,7 @@ RIGHT_BRACKET             ]
 ASSIGNMENT_OPERATOR       =                        
 LEFT_BRACE                {                        
 Literal                   1                        
+COMMA                     ,                        
 Literal                   2                        
 COMMA                     ,                        
 Literal                   3                        
@@ -28,7 +29,7 @@ LEFT_BRACKET              [
 Literal                   12                       
 RIGHT_BRACKET             ]                        
 ASSIGNMENT_OPERATOR       =                        
-Literal                   " Hello, world"          
+Literal                   "Hello,world"            
 SEMICOLON                 ;                        
 keyword                   int                      
 keyword                   int                      
@@ -74,19 +75,6 @@ Identifier                main
 LEFT_PARENTHESIS          (                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Hello, World!"          
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-BITWISE_AND               &                        
-Identifier                num                      
-RIGHT_PARENTHESIS         )                        
-Error: incompatible types for operation &
-SEMICOLON                 ;                        
 keyword                   return                   
 Literal                   0                        
 SEMICOLON                 ;                        
@@ -106,16 +94,6 @@ LEFT_BRACE                {
 keyword                   int                      
 Identifier                num                      
 SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter a number: "       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 keyword                   return                   
 Literal                   0                        
 SEMICOLON                 ;                        
@@ -128,6 +106,7 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 main           int            0       0       yes     no      no        -
 num            int            0       0       no      no      no        -
 ==================================================
+Error: 'main' is already declared in this scope.
 ------------------------------------------------------
 
 
@@ -139,29 +118,35 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-At line_no:2 syntax error, unexpected CONSTANT, expecting ',' or '}'
-At line_no:2 syntax error, unexpected ','
-At line_no:2 syntax error, unexpected CONSTANT
-At line_no:2 syntax error, unexpected ','
-At line_no:2 syntax error, unexpected CONSTANT
-At line_no:2 syntax error, unexpected '}'
-At line_no:2 syntax error, unexpected ';'
 At line_no:4 syntax error, unexpected '=', expecting '*' or ';' or '(' or IDENTIFIER
 At line_no:4 syntax error, unexpected CONSTANT
 At line_no:4 syntax error, unexpected ';'
-Semantic error at line_no:13 Variable printf not declared
-Semantic error at line_no:14 Variable scanf not declared
-Semantic error at line_no:14 Variable num not declared
-Semantic error at line_no:14 Incompatible types
-Semantic error at line_no:19 Variable printf not declared
-Semantic error at line_no:20 Variable scanf not declared
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 arr2           int            0       0       no      yes     no        -
-ptr            int            0       0       no      no      yes       -
 message        char           0       0       no      yes     no        -
+ptr            int            0       0       no      no      yes       -
+numbers        int            0       0       no      yes     no        -
+arr            int            0       0       no      yes     no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+arr2           int            0       0       no      yes     no        -
+Person         struct struct  0       0       yes     no      no        (age:int, name:char)
+message        char           0       0       no      yes     no        -
+ptr            int            0       0       no      no      yes       -
+numbers        int            0       0       no      yes     no        -
 arr            int            0       0       no      yes     no        -
 ==================================================

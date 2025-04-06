@@ -1,6 +1,28 @@
 ------------------------------------------------------
 Lexeme                    Token                    
 ------------------------------------------------------
+keyword                   void                     
+Identifier                func                     
+LEFT_PARENTHESIS          (                        
+keyword                   int                      
+Identifier                a                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+Identifier                a                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                a                        
+ADD_OPERATOR              +                        
+Literal                   1                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+func           void           0       0       yes     no      no        (a:int)
+a              int            0       0       no      no      no        -
+==================================================
 keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
@@ -10,15 +32,6 @@ keyword                   int
 Identifier                num                      
 ASSIGNMENT_OPERATOR       =                        
 Literal                   5                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Factorial of %d is %d\n"
-COMMA                     ,                        
-Identifier                num                      
-COMMA                     ,                        
-Identifier                result                   
-RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 keyword                   int                      
 Identifier                i                        
@@ -32,10 +45,8 @@ EQUALITY_OPERATOR         ==
 Literal                   5                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
+Identifier                func                     
 LEFT_PARENTHESIS          (                        
-Literal                   "%d\n"                   
-COMMA                     ,                        
 Identifier                i                        
 RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
@@ -73,13 +84,29 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:10 Variable printf not declared
-Semantic error at line_no:10 Variable result not declared
-Semantic error at line_no:13 Variable printf not declared
-Semantic error at line_no:15 Condition of if statement should be boolean
+Semantic error at line_no:18 Function called with wrong arguments
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a + 1
+a = T1
+T2 = i == 5
+T3 = i
+T4 = i + 1
+i = T4
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+func           void           0       0       yes     no      no        (a:int)
 ==================================================

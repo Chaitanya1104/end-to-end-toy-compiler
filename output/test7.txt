@@ -10,162 +10,6 @@ COMMA                     ,
 keyword                   int                      
 Identifier                b                        
 RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   void                     
-Identifier                printInfo                
-LEFT_PARENTHESIS          (                        
-keyword                   char                     
-Identifier                name                     
-LEFT_BRACKET              [                        
-RIGHT_BRACKET             ]                        
-COMMA                     ,                        
-keyword                   int                      
-Identifier                age                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   float                    
-Identifier                calculateAverage         
-LEFT_PARENTHESIS          (                        
-keyword                   float                    
-Identifier                num1                     
-COMMA                     ,                        
-keyword                   float                    
-Identifier                num2                     
-COMMA                     ,                        
-keyword                   float                    
-Identifier                num3                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                x                        
-COMMA                     ,                        
-Identifier                y                        
-COMMA                     ,                        
-Identifier                sum                      
-SEMICOLON                 ;                        
-keyword                   char                     
-Identifier                name                     
-LEFT_BRACKET              [                        
-Literal                   50                       
-RIGHT_BRACKET             ]                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                age                      
-SEMICOLON                 ;                        
-keyword                   float                    
-Identifier                num1                     
-COMMA                     ,                        
-Identifier                num2                     
-COMMA                     ,                        
-Identifier                num3                     
-COMMA                     ,                        
-Identifier                average                  
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter two integers: "   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                sum                      
-ASSIGNMENT_OPERATOR       =                        
-Identifier                add                      
-LEFT_PARENTHESIS          (                        
-Identifier                x                        
-COMMA                     ,                        
-Identifier                y                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter your name: "      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter your age: "       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printInfo                
-LEFT_PARENTHESIS          (                        
-Identifier                name                     
-COMMA                     ,                        
-Identifier                age                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter three float numbers: "
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%f %f %f"               
-COMMA                     ,                        
-Identifier                num1                     
-COMMA                     ,                        
-Identifier                num2                     
-COMMA                     ,                        
-Identifier                num3                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                average                  
-ASSIGNMENT_OPERATOR       =                        
-Identifier                calculateAverage         
-LEFT_PARENTHESIS          (                        
-Identifier                num1                     
-COMMA                     ,                        
-Identifier                num2                     
-COMMA                     ,                        
-Identifier                num3                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "The average of %.2f, %.2f, and %.2f is %.2f\n"
-COMMA                     ,                        
-Identifier                num1                     
-COMMA                     ,                        
-Identifier                num2                     
-COMMA                     ,                        
-Identifier                num3                     
-COMMA                     ,                        
-Identifier                average                  
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   return                   
-Literal                   0                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-num3           float          0       0       no      no      no        -
-num2           float          0       0       no      no      no        -
-num1           float          0       0       no      no      no        -
-age            int            0       0       no      no      no        -
-main           int            0       0       yes     no      no        -
-name           char           0       0       no      yes     no        -
-average        float          0       0       no      no      no        -
-sum            int            0       0       no      no      no        -
-y              int            0       0       no      no      no        -
-x              int            0       0       no      no      no        -
-==================================================
-keyword                   int                      
-Identifier                add                      
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                a                        
-COMMA                     ,                        
-keyword                   int                      
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
 keyword                   return                   
 Identifier                a                        
@@ -194,15 +38,6 @@ keyword                   int
 Identifier                age                      
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Name: %s, Age: %d\n"    
-COMMA                     ,                        
-Identifier                name                     
-COMMA                     ,                        
-Identifier                age                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -248,6 +83,83 @@ num3           float          0       0       no      no      no        -
 num2           float          0       0       no      no      no        -
 num1           float          0       0       no      no      no        -
 ==================================================
+keyword                   int                      
+Identifier                main                     
+LEFT_PARENTHESIS          (                        
+RIGHT_PARENTHESIS         )                        
+LEFT_BRACE                {                        
+keyword                   int                      
+Identifier                x                        
+COMMA                     ,                        
+Identifier                y                        
+COMMA                     ,                        
+Identifier                sum                      
+SEMICOLON                 ;                        
+keyword                   char                     
+Identifier                name                     
+LEFT_BRACKET              [                        
+Literal                   50                       
+RIGHT_BRACKET             ]                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                age                      
+SEMICOLON                 ;                        
+keyword                   float                    
+Identifier                num1                     
+COMMA                     ,                        
+Identifier                num2                     
+COMMA                     ,                        
+Identifier                num3                     
+COMMA                     ,                        
+Identifier                average                  
+SEMICOLON                 ;                        
+Identifier                sum                      
+ASSIGNMENT_OPERATOR       =                        
+Identifier                add                      
+LEFT_PARENTHESIS          (                        
+Identifier                x                        
+COMMA                     ,                        
+Identifier                y                        
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                printInfo                
+LEFT_PARENTHESIS          (                        
+Identifier                name                     
+COMMA                     ,                        
+Identifier                age                      
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+Identifier                average                  
+ASSIGNMENT_OPERATOR       =                        
+Identifier                calculateAverage         
+LEFT_PARENTHESIS          (                        
+Identifier                num1                     
+COMMA                     ,                        
+Identifier                num2                     
+COMMA                     ,                        
+Identifier                num3                     
+RIGHT_PARENTHESIS         )                        
+SEMICOLON                 ;                        
+keyword                   return                   
+Literal                   0                        
+SEMICOLON                 ;                        
+RIGHT_BRACE               }                        
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+num3           float          0       0       no      no      no        -
+num2           float          0       0       no      no      no        -
+num1           float          0       0       no      no      no        -
+age            int            0       0       no      no      no        -
+main           int            0       0       yes     no      no        -
+name           char           0       0       no      yes     no        -
+average        float          0       0       no      no      no        -
+sum            int            0       0       no      no      no        -
+y              int            0       0       no      no      no        -
+x              int            0       0       no      no      no        -
+==================================================
 ------------------------------------------------------
 
 
@@ -259,20 +171,31 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:69 Variable printf not declared
-Semantic error at line_no:79 Variable printf not declared
-Semantic error at line_no:81 Variable printf not declared
-Semantic error at line_no:88 Variable printf not declared
-Semantic error at line_no:89 Variable scanf not declared
-Semantic error at line_no:95 Variable printf not declared
-Semantic error at line_no:106 Variable printf not declared
+Semantic error at line_no:86 Function called with wrong arguments
+Semantic error at line_no:98 Function called with wrong arguments
+Semantic error at line_no:105 Function called with wrong arguments
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a + b
+T2 = num1 + num2
+T3 = T2 + num3
+T4 = T3 / 3.0
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-calculateAveragefloat          0       0       no      no      no        -
-num3           float          0       0       no      no      no        -
-num2           float          0       0       no      no      no        -
-num1           float          0       0       no      no      no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+calculateAveragefloat          0       0       yes     no      no        (num1:float, num2:float, num3:float)
+printInfo      void           0       0       yes     no      no        (name:char, age:int)
+add            int            0       0       yes     no      no        (a:int, b:int)
 ==================================================

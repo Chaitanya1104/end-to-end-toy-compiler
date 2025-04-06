@@ -55,13 +55,6 @@ keyword                   int
 Identifier                a                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d\n"                   
-COMMA                     ,                        
-Identifier                a                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -101,16 +94,6 @@ Identifier                i
 INCREMENT_OPERATOR        ++                       
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                arr                      
-LEFT_BRACKET              [                        
-Identifier                i                        
-RIGHT_BRACKET             ]                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -142,14 +125,35 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:10 Variable printf not declared
-Semantic error at line_no:14 Variable func not declared
-Semantic error at line_no:17 Variable printf not declared
+Semantic error at line_no:14 Function called with wrong arguments
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = i < 10
+T2 = i
+T3 = i + 1
+i = T3
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+ptr            int            0       0       no      no      yes       -
+str            char           0       0       no      yes     no        -
+b              int            0       0       no      yes     no        -
+arr_ptr        int            0       0       no      no      yes       -
+arr            int            0       0       no      yes     no        -
+a              int            0       0       no      no      no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
+func           void           0       0       yes     no      no        (a:int)
 ptr            int            0       0       no      no      yes       -
 str            char           0       0       no      yes     no        -
 b              int            0       0       no      yes     no        -

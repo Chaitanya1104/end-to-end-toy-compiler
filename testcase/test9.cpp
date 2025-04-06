@@ -4,13 +4,18 @@
 //     return n * factorial(n - 1);  // Recursive call
 // }
 
+void func(int a){
+    a = a + 1;
+}
+
  int main() {
     int num = 5;
     // int result = factorial(num);
-    printf("Factorial of %d is %d\n", num, result);
+    //printf("Factorial of %d is %d\n", num, result);
     int i = 0;
-    until (i == 5) {
-        printf("%d\n", i);
+    until(i == 5){
+        // printf("%d\n", i);
+        func(i);
         i++;
     }
 

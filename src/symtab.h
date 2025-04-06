@@ -34,9 +34,10 @@ class SymbolTable {
     private:
         unordered_map<string, Symbol> table;
         vector<SymbolTable*> children;
-        SymbolTable* parent;
+        
 
     public:
+        SymbolTable* parent;
         SymbolTable(SymbolTable* parent = nullptr);
         bool insertSymbol(pair<string,pair<bool,bool>> name_type, Type* type, int scope, int lineDefined, string storageClass); // Updated
         void insertsymbols(vector<pair<string,pair<bool,bool>>>& identifiers, Type* type, int scope, int lineDefined, string storageClass); // Updated

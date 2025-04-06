@@ -107,22 +107,22 @@ int main() {
 
   // If-else statement
   if (a > b) {
-     printf("a is greater than b\n");
+    //  printf("a is greater than b\n");
   } else if (a < b) {
-      printf("a is less than b\n");
+    //   printf("a is less than b\n");
   } else {
-      printf("a is equal to b\n");
+    //   printf("a is equal to b\n");
   }
 
   // Nested if-else
   if (a > 0) {
       if (b > 0) {
-          printf("Both a and b are positive\n");
+        //   printf("Both a and b are positive\n");
       } else {
-          printf("a is positive, b is non-positive\n");
+        //   printf("a is positive, b is non-positive\n");
       }
   } else {
-      printf("a is non-positive\n");
+    //   printf("a is non-positive\n");
   }
 
   return 0;

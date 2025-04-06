@@ -88,7 +88,7 @@ Identifier                height
 ASSIGNMENT_OPERATOR       =                        
 Literal                   1.75                     
 SEMICOLON                 ;                        
-type_error double
+type_error float
 Error: incompatible types for operation =
 keyword                   struct                   
 Identifier                Person                   
@@ -176,6 +176,14 @@ Semantic error at line_no:24 Variable age not declared
 Semantic error at line_no:24 Incompatible types
 Semantic error at line_no:25 Variable height not declared
 Semantic error at line_no:25 Incompatible types
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = i < size
+T2 = i
+T3 = i + 1
+i = T3
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
@@ -183,5 +191,18 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 a              int            0       0       no      no      no        -
 h              int            0       0       no      no      no        -
+hil            int            0       0       no      no      no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+a              int            0       0       no      no      no        -
+printArray     void           0       0       yes     no      no        (arr:int, size:int)
+main           int            0       0       yes     no      no        -
+h              int            0       0       no      no      no        -
+Person         struct struct  0       0       yes     no      no        (height:float, age:int, name:char)
 hil            int            0       0       no      no      no        -
 ==================================================

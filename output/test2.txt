@@ -221,11 +221,6 @@ GREATER_THAN              >
 Identifier                b                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is greater than b\n"  
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -241,11 +236,6 @@ LESS_THAN                 <
 Identifier                b                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is less than b\n"     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -255,11 +245,6 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 ==================================================
 keyword                   else                     
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is equal to b\n"      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -281,11 +266,6 @@ GREATER_THAN              >
 Literal                   0                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Both a and b are positive\n"
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -295,11 +275,6 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 ==================================================
 keyword                   else                     
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is positive, b is non-positive\n"
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -316,11 +291,6 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 ==================================================
 keyword                   else                     
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is non-positive\n"    
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
 Symbol Table (Current Scope Only):
@@ -374,19 +344,60 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:110 Variable printf not declared
-Semantic error at line_no:112 Variable printf not declared
-Semantic error at line_no:114 Variable printf not declared
-Semantic error at line_no:115 Condition of if statement should be boolean
-Semantic error at line_no:115 Condition of if statement should be boolean
-Semantic error at line_no:120 Variable printf not declared
-Semantic error at line_no:122 Variable printf not declared
-Semantic error at line_no:123 Condition of if statement should be boolean
-Semantic error at line_no:125 Variable printf not declared
-Semantic error at line_no:126 Condition of if statement should be boolean
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a + b
+T2 = a - b
+T3 = a * b
+T4 = a / b
+T5 = a % b
+T6 = a
+T7 = a + 1
+a = T7
+T8 = b
+T9 = b - 1
+b = T9
+T10 = a > b
+T11 = b > c
+T12 = a < b
+T13 = b < c
+T14 = a == b
+T15 = a == b
+T16 = a != b
+T17 = a > b
+T18 = a < b
+T19 = a >= b
+T20 = a <= b
+T21 = a & b
+T22 = a | b
+T23 = a ^ b
+T24 = a << 1
+T25 = a >> 1
+T26 = a + 2
+a = T26
+T27 = b - 1
+b = T27
+T28 = c * 3
+c = T28
+T29 = x / 2
+x = T29
+T30 = a > b
+T31 = a < b
+T32 = a > 0
+T33 = b > 0
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        -
 ==================================================

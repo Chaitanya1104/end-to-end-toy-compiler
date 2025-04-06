@@ -130,10 +130,24 @@ Lexeme                    Token_type
 Error Report: 
 ------------------------------------------------------
 Semantic error at line_no:11 Variable MEDIUM not declared
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 v1             struct Value   0       0       no      no      no        -
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Params
+--------------------------------------------------
+v1             struct Value   0       0       no      no      no        -
+Value          struct union   0       0       yes     no      no        (y:double, x:int)
+Shirt          struct struct  0       0       yes     no      no        (brand:char, size:null)
 ==================================================
