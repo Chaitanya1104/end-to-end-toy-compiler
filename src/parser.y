@@ -86,8 +86,10 @@ bool inloop = false;
 bool inSwitch = false;
 bool inFunction = false;
 Type* returnType = nullptr;
-map<string, vector<int>> labelMap;
+//map<string, vector<int>> labelMap;
 int argCount = 0;
+long long int instr_cnt = 0;
+
 
 %}
 
@@ -95,8 +97,8 @@ int argCount = 0;
 
 %union {
     Node* node;
-    Label* label;
-    GOTO_* _goto;
+    long long int line_no;
+    GOTO_* goto_;
 
 }
 
@@ -134,6 +136,7 @@ int argCount = 0;
 
 %nonassoc THEN
 %nonassoc ELSE
+
 
 %type <node> type_specifier  
 %type <node> declarator
@@ -201,8 +204,10 @@ int argCount = 0;
 %type <node> assignment_operator
 %type <node> for_nonterm
 
-%type <label> M_label
-%type <_goto> M_GOTO M_FALSE
+%type <line_no> M_label
+%type <goto_> M_GOTO M_FALSE
+
+
 
 %start translation_unit
 %%
@@ -244,6 +249,7 @@ primary_expression
 postfix_expression
     : primary_expression {
         $$ = $1;
+
 
         }
     | postfix_expression '[' expression ']' {
@@ -295,7 +301,8 @@ postfix_expression
         }
         else $$->dataType = $3->dataType;
 
-    }
+    } 
+
     | postfix_expression PTR_OP IDENTIFIER {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
     | postfix_expression INC_OP			   {
         $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
@@ -363,12 +370,19 @@ unary_expression
             $$ = performprefixop($1,$2,$$);
         }
     }
-    | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+    | unary_operator cast_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        
+        
             $$->dataType = getResultType($2->dataType, $1->value);
             if($$->dataType->name == "type_error"){
                 semanticError(("Invalid unary operator '" + $1->value + "' for type " + $2->dataType->name).c_str(), yylineno);
             }
+            else{
+                $$ = performPointerOp($1,$2,$$);
+            }
         }
+        
     | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
     ;
@@ -862,7 +876,7 @@ inclusive_or_expression
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, create_new_label());}} inclusive_or_expression {
+    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, instruction_count);}} inclusive_or_expression {
          $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
          
         
@@ -893,7 +907,7 @@ logical_and_expression
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, create_new_label() ); }} logical_and_expression {
+    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, instruction_count ); }} logical_and_expression {
          $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
          
         
@@ -1234,6 +1248,7 @@ direct_declarator
     : IDENTIFIER {
         $$ = new Node("direct_declarator", $1->value, 0);
         $$->addChild($1);
+        $$->res=new Address($1->value,VAR);
     }
     | '(' declarator ')' { $$ = new Node("direct declarator", $2->value, 0); $1->addChild($2); }
     | direct_declarator '[' constant_expression ']' {
@@ -1344,40 +1359,59 @@ direct_abstract_declarator
     ;
 
 initializer
-    : assignment_expression { $$ = new Node("initializer", "", 0); $$->addChild($1); }
+    : assignment_expression { 
+        // $$ = new Node("initializer", "", 0); $$->addChild($1);
+        $$=$1;
+         }
     | '{' initializer_list '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
     | '{' initializer_list ',' '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); }
     ;
 
 initializer_list
-    : initializer { $$ = new Node("initializer list", "", 0); $$->addChild($1); }
+    : initializer { 
+        // $$ = new Node("initializer list", "", 0); $$->addChild($1); 
+        $$=$1;
+        }
     | initializer_list ',' initializer { $1->addChild($2); $1->addChild($3); $$ = $1; }
     ;
 
 statement
-    : labeled_statement { $$ = $1; }
-    | compound_statement { $$ = $1; }
-    | expression_statement { $$ = $1; }
-    | selection_statement { $$ = $1; }
-    | iteration_statement { $$ = $1; }
-    | jump_statement { $$ = $1; }
+    : labeled_statement { $$ = $1;instr_cnt = instruction_count; }
+    | compound_statement { $$ = $1;instr_cnt = instruction_count; }
+    | expression_statement {
+        $$ = $1;
+        $$= perform_expression($1,$$);
+        instr_cnt = instruction_count;
+        }
+    | selection_statement { $$ = $1;instr_cnt = instruction_count; }
+    | iteration_statement { $$ = $1;instr_cnt = instruction_count; }
+    | jump_statement { $$ = $1;instr_cnt = instruction_count; }
     ;
 
 labeled_statement
-    : IDENTIFIER ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    : IDENTIFIER ':' M_label statement { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
+        // $$=perform_label_identifier($1,$3,$4,$$);
+        
         // if(labelMap.find($1->value) != labelMap.end()){
         //     semanticError("Label already defined", yylineno);
         //     $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         // }
         // else labelMap[$1->value].push_back(1);
     }
-    | CASE constant_expression ':' block_item { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4);
+    | CASE constant_expression ':' M_label block_item { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); 
+        // $$=perform_label_case($2,$4,$5,$$);
+      
         if($2->dataType->name != "int"){
             semanticError("Case label must be an integer", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
     }
-    | DEFAULT ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
+    | DEFAULT ':' M_label statement { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
+        // $$=perform_label_default($3,$4,$$); 
+        
         default_cnt++;
          }
     ;
@@ -1422,8 +1456,14 @@ compound_statement_no_scope
 	;
 
 block_item_list
-    : block_item { $$ = new Node("block_item_list", "", 0); $$->addChild($1); }
-    | block_item_list block_item { $1->addChild($2); $$ = $1; }
+    : block_item { 
+        $$ = new Node("block_item_list", "", 0); $$->addChild($1); 
+        $$ = perform_block_item($1,$$);
+        }
+    | block_item_list { if ( $1 != nullptr && $1->nextlist.size() != 0 ) { backpatch($1->nextlist,instruction_count+1); } } block_item { 
+        $1->addChild($3); $$ = $1; 
+        $$ = perform_block_item_list($1,$3,$$);
+        }
     ;
 
 block_item
@@ -1525,18 +1565,31 @@ for_nonterm
     ;
 
 jump_statement
-    : GOTO IDENTIFIER ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
+    : GOTO IDENTIFIER ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); 
+        $$=perform_goto($2,$$);
+        }
     | CONTINUE ';' { 
         if(!inloop){
             semanticError("continue statement not in loop", yylineno);
         }
-        $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
+        
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1);
+        $$=perform_jump($1,$$);
+         
+         }
     | BREAK ';' { 
         if(!inloop && !inSwitch){
             semanticError("break statement not in loop or switch", yylineno);
         }
-        $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | RETURN ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1);
+        
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); 
+        $$=perform_jump($1,$$);
+        }
+    | RETURN ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1);
+        $$=perform_jump($1,$$);
+        
         if(!inFunction){
             semanticError("Return statement not in function", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1547,7 +1600,10 @@ jump_statement
         }
         else $$->dataType = voidType;
     }
-    | RETURN expression ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2);
+    | RETURN expression ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); 
+        $$=perform_return($2,$$);
+       
             if(!inFunction){
                 semanticError("Return statement not in function", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1568,7 +1624,7 @@ translation_unit
     ;
 
 external_declaration
-    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
+    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); print_TAC(); }
     | declaration { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
     | error { yyerrok; }
     ;
@@ -1587,7 +1643,7 @@ function_definition
     }
     ;
 
-M_label : %empty {$$=create_new_label();} ;
+M_label : %empty {$$=instruction_count;} ;
 M_GOTO  : %empty {$$=makeGOTO1();} ;
 M_FALSE : %empty {$$=makeGOTO3(nullptr,false);} ;
 

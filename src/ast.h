@@ -16,11 +16,17 @@ typedef enum EXTRA_Type_{
     MEM=4,
 } variable;
 
-class Address{
+class Address {
     public:
         string name;
         variable type;
         Address(string n, variable t);
+};
+
+class _3ac{
+    public:
+    virtual void print(long long int line_no) = 0; // pure virtual function
+    virtual ~_3ac(){}; // virtual destructor
 };
 
 class Label {
@@ -29,12 +35,15 @@ class Label {
         Label(string n);
 };
 
-class GOTO_{
+class GOTO_ : public _3ac{
     public:
-        Label* label;
+        //  Label* label;
+        long long int instr_no;
         Address* res;
         bool condition; 
         GOTO_();
+        void print(long long int line_no) override;
+
 };
 
 
@@ -58,6 +67,7 @@ public:
     vector<GOTO_*> nextlist;
     vector<GOTO_*> breaklist;
     vector<GOTO_*> continuelist;
+    vector<GOTO_*> caselist;
     vector<GOTO_*> returnlist;
 
     int line_no;

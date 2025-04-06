@@ -5,6 +5,9 @@ unsigned long long int Node::id_counter = 0; // Initialize static member
 
 FILE* tacfile = nullptr; // Initialize tacfile pointer
 
+//constructor
+GOTO_::GOTO_() : res(nullptr), condition(false), instr_no(0) {};
+
 // Constructor
 Node::Node(std::string type, std::string val, int line_no)
     : nodeType(type), value(val), line_no(line_no) {
