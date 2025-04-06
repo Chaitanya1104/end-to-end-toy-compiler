@@ -62,7 +62,9 @@
   
 //   return 0;
 // }
+void make(){
 
+}
 int main() {
   int a = 10, b = 5, c = 2;
   float x = 3.14, y = 2.5;
@@ -73,7 +75,6 @@ int main() {
   int prod = a * b;
   int quot = a / b;
   int mod = a % b;
-
   // Increment and decrement
   a++;
   b--;

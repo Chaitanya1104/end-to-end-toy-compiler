@@ -2,89 +2,35 @@
 Lexeme                    Token                    
 ------------------------------------------------------
 keyword                   int                      
-Identifier                a                        
-COMMA                     ,                        
-Identifier                b                        
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-SEMICOLON                 ;                        
-keyword                   char                     
-Identifier                str                      
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   "hello"                  
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                arr                      
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-LEFT_BRACE                {                        
-Literal                   1                        
-COMMA                     ,                        
-Literal                   2                        
-COMMA                     ,                        
-Literal                   3                        
-COMMA                     ,                        
-Literal                   4                        
-COMMA                     ,                        
-Literal                   5                        
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                ptr                      
-ASSIGNMENT_OPERATOR       =                        
-BITWISE_AND               &                        
-Identifier                a                        
-SEMICOLON                 ;                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                arr_ptr                  
-ASSIGNMENT_OPERATOR       =                        
-Identifier                arr                      
-SEMICOLON                 ;                        
-keyword                   void                     
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                a                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d\n"                   
-COMMA                     ,                        
-Identifier                a                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-func           void           0       0       yes     no      yes       (a:int)
-a              int            0       0       no      no      no        -
-==================================================
-keyword                   int                      
 Identifier                main                     
 LEFT_PARENTHESIS          (                        
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-Literal                   10                       
-RIGHT_PARENTHESIS         )                        
+keyword                   int                      
+Identifier                a                        
 SEMICOLON                 ;                        
 keyword                   int                      
-Identifier                i                        
+Identifier                x                        
 ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
+Literal                   5                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                y                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                x                        
+ADD_OPERATOR              +                        
+Literal                   3                        
+SEMICOLON                 ;                        
+keyword                   int                      
+Identifier                z                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                y                        
+ADD_OPERATOR              +                        
+LEFT_PARENTHESIS          (                        
+Identifier                x                        
+ADD_OPERATOR              +                        
+Literal                   2                        
+RIGHT_PARENTHESIS         )                        
 SEMICOLON                 ;                        
 keyword                   for                      
 LEFT_PARENTHESIS          (                        
@@ -95,21 +41,13 @@ Literal                   0
 SEMICOLON                 ;                        
 Identifier                i                        
 LESS_THAN                 <                        
-Literal                   10                       
+Literal                   20                       
 SEMICOLON                 ;                        
 Identifier                i                        
 INCREMENT_OPERATOR        ++                       
 RIGHT_PARENTHESIS         )                        
 LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                arr                      
-LEFT_BRACKET              [                        
-Identifier                i                        
-RIGHT_BRACKET             ]                        
-RIGHT_PARENTHESIS         )                        
+keyword                   break                    
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
@@ -119,8 +57,14 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 i              int            0       0       no      no      no        -
 ==================================================
+Identifier                c                        
+ASSIGNMENT_OPERATOR       =                        
+Identifier                a                        
+BITWISE_OR                |                        
+Identifier                b                        
+SEMICOLON                 ;                        
 keyword                   return                   
-Literal                   0                        
+Identifier                a                        
 SEMICOLON                 ;                        
 RIGHT_BRACE               }                        
 ==================================================
@@ -129,7 +73,10 @@ Symbol Table (Current Scope Only):
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 main           int            0       0       yes     no      no        -
-i              int            0       0       no      no      no        -
+z              int            0       0       no      no      no        -
+y              int            0       0       no      no      no        -
+x              int            0       0       no      no      no        -
+a              int            0       0       no      no      no        -
 ==================================================
 ------------------------------------------------------
 
@@ -142,15 +89,29 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+1 T1 = x + 3
+1 T2 = x + 2
+1 T3 = y + T2
+1 L1:
+1 T4 = i < 20
+1 goto L3
+1 L2:
+1 T5 = i
+1 T6 = i + 1
+1 i = T6
+1 goto L1
+1 L3:
+1 goto L2
+1 T7 = a | b
+1 c = T7
+1 return a
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-ptr            int            0       0       no      no      yes       -
-str            char           0       0       no      yes     no        -
-b              int            0       0       no      yes     no        -
-arr_ptr        int            0       0       no      no      yes       -
-arr            int            0       0       no      yes     no        -
-a              int            0       0       no      no      no        -
 ==================================================

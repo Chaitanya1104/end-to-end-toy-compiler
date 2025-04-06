@@ -22,7 +22,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-func           int            0       0       yes     no      yes       (a:int, b:int)
+func           int            0       0       yes     no      no        (a:int, b:int)
 b              int            0       0       no      no      no        -
 a              int            0       0       no      no      no        -
 ==================================================
@@ -208,6 +208,33 @@ At line_no:10 syntax error, unexpected ')'
 At line_no:31 syntax error, unexpected INT
 At line_no:31 syntax error, unexpected INT
 At line_no:31 syntax error, unexpected ')', expecting ',' or ';'
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a + b
+T1 = a + b
+T1 = a
+T2 = a - 1
+a = T2
+T3 = T1 > 0
+goto L4
+L1:
+L2:
+L3:
+L4:
+T4 = b == 1
+if T4 goto L1
+T4 = b == 2
+if T4 goto L2
+goto L3
+T5 = b == 0
+T6 = a == 10
+T7 = T5 & T6
+ifFalse T7 goto L6
+L5:
+L6:
+T8 = a + b
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

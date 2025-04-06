@@ -25,8 +25,8 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-Person         struct struct  0       0       yes     no      yes       (height:float, age:int, name:char)
 height         float          0       0       no      no      no        -
+Person         struct struct  0       0       yes     no      no        (height:float, age:int, name:char)
 age            int            0       0       no      no      no        -
 name           char           0       0       no      yes     no        -
 ==================================================
@@ -217,11 +217,11 @@ Symbol Table (Current Scope Only):
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 main           int            0       0       yes     no      no        -
-person1        struct Person  0       0       no      no      no        -
-personPtr      struct Person  0       0       no      no      yes       -
-greeting       char           0       0       no      yes     no        -
 ptr            int            0       0       no      no      yes       -
 numbers        int            0       0       no      yes     no        -
+personPtr      struct Person  0       0       no      no      yes       -
+person1        struct Person  0       0       no      no      no        -
+greeting       char           0       0       no      yes     no        -
 ==================================================
 keyword                   void                     
 Identifier                printArray               
@@ -285,7 +285,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-printArray     void           0       0       yes     no      yes       (arr:int, size:int)
+printArray     void           0       0       yes     no      no        (arr:int, size:int)
 size           int            0       0       no      no      no        -
 arr            int            0       0       no      no      yes       -
 ==================================================
@@ -303,6 +303,25 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = i < MAX_SIZE
+T2 = i
+T3 = i + 1
+i = T3
+T4 = ptr + 1
+T1 = i < MAX_SIZE
+T2 = i
+T3 = i + 1
+i = T3
+T4 = ptr + 1
+T1 = i < size
+T2 = i
+T3 = i + 1
+i = T3
+T4 = arr + i
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

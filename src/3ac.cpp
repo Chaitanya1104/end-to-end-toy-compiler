@@ -2,8 +2,9 @@
 
 
 int label_count = 1;
-int instruction_count = 1;
+long long int instruction_count = 1;
 int temp_count = 1;
+vector<_3ac*> tac_code = {};
 
 Address:: Address(string n, variable t) : name(n), type(t) {};
 
@@ -11,32 +12,40 @@ Quad::Quad(): op(""), arg1(nullptr), arg2(nullptr), result(nullptr) {};
 
 void Quad_print(Quad *q){
 	if ( q->arg2 != nullptr ) {
-         fprintf(tacfile, "%s = %s %s %s\n", q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
+         fprintf(tacfile, "%lld %s = %s %s %s\n", instruction_count, q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
         // cout  << q->result->name << " = " << q->arg1->name << " " << q->op << " " << q->arg2->name <<endl;
         }
     else if ( q->op == "()" ) {
-         fprintf(tacfile, "%s = (%s)\n", q->result->name.c_str(), q->arg1->name.c_str());
+         fprintf(tacfile, "%lld %s = (%s)\n", instruction_count, q->result->name.c_str(), q->arg1->name.c_str());
         // cout << q->result->name << " = " <<  "(" << q->arg1->name << ")" <<endl;
         } 
     else if ( q->op == "()s" ) {
-        fprintf(tacfile, "(%s) = %s\n", q->result->name.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld (%s) = %s\n", instruction_count, q->result->name.c_str(), q->arg1->name.c_str());
         // cout << "(" << q->result->name << ")" << " = " << q->arg1->name <<endl ;
         }
     else if ( q->op == "=" ) {
-        fprintf(tacfile, "%s = %s\n", q->result->name.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld %s = %s\n", instruction_count, q->result->name.c_str(), q->arg1->name.c_str());
         // cout <<  q->result->name  << " = " << q->arg1->name <<endl;
         } 
     else {
-        fprintf(tacfile, "%s = %s %s\n", q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld %s = %s %s\n", instruction_count, q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
         // cout << q->result->name << " = " << q->op << " " << q->arg1->name <<endl;
         }
 }
 
 Label::Label(string n) : label(n) {};
 
-Label* create_new_label(){
-    return new Label("L" + std::to_string(label_count++));
+void emit_label(Label* l) {
+    Label_3AC* label3ac = new Label_3AC(l);
+    tac_code.push_back(label3ac);
 }
+
+Label* create_new_label(){
+    Label* l= new Label("L" + std::to_string(label_count++));
+    emit_label(l);
+    return l;
+}
+
 
 Address* create_new_temp_variable(){
     return new Address("T" + std::to_string(temp_count++), TEMP);
@@ -49,19 +58,43 @@ void emit(string op, Address* arg1, Address* arg2, Address* result){
     q->arg2 = arg2;
     q->result = result;
     // instruction_count++;
-    Quad_print(q);
+    // Quad_print(q);
+    tac_code.push_back(q);
 }
 
-GOTO_::GOTO_() : res(nullptr), condition(false) {};
+void Quad::print() {
+    Quad_print(this);
+}
+
+void GOTO_::print() {
+    if (label == nullptr){
+        // fprintf(tacfile, "goto \n");
+        return;
+    } // Safety check
+
+    if (res == nullptr) {
+        // Unconditional jump
+        fprintf(tacfile, "%lld goto %s\n", instruction_count, label->label.c_str());
+    } else {
+        // Conditional jump
+        if (condition)
+            fprintf(tacfile, "%lld if %s goto %s\n",instruction_count, res->name.c_str(), label->label.c_str());
+        else
+            fprintf(tacfile, "%lld ifFalse %s goto %s\n",instruction_count, res->name.c_str(), label->label.c_str());
+    }
+}
+
 
 GOTO_* makeGOTO1(){
     GOTO_* g = new GOTO_();
+    tac_code.push_back(g);
     return g;
 }
 
 GOTO_* makeGOTO2(Label* l){
     GOTO_* g = new GOTO_();
     g->label = l;
+    tac_code.push_back(g);
     return g;
 }
 
@@ -69,7 +102,29 @@ GOTO_* makeGOTO3(Address* l,bool cond){
     GOTO_* g = new GOTO_();
     g->res = l;
     g->condition = cond;
+    tac_code.push_back(g);
     return g;
+}
+
+RETURN::RETURN() : res(nullptr) {};
+
+RETURN * makeRETURN(Address* r){
+    RETURN* ret = new RETURN();
+    ret->res = r;
+    tac_code.push_back(ret);
+    return ret;
+}
+
+void RETURN::print() {
+    if (res == nullptr) {
+        fprintf(tacfile, "%lld return\n", instruction_count);
+    } else {
+        fprintf(tacfile, "%lld return %s\n", instruction_count, res->name.c_str());
+    }
+}
+
+void Label_3AC::print() {
+    if(label != nullptr)fprintf(tacfile, "%lld %s:\n", instruction_count, label->label.c_str());
 }
 
 void merge_list(vector<GOTO_*> &a, vector<GOTO_*> &b){
@@ -77,7 +132,18 @@ void merge_list(vector<GOTO_*> &a, vector<GOTO_*> &b){
 }
 
 void backpatch(vector<GOTO_*> &a, Label* b){
+    if ( b == nullptr ) {
+		return;
+	}
     for (auto *gotoItem : a) {
         gotoItem->label = b;
     }
+    return;
+}
+
+void print_TAC() {
+    for (auto instr : tac_code) {
+        instr->print();
+    }
+    temp_count=1;
 }

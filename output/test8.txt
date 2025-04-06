@@ -24,7 +24,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-fun            void           0       0       yes     no      yes       (p:int)
+fun            void           0       0       yes     no      no        (p:int)
 p              int            0       0       no      no      yes       -
 ==================================================
 keyword                   int                      
@@ -192,9 +192,9 @@ Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
 main           int            0       0       yes     no      no        -
 matrix         int            0       0       no      yes     no        -
+ptr3           int            0       0       no      no      yes       -
 ptr2           int            0       0       no      no      yes       -
 ptr1           int            0       0       no      no      yes       -
-ptr3           int            0       0       no      no      yes       -
 value          int            0       0       no      no      no        -
 ==================================================
 ------------------------------------------------------
@@ -208,6 +208,18 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = i < ROWS
+T2 = i
+T3 = i + 1
+i = T3
+T4 = j < COLS
+T5 = j
+T6 = j + 1
+j = T6
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------

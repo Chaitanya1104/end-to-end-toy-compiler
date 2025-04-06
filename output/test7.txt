@@ -186,15 +186,15 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-num3           float          0       0       no      no      no        -
+average        float          0       0       no      no      no        -
 num2           float          0       0       no      no      no        -
 num1           float          0       0       no      no      no        -
-age            int            0       0       no      no      no        -
-main           int            0       0       yes     no      no        -
-name           char           0       0       no      yes     no        -
-average        float          0       0       no      no      no        -
-sum            int            0       0       no      no      no        -
+num3           float          0       0       no      no      no        -
 y              int            0       0       no      no      no        -
+age            int            0       0       no      no      no        -
+name           char           0       0       no      yes     no        -
+main           int            0       0       yes     no      no        -
+sum            int            0       0       no      no      no        -
 x              int            0       0       no      no      no        -
 ==================================================
 keyword                   int                      
@@ -218,7 +218,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-add            int            0       0       yes     no      yes       (a:int, b:int)
+add            int            0       0       yes     no      no        (a:int, b:int)
 b              int            0       0       no      no      no        -
 a              int            0       0       no      no      no        -
 ==================================================
@@ -249,7 +249,7 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-printInfo      void           0       0       yes     no      yes       (name:char, age:int)
+printInfo      void           0       0       yes     no      no        (name:char, age:int)
 age            int            0       0       no      no      no        -
 name           char           0       0       no      yes     no        -
 ==================================================
@@ -283,9 +283,9 @@ Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
-calculateAveragefloat          0       0       yes     no      yes       (num1:float, num2:float, num3:float)
-num3           float          0       0       no      no      no        -
 num2           float          0       0       no      no      no        -
+calculateAveragefloat          0       0       yes     no      no        (num1:float, num2:float, num3:float)
+num3           float          0       0       no      no      no        -
 num1           float          0       0       no      no      no        -
 ==================================================
 ------------------------------------------------------
@@ -299,13 +299,23 @@ Lexeme                    Token_type
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+T1 = a + b
+T1 = a + b
+T1 = a + b
+T1 = num1 + num2
+T2 = T1 + num3
+T3 = T2 / 3.0
 ==================================================
 Symbol Table (Current Scope Only):
 --------------------------------------------------
 Name           Type           Scope   Line    Func    Array   Pointer   Params
 --------------------------------------------------
+num2           float          0       0       no      no      no        -
 calculateAveragefloat          0       0       no      no      no        -
 num3           float          0       0       no      no      no        -
-num2           float          0       0       no      no      no        -
 num1           float          0       0       no      no      no        -
 ==================================================

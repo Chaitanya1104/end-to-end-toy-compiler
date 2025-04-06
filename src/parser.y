@@ -84,7 +84,7 @@ bool isFor = false;
 %union {
     Node* node;
     Label* label;
-    GOTO_* _goto;
+    GOTO_* goto_;
 
 }
 
@@ -122,6 +122,7 @@ bool isFor = false;
 
 %nonassoc THEN
 %nonassoc ELSE
+
 
 %type <node> type_specifier  
 %type <node> declarator
@@ -190,7 +191,9 @@ bool isFor = false;
 %type <node> for_nonterm
 
 %type <label> M_label
-%type <_goto> M_GOTO M_FALSE
+%type <goto_> M_GOTO M_FALSE
+
+
 
 %start translation_unit
 %%
@@ -218,9 +221,7 @@ primary_expression
 
 postfix_expression
     : primary_expression {$$ = $1;}
-    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);
-        
-        }
+    | postfix_expression '[' expression ']' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);$$->addChild($4);}
     | postfix_expression '(' ')'   {$$ = new Node("postfix_epression","",0);$$->addChild($1);}
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);	}
     | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);}
@@ -249,7 +250,9 @@ unary_expression
         $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
         $$ = performprefixop($1,$2,$$);
         }
-    | unary_operator cast_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
+    | unary_operator cast_expression {
+        $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        }
     | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
     ;
@@ -653,6 +656,7 @@ direct_declarator
     : IDENTIFIER {
         $$ = new Node("direct_declarator", $1->value, 0);
         $$->addChild($1);
+        $$->res=new Address($1->value,VAR);
     }
     | '(' declarator ')' { $$ = new Node("direct declarator", $2->value, 0); $1->addChild($2); }
     | direct_declarator '[' constant_expression ']' {
@@ -776,16 +780,28 @@ initializer_list
 statement
     : labeled_statement { $$ = $1; }
     | compound_statement { $$ = $1; }
-    | expression_statement { $$ = $1; }
+    | expression_statement {
+        $$ = $1;
+        $$= perform_expression($1,$$);
+     }
     | selection_statement { $$ = $1; }
     | iteration_statement { $$ = $1; }
     | jump_statement { $$ = $1; }
     ;
 
 labeled_statement
-    : IDENTIFIER ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
-    | CASE constant_expression ':' block_item { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); }
-    | DEFAULT ':' statement { $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
+    : IDENTIFIER ':' M_label statement { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
+        $$=perform_label_identifier($1,$3,$4,$$);
+         }
+    | CASE constant_expression ':' M_label block_item { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); 
+        $$=perform_label_case($2,$4,$5,$$);
+       }
+    | DEFAULT ':' M_label statement { 
+        $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
+        $$=perform_label_default($3,$4,$$); 
+         }
     ;
 
 compound_statement
@@ -828,8 +844,14 @@ compound_statement_no_scope
 	;
 
 block_item_list
-    : block_item { $$ = new Node("block_item_list", "", 0); $$->addChild($1); }
-    | block_item_list block_item { $1->addChild($2); $$ = $1; }
+    : block_item { 
+        $$ = new Node("block_item_list", "", 0); $$->addChild($1); 
+        $$ = perform_block_item($1,$$);
+        }
+    | block_item_list { if ( $1 != nullptr && $1->nextlist.size() != 0 ) { backpatch($1->nextlist,create_new_label()); } } block_item { 
+        $1->addChild($3); $$ = $1; 
+        $$ = perform_block_item_list($1,$3,$$);
+        }
     ;
 
 block_item
@@ -844,20 +866,48 @@ expression_statement
     ;
 
 selection_statement
-    : IF '(' expression ')' statement %prec THEN { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
-    | IF '(' expression ')' statement ELSE statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($6); $$->addChild($7); }
-    | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    : IF '(' expression M_FALSE ')' statement M_label %prec THEN { 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($6); 
+        $$ =  perform_if($3,$4,$7,$6,NULL,NULL,NULL,$$);
+        }
+    | IF '(' expression M_FALSE ')' statement  ELSE M_GOTO M_label statement M_label{ 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($6); $$->addChild($7); $$->addChild($10);
+        $$ = perform_if($3,$4,$11,$6,$8,$9,$10,$$);
+        }
+    | SWITCH '(' M_GOTO expression ')' statement M_GOTO {
+         $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
+         $$ = perform_switch($3,$4,$6,$7,$$);
+        }
     ;
 
 iteration_statement
-    : WHILE '(' expression ')' statement { 
-        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
-    | DO statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); }
-    | for_nonterm '(' expression_statement expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
-    | for_nonterm '(' expression_statement expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
-    | for_nonterm '('  declaration expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6); }
-    | for_nonterm '('  declaration expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7); }
-    | UNTIL '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); }
+    : WHILE '(' M_label expression M_FALSE ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($8); 
+        $$=perform_while($3,$4,$5,$7,$8,$$);
+        }
+    | DO M_label statement WHILE '(' M_label expression M_FALSE ')' ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($7); 
+        $$=perform_do_while($2,$3,$6,$7,$8,$$);        
+        }
+    | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); 
+        $$ = perform_for($3,$4,$5,$8,$9,$$);
+        }
+     | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression M_GOTO ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13);
+        $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+        }
+    | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); 
+        $$ = perform_for($3,$4,$5,$8,$9,$$);
+        }
+    | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression  M_GOTO ')' M_label statement {
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13);
+         $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+       } 
+    /* | UNTIL '(' expression ')' statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); 
+        } */
     ;
 
 for_nonterm
@@ -865,11 +915,27 @@ for_nonterm
     ;
 
 jump_statement
-    : GOTO IDENTIFIER ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
-    | CONTINUE ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | BREAK ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | RETURN ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); }
-    | RETURN expression ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); }
+    : GOTO IDENTIFIER ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); 
+        $$=perform_goto($2,$$);
+        }
+    | CONTINUE ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1);
+        $$=perform_jump($1,$$);
+         
+         }
+    | BREAK ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); 
+        $$=perform_jump($1,$$);
+        }
+    | RETURN ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1);
+        $$=perform_jump($1,$$);
+         }
+    | RETURN expression ';' { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); 
+        $$=perform_return($2,$$);
+        }
     ;
 
 translation_unit
@@ -878,7 +944,7 @@ translation_unit
     ;
 
 external_declaration
-    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
+    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); print_TAC(); }
     | declaration { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
     | error { yyerrok; }
     ;
