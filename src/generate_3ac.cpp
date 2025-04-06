@@ -134,17 +134,25 @@ Node* performrelop(Node* op, Node* lhs, Node* rhs, Node* parent) {
     return parent;
 }
 
-Node* performassignment(Node* op,Node* left, Node* right){
-    if (left == nullptr || left->res == nullptr || right == nullptr || right->res == nullptr) {
-        // cerr << left->value << " " << right->value << "\n"; 
-        cerr << "Error: Null operand in assignment.\n";
-        return left;
+Node* performassignment(Node* op,Node* left, Node* right, Node* result) {
+    // if (left == nullptr || left->res == nullptr || right == nullptr || right->res == nullptr) {
+    //      cerr << left->value << " " << right->value << "\n"; 
+    //     cerr << "Error: Null operand in assignment.\n";
+    //     return result;
+    // }
+    // if (left->res->type != VAR && left->res->type != TEMP && left->res->type != MEM) {
+    //     cerr << "Error: Left operand must be an lvalue in assignment.\n";
+    //     return result;
+    // }
+    if(left == nullptr || right == nullptr) {
+        std::cerr << "Error: Null variable in assignment.\n";
+        return result;
     }
-    if (left->res->type != VAR && left->res->type != TEMP && left->res->type != MEM) {
-        cerr << "Error: Left operand must be an lvalue in assignment.\n";
-        return left;
+    if (left->res == nullptr ) {
+        std::cerr << "Error: Null adr variable in assignment.\n";
+        return result;
     }
-
+    
     if (op->nodeType == "=") {
         emit("=", right->res, nullptr, left->res);  // a = b
     } else {
@@ -171,11 +179,11 @@ Node* performassignment(Node* op,Node* left, Node* right){
             emit("|", left->res, right->res, temp);
         } else {
             cerr << "Error: Unknown assignment operator " << op->nodeType << "\n";
-            return left;
+            return result;
         }
-        emit("=", temp, nullptr, left->res);  // a = T1
+        emit("=", temp, nullptr, result->res);  // a = T1
     }
-    return left;
+    return result;
 }
 
 Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) {

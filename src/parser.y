@@ -217,7 +217,8 @@ primary_expression
                         if(currentScope->lookup($1->value) == nullptr) {
                             if(globalScope->lookup($1->value) == nullptr){
                               semanticError(("Variable " + $1->value + " not declared").c_str(), yylineno);
-                              $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);  
+                              $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+                              $$->res=new Address($1->value,VAR);  
                             }
                             else {
                               $$->dataType = globalScope->lookup($1->value)->type;
@@ -238,10 +239,13 @@ primary_expression
         $$->res=new Address($1->value,constant);
          }
     | CHAR_LITERAL 		{
-         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1); }
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1);
+         $$->res=new Address($1->value,constant);
+         }
     | STRING_LITERAL 	{
          $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; 
-    
+            $$->res=new Address($1->value,constant);
+            
     }
     | '(' expression ')'{ $$ = $2; $$->dataType = $2->dataType; }
     ;
@@ -957,7 +961,7 @@ assignment_expression
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
-                $$ = performassignment($2, $1, $3);
+                $$ = performassignment($2, $1, $3, $$);
             }
             // if(p.second == 1){
             //     //promoting type1
@@ -968,7 +972,7 @@ assignment_expression
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
-                $$ = performassignment($2, $1, $3);
+                $$ = performassignment($2, $1, $3, $$);
             }
         }
         else{
@@ -1053,6 +1057,7 @@ init_declarator
         $$->addChild($2);
         $$->addChild($3);
         $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
+        $$ = performassignment($2, $1, $3, $$);
     }
     ;
 
@@ -1372,7 +1377,7 @@ initializer_list
         // $$ = new Node("initializer list", "", 0); $$->addChild($1); 
         $$=$1;
         }
-    | initializer_list ',' initializer { $1->addChild($2); $1->addChild($3); $$ = $1; }
+    | initializer_list ',' initializer { $1->addChild($2); $1->addChild($3); $$ = $1; $$->res = $3->res; }
     ;
 
 statement
@@ -1478,19 +1483,27 @@ expression_statement
     ;
 
 selection_statement
-    : IF '(' expression ')' statement %prec THEN { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+    : IF '(' expression M_FALSE ')' M_label statement %prec THEN { 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($7);
       if($3->dataType->name != "bool"){
             semanticError("Condition of if statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
+            $$ =  perform_if($3,$4,instr_cnt,$7,NULL,0,NULL,$$);
+            instruction_count--;
+            instr_cnt = 0;
       } }
-    | IF '(' expression ')' statement ELSE statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($6); $$->addChild($7);
+    | IF '(' expression M_FALSE ')' M_label statement  ELSE M_GOTO M_label statement { 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($7); $$->addChild($8); $$->addChild($11);
         if($3->dataType->name != "bool"){
             semanticError("Condition of if statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
+            $$ = perform_if($3,$4,instr_cnt,$7,$9,$10,$11,$$);
+            instruction_count--;
+            instr_cnt = 0;
       }
          }
     | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
@@ -1503,61 +1516,85 @@ selection_statement
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
             }
             default_cnt = 0;
+            //  $$ = perform_switch($3,$4,$6,$7,$$);
 
     }
     ;
 
 iteration_statement
-    : WHILE {inloop = true;} '(' expression ')' statement { 
-        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
+    : WHILE {inloop = true;} '(' M_label expression M_FALSE ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($5); $$->addChild($9);
         inloop = false;
-        if($4->dataType->name != "bool"){
+        if($5->dataType->name != "bool"){
             semanticError("Condition of while statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
+            $$=perform_while($4,$5,$6,$8,$9,$$);
       } }
-    | DO {inloop = true;} statement WHILE '(' expression ')' ';' { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6);
+    | DO {inloop = true;} M_label statement WHILE '(' M_label expression M_FALSE ')' ';'  { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($5); $$->addChild($8);
         inloop = false;
-        if($6->dataType->name != "bool"){
+        if($8->dataType->name != "bool"){
             semanticError("Condition of while statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
+            $$=perform_do_while($3,$4,$7,$8,$9,$$);
       } }
-    | for_nonterm '(' expression_statement expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6);
+    | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9);
             inloop = false;
-            if($4->dataType->name != "bool"){
+            if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
+             else{
+                $$ = perform_for($3,$4,$5,$8,$9,$$);
+             }
     }
-    | for_nonterm '(' expression_statement expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7);
+    | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression M_GOTO ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13); 
             inloop = false;
-            if($4->dataType->name != "bool"){
+            if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
-             } }
-    | for_nonterm '('  declaration expression_statement ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($6);
+             }
+             else{
+                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+                
+             }
+              }
+    | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); 
             inloop = false;
-            if($4->dataType->name != "bool"){
+            if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
-             } }
-    | for_nonterm '('  declaration expression_statement expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($4); $$->addChild($5); $$->addChild($7);
+             }
+             else{
+                $$ = perform_for($3,$4,$5,$8,$9,$$);
+             }
+              }
+    | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression  M_GOTO ')' M_label statement {
+        $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13);
             inloop = false;
-            if($4->dataType->name != "bool"){
+            if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
-             } }
-    | UNTIL {inloop = true;} '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
-        inloop = false;
-        if($4->dataType->name != "bool"){
-            semanticError("Condition of until loop statement should be boolean", yylineno);
-            $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
-        } else {
-            //$$->dataType = $5->dataType;
-      } }
+             }
+             else{
+                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+             }
+                 // | UNTIL {inloop = true;} '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
+                //     inloop = false;
+                //     if($4->dataType->name != "bool"){
+                //         semanticError("Condition of until loop statement should be boolean", yylineno);
+                //         $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
+                //     } else {
+                //         //$$->dataType = $5->dataType;
+                //   } }
+              }
     ;
 
 for_nonterm
@@ -1588,7 +1625,7 @@ jump_statement
         }
     | RETURN ';' { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1);
-        $$=perform_jump($1,$$);
+        
         
         if(!inFunction){
             semanticError("Return statement not in function", yylineno);
@@ -1598,11 +1635,13 @@ jump_statement
             semanticError("Return type mismatch", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
-        else $$->dataType = voidType;
+        else {$$->dataType = voidType;
+            $$=perform_jump($1,$$);
+        }
     }
     | RETURN expression ';' { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($2); 
-        $$=perform_return($2,$$);
+        
        
             if(!inFunction){
                 semanticError("Return statement not in function", yylineno);
@@ -1614,6 +1653,7 @@ jump_statement
             }
             else{
                 $$->dataType = $2->dataType;
+                $$=perform_return($2,$$);
             }
          }
     ;
@@ -1668,25 +1708,27 @@ int main() {
         perror("Could not open tacfile");
         exit(EXIT_FAILURE);
     }
-    printf("------------------------------------------------------\n");
-    printf("%-25s %-25s\n", "Lexeme", "Token");
-    printf("------------------------------------------------------\n");
+    // printf("------------------------------------------------------\n");
+    // printf("%-25s %-25s\n", "Lexeme", "Token");
+    // printf("------------------------------------------------------\n");
     yyparse();
+    // printf("------------------------------------------------------\n");
+    // printf("\n\n\n");
+    // printf("Parser output: \n");
+    // printf("------------------------------------------------------\n");
+    // printf("%-25s %-25s\n", "Lexeme", "Token_type");
     printf("------------------------------------------------------\n");
-    printf("\n\n\n");
-    printf("Parser output: \n");
-    printf("------------------------------------------------------\n");
-    printf("%-25s %-25s\n", "Lexeme", "Token_type");
-    printf("------------------------------------------------------\n");
-    printAllErrors();
     printf("------------------------------------------------------\n");
     print_tac();
+    printf("------------------------------------------------------\n");
+    printf("------------------------------------------------------\n");
+    printAllErrors();
     currentScope->display();
     printf("global scope:\n");
     globalScope->display();
-    if (root) {
-        generateGraph(root, "../ast.dot");
-    }
+    // if (root) {
+    //     generateGraph(root, "../ast.dot");
+    // }
 
 	// delete root;
     return 0;

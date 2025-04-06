@@ -17,7 +17,7 @@ Node* performpostfixop(Node* op,Node* var,Node* result);
 Node* performprefixop(Node* op, Node* var, Node* result);
 Node* performPointerOp(Node* op,Node* arg,Node*result);
 Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result);
-Node* performassignment(Node* op, Node* left,  Node* right);
+Node* performassignment(Node* op, Node* left,  Node* right, Node* result);
 Node* performrelop(Node* op, Node* var1, Node* var2, Node* result);
 Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result);
 Node* perform_if(Node* condition,GOTO_* g1,long long int l1,Node* s1,GOTO_* g2,long long int l2,Node* s2, Node* result);

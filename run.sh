@@ -10,7 +10,7 @@ do
     filename="${filename%.*}"
     echo "Running parser on $filename"
     ./parser < "$file" > "../output/$filename.txt"
-    mv "../ast.dot" "../output/astdotfile/$filename.dot"
-    dot -Tpng "../output/astdotfile/$filename.dot" -o "../output/astdotpng/$filename.png"
+    #mv "../ast.dot" "../output/astdotfile/$filename.dot"
+    #dot -Tpng "../output/astdotfile/$filename.dot" -o "../output/astdotpng/$filename.png"
 done
 make clean
