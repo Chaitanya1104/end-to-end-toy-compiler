@@ -265,16 +265,20 @@ postfix_expression
     | postfix_expression '(' ')'   {
         $$ = new Node("postfix_epression","",0);
         $$->addChild($1);
-        if(!globalScope->lookup($1->value)->paramTypes.empty()){
-            semanticError("Function called with wrong arguments", yylineno);
+        if(globalScope->lookup($1->value) != nullptr) {
+            if(!globalScope->lookup($1->value)->paramTypes.empty()){
+                semanticError("Function called with wrong arguments", yylineno);
+            }
         }
         $$->dataType = $1->dataType;
         argCount = 0;
         }
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);
-    
-        if(!globalScope->lookup($1->value)->paramTypes.size()!=$3->argCount){
+
+        if(globalScope->lookup($1->value) != nullptr) {
+            if(globalScope->lookup($1->value)->paramTypes.size()!=$3->argCount){
             semanticError("Function called with wrong arguments", yylineno);
+        }
         }
         $$->dataType = $1->dataType;
         argCount = 0;
