@@ -6,11 +6,11 @@
 #include "generate_3ac.h"
 
 
-map<string,Label *> label_iden;
+map<string, long long int> label_iden;
 map<string,vector<GOTO_*> > goto_iden;
-map<string, Label *> switch_label;
+map<string, long long int> switch_label;
 Type* switch_type;
-Label * switch_temp;
+long long int switch_temp;
 
 Node* performpostfixop(Node* op,Node* var,Node* result){
     if (var == nullptr || var->res == nullptr) {
@@ -83,6 +83,22 @@ Node* performprefixop(Node* op, Node* var, Node* result) {
     return result;
 }
 
+Node* performPointerOp(Node* op,Node* arg,Node*result){
+    
+    Address* temp = create_new_temp_variable();
+
+    if (op->value == "*") {
+        // Dereference operation: result = *arg
+        emit("*", arg->res, nullptr, temp);
+    } else if (op->value == "&") {
+        // Address-of operation: result = &arg
+        emit("&", arg->res, nullptr, temp);
+    }
+    result->res=temp;
+    
+    return result;
+}
+
 Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result){
     if (var1 == nullptr || var2 == nullptr) {
         std::cerr << "Error: Null variable in multiplicative operation.\n";
@@ -99,17 +115,23 @@ Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result){
     return result;
 }
 
-Node* performrelop(Node* op, Node* var1, Node* var2, Node* result) {
-    if (!var1 || !var2) {
-        std::cerr << "Error: Null operand in relational operation.\n";
-        return result;
-    }
+Node* performrelop(Node* op, Node* lhs, Node* rhs, Node* parent) {
+    Address* cond = create_new_temp_variable();
 
-    Address* temp = create_new_temp_variable();
-    emit(op->value, var1->res, var2->res, temp);  // Example: T1 = a < b
-    result->res = temp;
+    // Generate comparison: T = a < b
+    emit(op->value, lhs->res, rhs->res, cond);
+    //instruction_count++; // Important!
 
-    return result;
+    parent->res = cond;
+
+    // Now emit conditional jumps
+    // GOTO_* gtrue = makeGOTO3(cond, true);
+    // GOTO_* gfalse = makeGOTO3(cond, false);
+
+    // parent->truelist.push_back(gtrue);
+    // parent->falselist.push_back(gfalse);
+
+    return parent;
 }
 
 Node* performassignment(Node* op,Node* left, Node* right){
@@ -175,7 +197,7 @@ Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) {
     }
     return result;
 }
-Node* perform_if(Node* condition, GOTO_* g1, Label* l1, Node* s1, GOTO_* g2, Label* l2, Node* s2, Node* result) {
+Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* g2, long long int l2, Node* s2, Node* result) {
     g1->res = condition->res;
 
     if (s2 == nullptr) {
@@ -185,7 +207,8 @@ Node* perform_if(Node* condition, GOTO_* g1, Label* l1, Node* s1, GOTO_* g2, Lab
         
         condition->falselist.push_back(g1); // ifFalse jump
          // goto L3
-        if (l1 != nullptr) {
+        if(!s1->nextlist.empty())l1 = s1->nextlist[0]->instr_no;
+        if (l1 != 0) {
             backpatch(condition->falselist, l1);
             //emit_label(l2);  // end label
         }
@@ -202,12 +225,13 @@ Node* perform_if(Node* condition, GOTO_* g1, Label* l1, Node* s1, GOTO_* g2, Lab
         // }
     } else {
         // if (cond) stmt1; else stmt2;
-        assert(l2 != nullptr);
+        assert(l2 != 0);
         assert(g2 != nullptr);
 
         //backpatch(condition->truelist, l1);
+        condition->falselist.push_back(g1);
         //emit_label(l1);  // emit before s1
-        if (l2 != nullptr) {
+        if (l2 != 0) {
             backpatch(condition->falselist, l2);
             //emit_label(l2);  // end label
         }
@@ -221,7 +245,7 @@ Node* perform_if(Node* condition, GOTO_* g1, Label* l1, Node* s1, GOTO_* g2, Lab
         // result->nextlist.push_back(g2); // goto L3
         // condition->falselist.push_back(g1);
         // backpatch(condition->falselist, l2);
-        g2->label = l1;
+        g2->instr_no = l1;
         //emit_label(l2);  // emit before s2
 
         if (s2 != nullptr) {
@@ -235,85 +259,85 @@ Node* perform_if(Node* condition, GOTO_* g1, Label* l1, Node* s1, GOTO_* g2, Lab
     return result;
 }
 
-Node* perform_switch( GOTO_* g1,Node* condition,Node* s1, GOTO_* g2, Node* result) {
+// Node* perform_switch( GOTO_* g1,Node* condition,Node* s1, GOTO_* g2, Node* result) {
     
-    // Step 1: Backpatch the condition
-    Address *t1, *t2;
-	t1=condition->res;
-	t2= create_new_temp_variable();
-	g1->label = create_new_label();
-	Label * default_label = nullptr;
-    for(auto i:switch_label){
-		if (i.first == "" ) {
-			default_label = i.second;
-			continue;
-		}
-		Address * con = new_3const(0);
-		con->name=i.first;
-		emit("==",t1,con,t2);
-		GOTO_ *_goto=makeGOTO3(t2,true);
-		_goto->label=i.second;
-	}
-	if ( default_label != nullptr ) {
-		makeGOTO2(default_label);
-	}
-	switch_label.clear();
-	switch_type=nullptr; 
-	merge_list(result->nextlist,s1->breaklist);
-    merge_list(result->nextlist,s1->nextlist);
-	merge_list(result->continuelist,s1->continuelist);
-	merge_list(result->caselist,s1->caselist);
-	switch_temp=nullptr;
-    return result;
-}
+//     // Step 1: Backpatch the condition
+//     Address *t1, *t2;
+// 	t1=condition->res;
+// 	t2= create_new_temp_variable();
+// 	g1->instr_no = s1->nextlist[0]->instr_no;
+// 	long long int default_label = 0;
+//     for(auto i:switch_label){
+// 		if (i.first == "" ) {
+// 			default_label = i.second;
+// 			continue;
+// 		}
+// 		Address * con = new_3const(0);
+// 		con->name=i.first;
+// 		emit("==",t1,con,t2);
+// 		GOTO_ *_goto=makeGOTO3(t2,true);
+// 		_goto->instr_no=i.second;
+// 	}
+// 	if ( default_label != 0 ) {
+// 		makeGOTO2(default_label);
+// 	}
+// 	switch_label.clear();
+// 	switch_type=nullptr; 
+// 	merge_list(result->nextlist,s1->breaklist);
+//     merge_list(result->nextlist,s1->nextlist);
+// 	merge_list(result->continuelist,s1->continuelist);
+// 	merge_list(result->caselist,s1->caselist);
+// 	switch_temp = 0;
+//     return result;
+// }
 
-Node* perform_label_case(Node* c1,Label* l1,Node* s1, Node* result){
-	auto it=switch_label.find(c1->value);
-	if (it!=switch_label.end()){
-		cerr<<"The Label already exits" << c1->value << endl;
-	}
-	else{
-		switch_label.insert({c1->value,l1});
-		}
-    merge_list(result->breaklist, s1->breaklist);
-	merge_list(result->nextlist,s1->nextlist);
-	merge_list(result->caselist, s1->caselist);
-	return result;
-}
-Node* perform_label_default(Label* l1,Node* s1, Node* result){
-    if(switch_temp!=NULL){
-		backpatch(s1->nextlist,switch_temp);
-	}
-	switch_label.insert({"",l1});
-	merge_list(result->nextlist, s1->breaklist);
-	merge_list(result->caselist, s1->caselist);
-	//error_msg("case",s1->line_num);
-	switch_temp=l1;
-    merge_list(result->breaklist, s1->breaklist);
-	merge_list(result->nextlist,s1->nextlist);
-	merge_list(result->caselist, s1->caselist);
-	return result;
+// Node* perform_label_case(Node* c1, long long int l1,Node* s1, Node* result){
+// 	auto it=switch_label.find(c1->value);
+// 	if (it!=switch_label.end()){
+// 		cerr<<"The Label already exits" << c1->value << endl;
+// 	}
+// 	else{
+// 		switch_label.insert({c1->value,l1});
+// 		}
+//     merge_list(result->breaklist, s1->breaklist);
+// 	merge_list(result->nextlist,s1->nextlist);
+// 	merge_list(result->caselist, s1->caselist);
+// 	return result;
+// }
+// Node* perform_label_default(long long int l1,Node* s1, Node* result){
+//     if(switch_temp!=0){
+// 		backpatch(s1->nextlist,switch_temp);
+// 	}
+// 	switch_label.insert({"",l1});
+// 	merge_list(result->nextlist, s1->breaklist);
+// 	merge_list(result->caselist, s1->caselist);
+// 	//error_msg("case",s1->line_num);
+// 	switch_temp=l1;
+//     merge_list(result->breaklist, s1->breaklist);
+// 	merge_list(result->nextlist,s1->nextlist);
+// 	merge_list(result->caselist, s1->caselist);
+// 	return result;
 
-}
-Node* perform_label_identifier(Node* id,Label* l1,Node* s1, Node* result){   
-	auto it = label_iden.find( id->value );
-	if (it == label_iden.end()){
-		label_iden.insert({id->value, l1 });
-	}
-	else{
-		cerr<<"The Label already exits" << id->value << endl;
-		return result;
-	}
-	auto it2 = goto_iden.find(id->value);
-	if ( it2 != goto_iden.end() ) {
-		backpatch(it2->second,l1);
-		it2->second.clear();
-		goto_iden.erase(id->value);
-	}
-    return result;
-}
+// }
+// Node* perform_label_identifier(Node* id, long long l1,Node* s1, Node* result){   
+// 	auto it = label_iden.find( id->value );
+// 	if (it == label_iden.end()){
+// 		label_iden.insert({id->value, l1 });
+// 	}
+// 	else{
+// 		cerr<<"The Label already exits" << id->value << endl;
+// 		return result;
+// 	}
+// 	auto it2 = goto_iden.find(id->value);
+// 	if ( it2 != goto_iden.end() ) {
+// 		backpatch(it2->second,l1);
+// 		it2->second.clear();
+// 		goto_iden.erase(id->value);
+// 	}
+//     return result;
+// }
 
-Node* perform_while(Label* l1, Node* condition, GOTO_* g1, Label* l2, Node* s1, Node* result){
+Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int l2, Node* s1, Node* result){
 
 	backpatch(condition->truelist,l2);
 	g1->res = condition->res;
@@ -328,7 +352,7 @@ Node* perform_while(Label* l1, Node* condition, GOTO_* g1, Label* l2, Node* s1, 
 
     return result;
 }
-Node* perform_do_while(Label* l1,Node* s1,Label* l2,Node* condition,GOTO_* q1,Node* result){
+Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* condition,GOTO_* q1,Node* result){
     backpatch(condition->truelist,l1);
 	q1->res = condition->res;
 	condition->falselist.push_back(q1);
@@ -342,7 +366,7 @@ Node* perform_do_while(Label* l1,Node* s1,Label* l2,Node* condition,GOTO_* q1,No
 	return result;
 }
 
-Node* perform_for(Node* ex1,Label* l1,Node* condition,Label* l2,Node* s1,Node* result){
+Node* perform_for(Node* ex1, long long int l1,Node* condition, long long int l2,Node* s1,Node* result){
     if ( condition != nullptr ) {
 		backpatch( condition->truelist, l2 );
 		merge_list(result->nextlist, condition->falselist);
@@ -356,13 +380,13 @@ Node* perform_for(Node* ex1,Label* l1,Node* condition,Label* l2,Node* s1,Node* r
 	return result;
 }
 
-Node* perform_for_( Node * ex1, Label * l1, Node * condition, GOTO_ * g1, Label * l2, Node * ex2, GOTO_ * g2 , Label * l3, Node* s1, Node* result){
+Node* perform_for_( Node * ex1, long long int l1, Node * condition, GOTO_ * g1, long long int l2, Node * ex2, GOTO_ * g2 , long long int l3, Node* s1, Node* result){
     if ( condition != nullptr ) {
 		backpatch( condition->truelist, l3 );
 		merge_list(result->nextlist, ex2->falselist);
 	}
-	g1->label = l3;
-	g2->label = l1;
+	g1->instr_no = l3;
+	g2->instr_no = l1;
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l2);
 		backpatch(s1->continuelist,l2);

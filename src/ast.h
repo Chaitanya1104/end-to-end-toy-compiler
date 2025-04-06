@@ -25,7 +25,7 @@ class Address {
 
 class _3ac{
     public:
-    virtual void print() = 0; // pure virtual function
+    virtual void print(long long int line_no) = 0; // pure virtual function
     virtual ~_3ac(){}; // virtual destructor
 };
 
@@ -37,12 +37,12 @@ class Label {
 
 class GOTO_ : public _3ac{
     public:
-         Label* label;
-        // long long int instr_no;
+        //  Label* label;
+        long long int instr_no;
         Address* res;
         bool condition; 
         GOTO_();
-        void print() override;
+        void print(long long int line_no) override;
 
 };
 

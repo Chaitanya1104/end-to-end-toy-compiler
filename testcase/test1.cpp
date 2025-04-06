@@ -19,7 +19,7 @@
 //     return 0;
 // }
 int main(){
-    int a;
+    // int a;
     int x=5;
     int y=x+3;
     int z=y+(x+2);
@@ -46,10 +46,18 @@ int main(){
     //     default:
     //         d=3;
     // }
-    for(int i=0;i<20;i++){
-        break;
-    }
+    // for(int i=0;i<20;i++){
+    //     break;
+    // }
+    int *a;
+    a=&x;
     c=a|b;
+    if(x==y){
+        a = x;
+    }
+    // else{
+    //     a++;
+    // }
     return a;
 }
 // a++;

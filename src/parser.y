@@ -76,6 +76,7 @@ Type* voidType = new Type(TypeKind::Primitive, "void", 0);
 Type* boolType = new Type(TypeKind::Primitive, "bool", 1);
 
 bool isFor = false;
+long long int instr_cnt = 0;
 
 %}
 
@@ -83,7 +84,7 @@ bool isFor = false;
 
 %union {
     Node* node;
-    Label* label;
+    long long int line_no;
     GOTO_* goto_;
 
 }
@@ -190,7 +191,7 @@ bool isFor = false;
 %type <node> assignment_operator
 %type <node> for_nonterm
 
-%type <label> M_label
+%type <line_no> M_label
 %type <goto_> M_GOTO M_FALSE
 
 
@@ -252,6 +253,7 @@ unary_expression
         }
     | unary_operator cast_expression {
         $$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);
+        $$ = performPointerOp($1,$2,$$);
         }
     | SIZEOF unary_expression {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($2);}
     | SIZEOF '(' type_name ')' {$$ = new Node("unary_expression",$1->value,0);$$->addChild($1);$$->addChild($3);}
@@ -372,7 +374,7 @@ inclusive_or_expression
 
 logical_and_expression
     : inclusive_or_expression { $$ = $1; }
-    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, create_new_label());}} inclusive_or_expression {
+    | logical_and_expression AND_OP {$1->falselist.push_back(makeGOTO3($1->res,false));if($1->truelist.size() !=0 ){backpatch( $1->truelist, instruction_count);}} inclusive_or_expression {
          $$ = new Node("logical_and_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
          $$ = performlogicalop($2,$1,$4,$$);
          }
@@ -380,7 +382,7 @@ logical_and_expression
 
 logical_or_expression
     : logical_and_expression { $$ = $1; }
-    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, create_new_label() ); }} logical_and_expression {
+    | logical_or_expression OR_OP {$1->truelist.push_back(makeGOTO3($1->res,true)); if($1->falselist.size() != 0) { backpatch( $1->falselist, instruction_count ); }} logical_and_expression {
          $$ = new Node("logical_or_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4); 
          $$=performlogicalop($2,$1,$4,$$);
          }
@@ -767,40 +769,47 @@ direct_abstract_declarator
     ;
 
 initializer
-    : assignment_expression { $$ = new Node("initializer", "", 0); $$->addChild($1); }
+    : assignment_expression { 
+        // $$ = new Node("initializer", "", 0); $$->addChild($1);
+        $$=$1;
+         }
     | '{' initializer_list '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); }
     | '{' initializer_list ',' '}' { $$ = new Node("initializer", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); }
     ;
 
 initializer_list
-    : initializer { $$ = new Node("initializer list", "", 0); $$->addChild($1); }
+    : initializer { 
+        // $$ = new Node("initializer list", "", 0); $$->addChild($1); 
+        $$=$1;
+        }
     | initializer_list ',' initializer { $1->addChild($2); $1->addChild($3); $$ = $1; }
     ;
 
 statement
-    : labeled_statement { $$ = $1; }
-    | compound_statement { $$ = $1; }
+    : labeled_statement { $$ = $1;instr_cnt = instruction_count; }
+    | compound_statement { $$ = $1;instr_cnt = instruction_count; }
     | expression_statement {
         $$ = $1;
         $$= perform_expression($1,$$);
-     }
-    | selection_statement { $$ = $1; }
-    | iteration_statement { $$ = $1; }
-    | jump_statement { $$ = $1; }
+        instr_cnt = instruction_count;
+        }
+    | selection_statement { $$ = $1;instr_cnt = instruction_count; }
+    | iteration_statement { $$ = $1;instr_cnt = instruction_count; }
+    | jump_statement { $$ = $1;instr_cnt = instruction_count; }
     ;
 
 labeled_statement
     : IDENTIFIER ':' M_label statement { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
-        $$=perform_label_identifier($1,$3,$4,$$);
+        // $$=perform_label_identifier($1,$3,$4,$$);
          }
     | CASE constant_expression ':' M_label block_item { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); 
-        $$=perform_label_case($2,$4,$5,$$);
+        // $$=perform_label_case($2,$4,$5,$$);
        }
     | DEFAULT ':' M_label statement { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
-        $$=perform_label_default($3,$4,$$); 
+        // $$=perform_label_default($3,$4,$$); 
          }
     ;
 
@@ -848,7 +857,7 @@ block_item_list
         $$ = new Node("block_item_list", "", 0); $$->addChild($1); 
         $$ = perform_block_item($1,$$);
         }
-    | block_item_list { if ( $1 != nullptr && $1->nextlist.size() != 0 ) { backpatch($1->nextlist,create_new_label()); } } block_item { 
+    | block_item_list { if ( $1 != nullptr && $1->nextlist.size() != 0 ) { backpatch($1->nextlist,instruction_count+1); } } block_item { 
         $1->addChild($3); $$ = $1; 
         $$ = perform_block_item_list($1,$3,$$);
         }
@@ -866,17 +875,21 @@ expression_statement
     ;
 
 selection_statement
-    : IF '(' expression M_FALSE ')' statement M_label %prec THEN { 
-        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($6); 
-        $$ =  perform_if($3,$4,$7,$6,NULL,NULL,NULL,$$);
+    : IF '(' expression M_FALSE ')' M_label statement  %prec THEN { 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($7); 
+        $$ =  perform_if($3,$4,instr_cnt,$7,NULL,0,NULL,$$);
+        instruction_count--;
+        instr_cnt = 0;
         }
-    | IF '(' expression M_FALSE ')' statement  ELSE M_GOTO M_label statement M_label{ 
-        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($6); $$->addChild($7); $$->addChild($10);
-        $$ = perform_if($3,$4,$11,$6,$8,$9,$10,$$);
+    | IF '(' expression M_FALSE ')' M_label statement  ELSE M_GOTO M_label statement { 
+        $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($7); $$->addChild($8); $$->addChild($11);
+        $$ = perform_if($3,$4,instr_cnt,$7,$9,$10,$11,$$);
+        instruction_count--;
+        instr_cnt = 0;
         }
     | SWITCH '(' M_GOTO expression ')' statement M_GOTO {
          $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
-         $$ = perform_switch($3,$4,$6,$7,$$);
+        //  $$ = perform_switch($3,$4,$6,$7,$$);
         }
     ;
 
@@ -960,7 +973,7 @@ function_definition
     }
     ;
 
-M_label : %empty {$$=create_new_label();} ;
+M_label : %empty {$$=instruction_count;} ;
 M_GOTO  : %empty {$$=makeGOTO1();} ;
 M_FALSE : %empty {$$=makeGOTO3(nullptr,false);} ;
 
