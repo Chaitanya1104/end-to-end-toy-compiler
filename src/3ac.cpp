@@ -10,7 +10,8 @@ Address::Address(string n, variable t) : name(n), type(t) {};
 Quad::Quad() : op(""), arg1(nullptr), arg2(nullptr), result(nullptr) {};
 
 void Quad_print(Quad *q, long long int line_no)
-{
+{   
+    // cout<<q->op<<endl;
     if (q->arg2 != nullptr)
     {
         fprintf(tacfile, "%lld %s = %s %s %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
@@ -32,7 +33,7 @@ void Quad_print(Quad *q, long long int line_no)
     else if (q->op == "=")
     {
         fprintf(tacfile, "%lld %s = %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
-
+        // cout<<"hello\n";
         // cout <<  q->result->name  << " = " << q->arg1->name <<endl;
     }
     else
@@ -75,7 +76,8 @@ void emit(string op, Address *arg1, Address *arg2, Address *result)
 }
 
 void Quad::print(long long int line_no)
-{
+{   
+    // cout<<"hey\n";
     Quad_print(this, line_no);
 }
 
@@ -181,10 +183,12 @@ void backpatch(vector<GOTO_ *> &a, long long int b)
 }
 
 void print_TAC()
-{
+{   
+    // cout<<"printtac1\n";
     for (auto instr : tac_code)
     {
         instr.first->print(instr.second);
+        // cout<<"printtac\n";
     }
     temp_count = 1;
 }

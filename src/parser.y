@@ -89,6 +89,7 @@ Type* returnType = nullptr;
 //map<string, vector<int>> labelMap;
 int argCount = 0;
 long long int instr_cnt = 0;
+long long int goto_break = 0;
 
 
 %}
@@ -270,7 +271,10 @@ postfix_expression
             semanticError("Attempting to index a non-array variable", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
-        else $$->dataType = $1->dataType;
+        else{
+            $$->dataType = $1->dataType;
+            $$ = performArrayAccess($1,$3,$$);
+        } 
     }
     | postfix_expression '(' ')'   {
         $$ = new Node("postfix_epression","",0);
@@ -281,6 +285,7 @@ postfix_expression
             }
         }
         $$->dataType = $1->dataType;
+        // $$ = perform_func_call($1,NULL,$$);
         argCount = 0;
         }
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);
@@ -291,6 +296,7 @@ postfix_expression
         }
         }
         $$->dataType = $1->dataType;
+        // $$ = 
         argCount = 0;
         // cout<<$$->dataType->name<<endl; 
     	}
@@ -961,7 +967,8 @@ assignment_expression
         if(p.first){
             if(p.second == 0){
                 $$->dataType = $1->dataType;
-                $$ = performassignment($2, $1, $3, $$);
+                $$ = performassignment($2, $1, $3);
+                // cout<<$2->value<<endl;
             }
             // if(p.second == 1){
             //     //promoting type1
@@ -972,7 +979,7 @@ assignment_expression
             else if(p.second == 2){
                 //promoting type2
                 $$->dataType = $1->dataType;
-                $$ = performassignment($2, $1, $3, $$);
+                $$ = performassignment($2, $1, $3);
             }
         }
         else{
@@ -1056,8 +1063,9 @@ init_declarator
         $$->addChild($1);
         $$->addChild($2);
         $$->addChild($3);
+        
+        $$ = performassignment($2, $1, $3);
         $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
-        $$ = performassignment($2, $1, $3, $$);
     }
     ;
 
@@ -1243,6 +1251,7 @@ declarator
         $$->addChild($1);
         $$->addChild($2);
 		$$->isPointer = true;
+        $$->res = $2->res;
     }
     | direct_declarator {
         $$ = $1;
@@ -1491,7 +1500,7 @@ selection_statement
         } else {
             //$$->dataType = $5->dataType;
             $$ =  perform_if($3,$4,instr_cnt,$7,NULL,0,NULL,$$);
-            instruction_count--;
+            // instruction_count--;
             instr_cnt = 0;
       } }
     | IF '(' expression M_FALSE ')' M_label statement  ELSE M_GOTO M_label statement { 
@@ -1502,7 +1511,7 @@ selection_statement
         } else {
             //$$->dataType = $5->dataType;
             $$ = perform_if($3,$4,instr_cnt,$7,$9,$10,$11,$$);
-            instruction_count--;
+            // instruction_count--;
             instr_cnt = 0;
       }
          }
@@ -1530,7 +1539,7 @@ iteration_statement
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
-            $$=perform_while($4,$5,$6,$8,$9,$$);
+            $$=perform_while($4,$5,$6,$8,$9,$$,instr_cnt+1);
       } }
     | DO {inloop = true;} M_label statement WHILE '(' M_label expression M_FALSE ')' ';'  { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($5); $$->addChild($8);
@@ -1540,7 +1549,7 @@ iteration_statement
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
-            $$=perform_do_while($3,$4,$7,$8,$9,$$);
+            $$=perform_do_while($3,$4,$7,$8,$9,$$,instruction_count+1);
       } }
     | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9);
@@ -1550,7 +1559,7 @@ iteration_statement
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
-                $$ = perform_for($3,$4,$5,$8,$9,$$);
+                $$ = perform_for($3,$4,$5,$8,$9,$$,instr_cnt+1);
              }
     }
     | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression M_GOTO ')' M_label statement { 
@@ -1561,7 +1570,7 @@ iteration_statement
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
-                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$,instr_cnt+1);
                 
              }
               }
@@ -1573,7 +1582,7 @@ iteration_statement
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
-                $$ = perform_for($3,$4,$5,$8,$9,$$);
+                $$ = perform_for($3,$4,$5,$8,$9,$$,instr_cnt+1);
              }
               }
     | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression  M_GOTO ')' M_label statement {
@@ -1584,7 +1593,8 @@ iteration_statement
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
-                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$);
+                $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$,instr_cnt+1);
+
              }
                  // | UNTIL {inloop = true;} '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
                 //     inloop = false;
@@ -1612,7 +1622,7 @@ jump_statement
         }
         
         $$ = new Node("jump_statement", "", 0); $$->addChild($1);
-        $$=perform_jump($1,$$);
+        $$=perform_jump($1,$$,instruction_count);
          
          }
     | BREAK ';' { 
@@ -1621,7 +1631,7 @@ jump_statement
         }
         
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); 
-        $$=perform_jump($1,$$);
+        $$=perform_jump($1,$$,instruction_count);
         }
     | RETURN ';' { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1);
@@ -1636,7 +1646,7 @@ jump_statement
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
         else {$$->dataType = voidType;
-            $$=perform_jump($1,$$);
+            $$=perform_jump($1,$$,0);
         }
     }
     | RETURN expression ';' { 
@@ -1653,6 +1663,7 @@ jump_statement
             }
             else{
                 $$->dataType = $2->dataType;
+                instruction_count--;
                 $$=perform_return($2,$$);
             }
          }
@@ -1664,8 +1675,8 @@ translation_unit
     ;
 
 external_declaration
-    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1); print_TAC(); }
-    | declaration { $$ = new Node("external_declaration", "", 0); $$->addChild($1); }
+    : function_definition { $$ = new Node("external_declaration", "", 0); $$->addChild($1);  }
+    | declaration { $$ = new Node("external_declaration", "", 0); $$->addChild($1);  }
     | error { yyerrok; }
     ;
 
@@ -1712,6 +1723,7 @@ int main() {
     // printf("%-25s %-25s\n", "Lexeme", "Token");
     // printf("------------------------------------------------------\n");
     yyparse();
+    print_TAC();
     // printf("------------------------------------------------------\n");
     // printf("\n\n\n");
     // printf("Parser output: \n");
@@ -1726,9 +1738,9 @@ int main() {
     currentScope->display();
     printf("global scope:\n");
     globalScope->display();
-    // if (root) {
-    //     generateGraph(root, "../ast.dot");
-    // }
+    if (root) {
+        generateGraph(root, "../ast.dot");
+    }
 
 	// delete root;
     return 0;

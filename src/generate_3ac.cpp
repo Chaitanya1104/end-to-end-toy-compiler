@@ -134,27 +134,28 @@ Node* performrelop(Node* op, Node* lhs, Node* rhs, Node* parent) {
     return parent;
 }
 
-Node* performassignment(Node* op,Node* left, Node* right, Node* result) {
-    // if (left == nullptr || left->res == nullptr || right == nullptr || right->res == nullptr) {
-    //      cerr << left->value << " " << right->value << "\n"; 
-    //     cerr << "Error: Null operand in assignment.\n";
-    //     return result;
-    // }
-    // if (left->res->type != VAR && left->res->type != TEMP && left->res->type != MEM) {
-    //     cerr << "Error: Left operand must be an lvalue in assignment.\n";
-    //     return result;
-    // }
-    if(left == nullptr || right == nullptr) {
-        std::cerr << "Error: Null variable in assignment.\n";
+Node* performassignment(Node* op,Node* left, Node* right) {
+    
+    Node* result = new Node("init_declarator", "", 0);
+    result->addChild(left);
+    result->addChild(op);
+    result->addChild(right);
+    result->res = nullptr;
+    if (left == nullptr || left->res == nullptr || right == nullptr || right->res == nullptr) {
+        //  cerr << left->value << " " << right->value << "\n"; 
+        cerr << "Error: Null operand in assignment.\n";
         return result;
     }
-    if (left->res == nullptr ) {
-        std::cerr << "Error: Null adr variable in assignment.\n";
+    if (left->res->type != VAR && left->res->type != TEMP && left->res->type != MEM) {
+        cerr << "Error: Left operand must be an lvalue in assignment.\n";
         return result;
     }
     
     if (op->nodeType == "=") {
-        emit("=", right->res, nullptr, left->res);  // a = b
+        
+        emit("=", right->res, nullptr, left->res);
+        // cout<<left->res->name<<endl;
+          // a = b
     } else {
         Address* temp = create_new_temp_variable();
         if (op->nodeType == "MUL_ASSIGN") {
@@ -181,7 +182,7 @@ Node* performassignment(Node* op,Node* left, Node* right, Node* result) {
             cerr << "Error: Unknown assignment operator " << op->nodeType << "\n";
             return result;
         }
-        emit("=", temp, nullptr, result->res);  // a = T1
+        emit("=", temp, nullptr, left->res);  // a = T1
     }
     return result;
 }
@@ -191,17 +192,21 @@ Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) {
         std::cerr << "Error: Null variable in logical operation.\n";
         return result;
     }
-
+    Address* temp = create_new_temp_variable();
     if(op->nodeType == "AND_OP"){
+        emit("&&",var1->res,var2->res,temp);
         merge_list(result->truelist,var2->truelist);
         merge_list(result->falselist,var1->falselist);
         merge_list(result->falselist,var2->falselist);
+        result->res=temp;
         return result;
     }
     else if(op->nodeType == "OR_OP"){
+        emit("||",var1->res,var2->res,temp);
         merge_list(result->truelist,var1->truelist);
         merge_list(result->truelist,var2->truelist);
         merge_list(result->falselist,var2->falselist);
+        result->res=temp;
         return result;
     }
     return result;
@@ -346,11 +351,12 @@ Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* 
 //     return result;
 // }
 
-Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int l2, Node* s1, Node* result){
+Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int l2, Node* s1, Node* result, long long int l3){
 
 	backpatch(condition->truelist,l2);
 	g1->res = condition->res;
 	condition->falselist.push_back(g1);
+    backpatch(condition->falselist,l3);
 	merge_list(result->nextlist,condition->falselist);
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l1);
@@ -361,10 +367,11 @@ Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int 
 
     return result;
 }
-Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* condition,GOTO_* q1,Node* result){
+Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* condition,GOTO_* q1,Node* result, long long int l3){
     backpatch(condition->truelist,l1);
 	q1->res = condition->res;
 	condition->falselist.push_back(q1);
+    backpatch(condition->falselist,l3);
 	merge_list(result->nextlist,condition->falselist);
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l2);
@@ -375,9 +382,10 @@ Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* conditi
 	return result;
 }
 
-Node* perform_for(Node* ex1, long long int l1,Node* condition, long long int l2,Node* s1,Node* result){
+Node* perform_for(Node* ex1, long long int l1,Node* condition, long long int l2,Node* s1,Node* result, long long int l3){
     if ( condition != nullptr ) {
 		backpatch( condition->truelist, l2 );
+        backpatch( condition->falselist, l3);
 		merge_list(result->nextlist, condition->falselist);
 	}
 	if ( s1 != nullptr ) {
@@ -389,9 +397,10 @@ Node* perform_for(Node* ex1, long long int l1,Node* condition, long long int l2,
 	return result;
 }
 
-Node* perform_for_( Node * ex1, long long int l1, Node * condition, GOTO_ * g1, long long int l2, Node * ex2, GOTO_ * g2 , long long int l3, Node* s1, Node* result){
+Node* perform_for_( Node * ex1, long long int l1, Node * condition, GOTO_ * g1, long long int l2, Node * ex2, GOTO_ * g2 , long long int l3, Node* s1, Node* result, long long int l4){
     if ( condition != nullptr ) {
 		backpatch( condition->truelist, l3 );
+        backpatch( condition->falselist, l4);
 		merge_list(result->nextlist, ex2->falselist);
 	}
 	g1->instr_no = l3;
@@ -464,13 +473,13 @@ Node* perform_goto(Node* id,Node* result){
 	return result;
 }
 
-Node* perform_jump(Node* jump,Node* result){
+Node* perform_jump(Node* jump,Node* result, long long int l1){
     if (jump->value == "continue") {
-		GOTO_ * _goto = makeGOTO1();
+		GOTO_ * _goto = makeGOTO2(l1);
 		result->continuelist.push_back(_goto);
 	}
 	else if(jump->value == "break"){
-		GOTO_ * _goto = makeGOTO1();
+		GOTO_ * _goto = makeGOTO2(l1);
 		result->breaklist.push_back(_goto);
 	}
 	else if (jump->value == "return" ) {
@@ -497,7 +506,7 @@ Node* performArrayAccess(Node* var, Node* index, Node* result) {
     Address* temp4 = create_new_temp_variable();
 
     // Step 2: Calculate the address of the array element
-    emit("*", index->res, new Address("4", constant), temp); // Assuming int size is 4 bytes, T1 = i * size
+    emit("*", index->res, new Address(to_string(index->dataType->size), constant), temp); // T1 = i * size
     emit("+", var->res, temp, temp2); // temp = base_address + offset,   t2 = a + t1
     emit("()", temp2, nullptr, temp3); // temp = address of a[i]
     emit("*", temp3, nullptr, temp4); // temp = *temp2
