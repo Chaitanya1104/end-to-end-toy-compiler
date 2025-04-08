@@ -516,3 +516,75 @@ Node* performArrayAccess(Node* var, Node* index, Node* result) {
 
     return result;
 }
+
+
+
+Node* perform_func_call_(Node* func_name,Node* result){
+
+    if(func_name->dataType->name == "void"){
+        emit("LCall",func_name->res,nullptr,nullptr);
+        return result;
+    }
+    else{
+        Address* temp = create_new_temp_variable();
+        emit("LCall",func_name->res,nullptr,temp);
+        result->res = temp;
+        return result;
+    }
+    
+}
+
+Node* perform_func_call(Node* func_name, vector<pair<string,Type*>> arguments,Node* result){
+    //null verification
+    if(func_name->dataType->name == "void"){
+        // if(!arguments.empty()){
+            for(int i = arguments.size()-1;i>=0;i--){
+                emit("PushParam",new Address(arguments[i].first,VAR),nullptr,nullptr);
+            }
+            emit("LCall",func_name->res,nullptr,nullptr);
+            int stacksize = 0;
+            for(int i = arguments.size()-1;i>=0;i--){
+                stacksize += arguments[i].second->size;  
+            }
+            emit("PopParam",new Address(to_string(stacksize),constant),nullptr,nullptr);
+            return result;
+    }
+    else{
+        // if(!arguments.empty()){
+            for(int i = arguments.size()-1;i>=0;i--){
+                emit("PushParam",new Address(arguments[i].first,VAR),nullptr,nullptr);
+            }
+            Address* temp = create_new_temp_variable();
+            emit("LCall",func_name->res,nullptr,temp);
+            int stacksize = 0;
+            for(int i = arguments.size()-1;i>=0;i--){
+                stacksize += arguments[i].second->size;  
+            }
+            emit("PopParam",new Address(to_string(stacksize),constant),nullptr,nullptr);
+            
+            // emit("LCall",func_name->res,nullptr,temp);
+            result->res = temp;
+            return result;
+        // }
+        // else{
+        //     Address* temp = create_new_temp_variable();
+        //     emit("LCall",func_name->res,nullptr,temp);
+        //     result->res = temp;
+        //     return result;
+        // }
+    }   
+}
+
+Node* perform_print_func(Node* func_name, Node* arguments, Node* result){
+    if(func_name->value == "printf" || func_name->value == "scanf"){
+        Address* temp = create_new_temp_variable();
+        Address* temp2 = create_new_temp_variable();
+        temp2->name = "0";
+        Address* temp1 = create_new_temp_variable();
+        temp1->name = func_name->value;
+        emit("LCall",temp1,nullptr,temp);
+        result->res = temp;
+        return result;
+    }
+    return result;
+}

@@ -36,6 +36,8 @@ Node* perform_expression(Node* expression, Node* result);
 Node* perform_goto(Node* id,Node* result);
 Node* perform_jump(Node* jump,Node* result, long long int l1);
 Node* perform_return(Node* id, Node* result);
-
+Node* perform_func_call(Node* func_name, vector<pair<string,Type*>> arguments, Node* result);
+Node* perform_func_call_(Node* func_name,Node* result);
+Node* perform_print_func(Node* func_name, Node* arguments, Node* result);
 
 #endif

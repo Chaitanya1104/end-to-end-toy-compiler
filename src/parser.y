@@ -215,7 +215,11 @@ long long int goto_break = 0;
 
 primary_expression
     : IDENTIFIER 		{ $$ = $1;
-                        if(currentScope->lookup($1->value) == nullptr) {
+                        if($1->value == "printf" || $1->value == "scanf"){
+                              $$->res=new Address($1->value,VAR);
+                        }
+
+                        else if(currentScope->lookup($1->value) == nullptr ) {
                             if(globalScope->lookup($1->value) == nullptr){
                               semanticError(("Variable " + $1->value + " not declared").c_str(), yylineno);
                               $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -285,8 +289,9 @@ postfix_expression
             }
         }
         $$->dataType = $1->dataType;
-        // $$ = perform_func_call($1,NULL,$$);
+        $$ = perform_func_call_($1,$$);
         argCount = 0;
+        // $3->paramTypes.clear();
         }
     | postfix_expression '(' argument_expression_list ')' {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($3);
 
@@ -298,7 +303,12 @@ postfix_expression
         $$->dataType = $1->dataType;
         // $$ = 
         argCount = 0;
+        cout<<"hello\n";
+        // perform_func_call($1,$3->paramTypes,$$);
+
+        //  $3->paramTypes.clear();
         // cout<<$$->dataType->name<<endl; 
+        $$=perform_print_func($1,$2,$$);
     	}
     | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
         if($1->dataType->isPointer){
@@ -345,9 +355,12 @@ postfix_expression
 argument_expression_list
     : assignment_expression								 {$$ = new Node("argument_expression_list","",0);$$->addChild($1);
       $$->argCount=1;
+    //   if(!$1->paramTypes.empty())$$->paramTypes.push_back({$1->paramTypes[0].first,$1->paramTypes[0].second});
+      if($1 != nullptr)$$->paramTypes.push_back({$1->value,$1->dataType});
     }
     | argument_expression_list ',' assignment_expression  {$1->addChild($3);$$=$1;
       $$->argCount++;
+      if($3 != nullptr)$$->paramTypes.push_back({$3->value,$3->dataType});
     }
 
 unary_expression
@@ -958,7 +971,9 @@ conditional_expression
     ;
 
 assignment_expression
-    : conditional_expression { $$ = $1; }
+    : conditional_expression { $$ = $1;
+        
+         }
     | unary_expression assignment_operator assignment_expression { 
         $$ = new Node("assignment_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);
         
@@ -1005,7 +1020,9 @@ assignment_operator
 
 expression
     : assignment_expression { $$ = $1; }
-    | expression ',' assignment_expression { $$ = new Node("expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->dataType = $3->dataType; }
+    | expression ',' assignment_expression { $$ = new Node("expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3);$$->dataType = $3->dataType;
+
+      }
     ;
 
 constant_expression

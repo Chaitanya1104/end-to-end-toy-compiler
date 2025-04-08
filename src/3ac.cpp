@@ -36,6 +36,21 @@ void Quad_print(Quad *q, long long int line_no)
         // cout<<"hello\n";
         // cout <<  q->result->name  << " = " << q->arg1->name <<endl;
     }
+    else if(q->op == "LCall"){
+        if(q->result == nullptr){
+            fprintf(tacfile,"%lld LCall %s\n", line_no,q->arg1->name.c_str());
+        }
+        else{
+            fprintf(tacfile,"%lld %s = LCall %s\n",line_no,q->result->name.c_str(),q->arg1->name.c_str());
+        }
+    }
+    else if(q->op == "PushParam"){
+        fprintf(tacfile,"%lld PushParam %s\n",line_no,q->arg1->name.c_str());
+    }
+    else if(q->op == "PopParams"){
+        cout<<"hello\n";
+        fprintf(tacfile,"%lld PopParam %s\n",line_no,q->arg1->name.c_str());
+    }   
     else
     {
         fprintf(tacfile, "%lld %s = %s %s\n", line_no, q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
