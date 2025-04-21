@@ -1,163 +1,23 @@
-------------------------------------------------------
-Lexeme                    Token                    
-------------------------------------------------------
-keyword                   int                      
-Identifier                a                        
-COMMA                     ,                        
-Identifier                b                        
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-SEMICOLON                 ;                        
-keyword                   char                     
-Identifier                str                      
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   "hello"                  
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                arr                      
-LEFT_BRACKET              [                        
-Literal                   10                       
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-LEFT_BRACE                {                        
-Literal                   1                        
-COMMA                     ,                        
-Literal                   2                        
-COMMA                     ,                        
-Literal                   3                        
-COMMA                     ,                        
-Literal                   4                        
-COMMA                     ,                        
-Literal                   5                        
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                ptr                      
-ASSIGNMENT_OPERATOR       =                        
-BITWISE_AND               &                        
-Identifier                a                        
-SEMICOLON                 ;                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                arr_ptr                  
-ASSIGNMENT_OPERATOR       =                        
-Identifier                arr                      
-SEMICOLON                 ;                        
-keyword                   void                     
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                a                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-func           void           0       0       yes     no      no        (a:int)
-a              int            0       0       no      no      no        -
-==================================================
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                func                     
-LEFT_PARENTHESIS          (                        
-Literal                   10                       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Literal                   10                       
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-i              int            0       0       no      no      no        -
-==================================================
-keyword                   return                   
-Literal                   0                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-main           int            0       0       yes     no      no        -
-i              int            0       0       no      no      no        -
-==================================================
-------------------------------------------------------
-
-
-
-Parser output: 
-------------------------------------------------------
-Lexeme                    Token_type               
-------------------------------------------------------
 
 Error Report: 
 ------------------------------------------------------
-Semantic error at line_no:14 Function called with wrong arguments
+------------------------------------------------------
 ------------------------------------------------------
 
 3AC code: 
 ------------------------------------------------------
-T1 = i < 10
-T2 = i
-T3 = i + 1
-i = T3
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-ptr            int            0       0       no      no      yes       -
-str            char           0       0       no      yes     no        -
-b              int            0       0       no      yes     no        -
-arr_ptr        int            0       0       no      no      yes       -
-arr            int            0       0       no      yes     no        -
-a              int            0       0       no      no      no        -
-==================================================
-global scope:
-==================================================
-Symbol Table (Current Scope Only):
---------------------------------------------------
-Name           Type           Scope   Line    Func    Array   Pointer   Params
---------------------------------------------------
-main           int            0       0       yes     no      no        -
-func           void           0       0       yes     no      no        (a:int)
-ptr            int            0       0       no      no      yes       -
-str            char           0       0       no      yes     no        -
-b              int            0       0       no      yes     no        -
-arr_ptr        int            0       0       no      no      yes       -
-arr            int            0       0       no      yes     no        -
-a              int            0       0       no      no      no        -
-==================================================
+1 a = 1
+2 goto 9
+3 a = 2
+4 goto 14
+5 a = 3
+6 goto 14
+7 a = 4
+8 goto 14
+9 T1 = a == 1
+10 ifTrue T1 goto 3
+11 T2 = a == 2
+12 ifTrue T2 goto 5
+13 goto 7
+------------------------------------------------------
+------------------------------------------------------

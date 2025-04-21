@@ -1,9 +1,9 @@
 mkdir -p output
-mkdir -p output/astdotfile
-mkdir -p output/astdotpng
+# mkdir -p output/astdotfile
+# mkdir -p output/astdotpng
 cd src 
 make
-echo "Performing Syntax analysis on Testcases"
+echo "Generate 3AC code on Testcases"
 for file in ../testcase/*.cpp
 do  
     filename=$(basename -- "$file")

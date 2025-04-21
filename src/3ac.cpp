@@ -47,8 +47,8 @@ void Quad_print(Quad *q, long long int line_no)
     else if(q->op == "PushParam"){
         fprintf(tacfile,"%lld PushParam %s\n",line_no,q->arg1->name.c_str());
     }
-    else if(q->op == "PopParams"){
-        cout<<"hello\n";
+    else if(q->op == "PopParam"){
+        //cout<<"hello\n";
         fprintf(tacfile,"%lld PopParam %s\n",line_no,q->arg1->name.c_str());
     }   
     else
@@ -100,7 +100,7 @@ void GOTO_::print(long long int line_no)
 {
     if (instr_no == 0)
     {
-        // fprintf(tacfile, "goto \n");
+        fprintf(tacfile, "%lld goto \n",line_no);
         return;
     } // Safety check
 
@@ -114,7 +114,7 @@ void GOTO_::print(long long int line_no)
         // Conditional jump
         if (condition)
         {
-            fprintf(tacfile, "%lld if %s goto %lld\n", line_no, res->name.c_str(), instr_no);
+            fprintf(tacfile, "%lld ifTrue %s goto %lld\n", line_no, res->name.c_str(), instr_no);
         }
         else
         {
@@ -165,12 +165,12 @@ void RETURN::print(long long int line_no)
 {
     if (res == nullptr)
     {
-        fprintf(tacfile, "%lld return\n", instruction_count);
+        fprintf(tacfile, "%lld return\n", line_no);
         // instruction_count++;
     }
     else
     {
-        fprintf(tacfile, "%lld return %s\n", instruction_count, res->name.c_str());
+        fprintf(tacfile, "%lld return %s\n", line_no, res->name.c_str());
         // instruction_count++;
     }
 }

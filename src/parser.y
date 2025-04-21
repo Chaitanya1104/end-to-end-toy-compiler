@@ -90,7 +90,8 @@ Type* returnType = nullptr;
 int argCount = 0;
 long long int instr_cnt = 0;
 long long int goto_break = 0;
-
+int defaultLabel = -1;
+GOTO_* parser_switch_jump = nullptr;
 
 %}
 
@@ -100,7 +101,6 @@ long long int goto_break = 0;
     Node* node;
     long long int line_no;
     GOTO_* goto_;
-
 }
 
 %token <node> ALIGNAS ALIGNOF ASM AUTO BOOL BREAK CASE CHAR CHAR16_T CHAR32_T CLASS CONST CONST_CAST CONSTEXPR CONTINUE DECLTYPE DEFAULT DELETE
@@ -237,19 +237,35 @@ primary_expression
                            }
     | CONSTANT 			{ 
         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "int", 4); 
+        // Address* temp =create_new_temp_variable();
+        // $1->res=new Address($1->value,constant);
+        // emit("=", $1->res, nullptr, temp);
+        // $$->res=temp;
         $$->res=new Address($1->value,constant);
         }
     | DECIMAL 			{ 
         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "float", 4);
-        $$->res=new Address($1->value,constant);
+        // Address* temp =create_new_temp_variable();
+        // $1->res=new Address($1->value,constant);
+        // emit("=", $1->res, nullptr, temp);
+        // $$->res=temp;
+       $$->res=new Address($1->value,constant);
          }
     | CHAR_LITERAL 		{
          $$ = $1; $$->dataType = new Type(TypeKind::Primitive, "char", 1);
+        //  Address* temp =create_new_temp_variable();
+        //  $1->res=new Address($1->value,constant);
+        //  emit("=", $1->res, nullptr, temp);
+        //  $$->res=temp;
          $$->res=new Address($1->value,constant);
          }
     | STRING_LITERAL 	{
          $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; 
-            $$->res=new Address($1->value,constant);
+        //  Address* temp =create_new_temp_variable();
+        //  $1->res=new Address($1->value,constant);
+        //   emit("=", $1->res, nullptr, temp);
+        //   $$->res=temp;
+           $$->res=new Address($1->value,constant);
             
     }
     | '(' expression ')'{ $$ = $2; $$->dataType = $2->dataType; }
@@ -258,8 +274,6 @@ primary_expression
 postfix_expression
     : primary_expression {
         $$ = $1;
-
-
         }
     | postfix_expression '[' expression ']' {
         $$ = new Node("postfix_epression","",0);
@@ -303,12 +317,12 @@ postfix_expression
         $$->dataType = $1->dataType;
         // $$ = 
         argCount = 0;
-        cout<<"hello\n";
-        // perform_func_call($1,$3->paramTypes,$$);
+       // cout<<"hello\n";
+        perform_func_call($1,$3->paramTypes,$$);
 
-        //  $3->paramTypes.clear();
+         $3->paramTypes.clear();
         // cout<<$$->dataType->name<<endl; 
-        $$=perform_print_func($1,$2,$$);
+     //   $$=perform_print_func($1,$2,$$);
     	}
     | postfix_expression '.' IDENTIFIER   {$$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);$$->addChild($3);
         if($1->dataType->isPointer){
@@ -339,7 +353,6 @@ postfix_expression
     }
     | postfix_expression DEC_OP			   {
         $$ = new Node("postfix_epression","",0);$$->addChild($1);$$->addChild($2);
-        
         
         if ($1->dataType->name != "int" && $1->dataType->name != "float" && $1->dataType->name != "double" && $1->dataType->name != "short" && $1->dataType->name != "long") {
             semanticError("Decrement operator requires numeric type", yylineno);
@@ -964,14 +977,13 @@ conditional_expression
     | logical_or_expression '?' expression ':' conditional_expression { 
         $$ = new Node("conditional_expression", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($4); $$->addChild($5);
       //attack
-      
        
-        
         }
     ;
 
 assignment_expression
-    : conditional_expression { $$ = $1;
+    : conditional_expression { 
+        $$ = $1;
         
          }
     | unary_expression assignment_operator assignment_expression { 
@@ -1046,7 +1058,8 @@ declaration_specifiers
         if(!inFunction)returnType = $$->dataType;
     }
     | storage_class_specifier { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); }
-    | type_specifier { $$ = $1;
+    | type_specifier { 
+        $$ = $1;
         if(!inFunction)returnType = $$->dataType;
          }
     | type_specifier declaration_specifiers { $$ = new Node("declaration_specifiers", "", 0); $$->addChild($1); $$->addChild($2); }
@@ -1422,7 +1435,7 @@ statement
 labeled_statement
     : IDENTIFIER ':' M_label statement { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
-        // $$=perform_label_identifier($1,$3,$4,$$);
+        $$=perform_label_identifier($1,$3,$4,$$);
         
         // if(labelMap.find($1->value) != labelMap.end()){
         //     semanticError("Label already defined", yylineno);
@@ -1432,18 +1445,22 @@ labeled_statement
     }
     | CASE constant_expression ':' M_label block_item { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($3); $$->addChild($5); 
-        // $$=perform_label_case($2,$4,$5,$$);
       
         if($2->dataType->name != "int"){
             semanticError("Case label must be an integer", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
+        perform_label_case($2,$4);
+        
     }
     | DEFAULT ':' M_label statement { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
         // $$=perform_label_default($3,$4,$$); 
-        
-        default_cnt++;
+             default_cnt++;
+        // GOTO_* goto_ =makeGOTO2($3);
+            defaultLabel = $3;
+            GOTO_* g = makeGOTO1();
+            switchBreaks.top()->push_back(g);
          }
     ;
 
@@ -1499,7 +1516,9 @@ block_item_list
 
 block_item
     : declaration { $$ = new Node("block_item", "", 0); $$->addChild($1); }
-    | statement { $$ = new Node("block_item", "", 0); $$->addChild($1); }
+    | statement { $$ = new Node("block_item", "", 0); $$->addChild($1);
+            $$ =$1;
+    }
     | error { yyerrok; }
     ;
 
@@ -1532,7 +1551,22 @@ selection_statement
             instr_cnt = 0;
       }
          }
-    | SWITCH '(' expression ')' statement { $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5);
+    | SWITCH '(' expression ')' {
+             inSwitch = true;
+             switchExprStack.push($3->res);
+             switchCaseStack.push(new std::vector<SwitchCase>());
+             switchBreaks.push(new std::vector<GOTO_*>());
+
+        // Save GOTO_* for backpatching later
+        // 👇 Declare it outside so it's accessible later
+             GOTO_* jumpOverCasesTemp = makeGOTO1();
+
+        // Save it in a helper location manually
+        // Can't do $<type>$ in this structure, so we'll carry it down via C++ closure
+             parser_switch_jump = jumpOverCasesTemp;
+            } statement 
+        { 
+            $$ = new Node("selection_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($6);
             if($3->dataType->name != "int"){
                 semanticError("Condition of switch statement should be integer", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1541,36 +1575,62 @@ selection_statement
                 semanticError("Multiple default labels in switch statement", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
             }
-            default_cnt = 0;
-            //  $$ = perform_switch($3,$4,$6,$7,$$);
 
-    }
+
+             long long dispatcherLabel = instruction_count;
+             std::vector<GOTO_*> jumpToDispatcher;
+             jumpToDispatcher.push_back(parser_switch_jump);  // use saved jump
+             backpatch(jumpToDispatcher, dispatcherLabel);
+            
+             Address* switchExpr = switchExprStack.top();
+
+             for (const SwitchCase& sc : *switchCaseStack.top()) {
+                Address* temp = create_new_temp_variable();
+                emit("==", switchExpr, sc.value, temp);
+                GOTO_* g = makeGOTO3(temp, true);
+                std::vector<GOTO_*> toPatch = {g};
+                backpatch(toPatch, sc.body_label);
+             }
+
+             if (defaultLabel != -1) {
+                 makeGOTO2(defaultLabel);
+             }
+             perform_switch(instruction_count);
+             default_cnt = 0;
+             inSwitch = false;
+             defaultLabel = -1;
+        }
     ;
 
 iteration_statement
-    : WHILE {inloop = true;} '(' M_label expression M_FALSE ')' M_label statement { 
+    : WHILE 
+            {inloop = true;breakStack.push(new vector<GOTO_*>());continueStack.push(new vector<GOTO_*>());} 
+            '(' M_label expression M_FALSE ')' M_label statement { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($5); $$->addChild($9);
-        inloop = false;
+
         if($5->dataType->name != "bool"){
             semanticError("Condition of while statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
             $$=perform_while($4,$5,$6,$8,$9,$$,instr_cnt+1);
-      } }
-    | DO {inloop = true;} M_label statement WHILE '(' M_label expression M_FALSE ')' ';'  { 
+      }
+              inloop = false; 
+      }
+    | DO {inloop = true;breakStack.push(new vector<GOTO_*>());continueStack.push(new vector<GOTO_*>());} M_label statement WHILE '(' M_label expression M_FALSE ')' ';'  { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($5); $$->addChild($8);
-        inloop = false;
+
         if($8->dataType->name != "bool"){
             semanticError("Condition of while statement should be boolean", yylineno);
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         } else {
             //$$->dataType = $5->dataType;
             $$=perform_do_while($3,$4,$7,$8,$9,$$,instruction_count+1);
-      } }
+      } 
+              inloop = false;
+      }
     | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9);
-            inloop = false;
             if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1578,22 +1638,22 @@ iteration_statement
              else{
                 $$ = perform_for($3,$4,$5,$8,$9,$$,instr_cnt+1);
              }
+        inloop = false;
     }
     | for_nonterm '(' expression_statement M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression M_GOTO ')' M_label statement { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13); 
-            inloop = false;
             if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
                 $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$,instr_cnt+1);
-                
              }
+        inloop = false;
               }
     | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } }  ')' M_label statement { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); 
-            inloop = false;
+
             if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
@@ -1601,18 +1661,19 @@ iteration_statement
              else{
                 $$ = perform_for($3,$4,$5,$8,$9,$$,instr_cnt+1);
              }
+            inloop = false;
               }
     | for_nonterm '('  declaration M_label expression_statement { if ( $5 != nullptr ) { $5->falselist.push_back(makeGOTO3($5->res,false)); } } M_GOTO M_label expression  M_GOTO ')' M_label statement {
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($3); $$->addChild($5); $$->addChild($9); $$->addChild($13);
-            inloop = false;
+
             if($5->dataType->name != "bool"){
                 semanticError("Condition of for statement should be boolean", yylineno);
                 $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
              }
              else{
                 $$ = perform_for_($3,$4,$5,$7,$8,$9,$10,$12,$13,$$,instr_cnt+1);
-
              }
+                inloop = false;
                  // | UNTIL {inloop = true;} '(' expression ')' statement { $$ = new Node("jump_statement", "", 0); $$->addChild($1); $$->addChild($4); $$->addChild($6);
                 //     inloop = false;
                 //     if($4->dataType->name != "bool"){
@@ -1625,7 +1686,7 @@ iteration_statement
     ;
 
 for_nonterm
-    : FOR {currentScope = currentScope->enterScope();isFor =true;$$ = $1;inloop = true; }
+    : FOR {currentScope = currentScope->enterScope();isFor =true;$$ = $1;inloop = true;breakStack.push(new vector<GOTO_*>());continueStack.push(new vector<GOTO_*>()); }
     ;
 
 jump_statement
@@ -1639,7 +1700,7 @@ jump_statement
         }
         
         $$ = new Node("jump_statement", "", 0); $$->addChild($1);
-        $$=perform_jump($1,$$,instruction_count);
+        $$=perform_jump($1,$$,instruction_count,inSwitch);
          
          }
     | BREAK ';' { 
@@ -1648,7 +1709,7 @@ jump_statement
         }
         
         $$ = new Node("jump_statement", "", 0); $$->addChild($1); 
-        $$=perform_jump($1,$$,instruction_count);
+        $$=perform_jump($1,$$,instruction_count,inSwitch);
         }
     | RETURN ';' { 
         $$ = new Node("jump_statement", "", 0); $$->addChild($1);
@@ -1663,7 +1724,7 @@ jump_statement
             $$->dataType = new Type(TypeKind::Undefined, "type_error", 4);
         }
         else {$$->dataType = voidType;
-            $$=perform_jump($1,$$,0);
+            $$=perform_jump($1,$$,0,inSwitch);
         }
     }
     | RETURN expression ';' { 
@@ -1680,7 +1741,7 @@ jump_statement
             }
             else{
                 $$->dataType = $2->dataType;
-                instruction_count--;
+              //  instruction_count--;
                 $$=perform_return($2,$$);
             }
          }
@@ -1746,18 +1807,19 @@ int main() {
     // printf("Parser output: \n");
     // printf("------------------------------------------------------\n");
     // printf("%-25s %-25s\n", "Lexeme", "Token_type");
+    printAllErrors();
     printf("------------------------------------------------------\n");
     printf("------------------------------------------------------\n");
     print_tac();
     printf("------------------------------------------------------\n");
     printf("------------------------------------------------------\n");
-    printAllErrors();
-    currentScope->display();
-    printf("global scope:\n");
-    globalScope->display();
-    if (root) {
+
+    //currentScope->display();
+   // printf("global scope:\n");
+   // globalScope->display();
+    /* if (root) {
         generateGraph(root, "../ast.dot");
-    }
+    } */
 
 	// delete root;
     return 0;
