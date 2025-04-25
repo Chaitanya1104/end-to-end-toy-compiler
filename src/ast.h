@@ -7,8 +7,6 @@
 #include <iostream>
 #include "type.h"
 
-
-
 typedef enum EXTRA_Type_{    
     VAR=1,
     constant=2,
@@ -46,7 +44,6 @@ class GOTO_ : public _3ac{
 
 };
 
-
 class Node {
 private:
     static unsigned long long int id_counter; // Global ID counter for nodes
@@ -65,9 +62,6 @@ public:
     vector<GOTO_*> truelist;
     vector<GOTO_*> falselist;
     vector<GOTO_*> nextlist;
-    vector<GOTO_*> breaklist;
-    vector<GOTO_*> continuelist;
-    vector<GOTO_*> caselist;
     vector<GOTO_*> returnlist;
 
     int line_no;

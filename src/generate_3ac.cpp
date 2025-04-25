@@ -8,9 +8,11 @@
 
 map<string, long long int> label_iden;
 map<string,vector<GOTO_*> > goto_iden;
-map<string, long long int> switch_label;
-Type* switch_type;
-long long int switch_temp;
+stack<vector<SwitchCase>*> switchCaseStack;
+stack<Address*> switchExprStack;            
+stack<vector<GOTO_*>*> switchBreaks;   
+stack<vector<GOTO_ *>*> breakStack;
+stack<vector<GOTO_ *>*> continueStack;
 
 Node* performpostfixop(Node* op,Node* var,Node* result){
     if (var == nullptr || var->res == nullptr) {
@@ -230,9 +232,6 @@ Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* 
 
         if (s1 != nullptr) {
             merge_list(result->nextlist, s1->nextlist);
-            merge_list(result->breaklist, s1->breaklist);
-            merge_list(result->continuelist, s1->continuelist);
-            merge_list(result->caselist, s1->caselist);
         }
         // if (g2 != nullptr) {
         //     result->nextlist.push_back(g2);
@@ -251,9 +250,6 @@ Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* 
         }
         if (s1 != nullptr) {
             merge_list(result->nextlist, s1->nextlist);
-            merge_list(result->breaklist, s1->breaklist);
-            merge_list(result->continuelist, s1->continuelist);
-            merge_list(result->caselist, s1->caselist);
         }
         
         // result->nextlist.push_back(g2); // goto L3
@@ -264,119 +260,101 @@ Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* 
 
         if (s2 != nullptr) {
             merge_list(result->nextlist, s2->nextlist);
-            merge_list(result->breaklist, s2->breaklist);
-            merge_list(result->continuelist, s2->continuelist);
-            merge_list(result->caselist, s2->caselist);
         }
     }
 
     return result;
 }
 
-// Node* perform_switch( GOTO_* g1,Node* condition,Node* s1, GOTO_* g2, Node* result) {
-    
-//     // Step 1: Backpatch the condition
-//     Address *t1, *t2;
-// 	t1=condition->res;
-// 	t2= create_new_temp_variable();
-// 	g1->instr_no = s1->nextlist[0]->instr_no;
-// 	long long int default_label = 0;
-//     for(auto i:switch_label){
-// 		if (i.first == "" ) {
-// 			default_label = i.second;
-// 			continue;
-// 		}
-// 		Address * con = new_3const(0);
-// 		con->name=i.first;
-// 		emit("==",t1,con,t2);
-// 		GOTO_ *_goto=makeGOTO3(t2,true);
-// 		_goto->instr_no=i.second;
-// 	}
-// 	if ( default_label != 0 ) {
-// 		makeGOTO2(default_label);
-// 	}
-// 	switch_label.clear();
-// 	switch_type=nullptr; 
-// 	merge_list(result->nextlist,s1->breaklist);
-//     merge_list(result->nextlist,s1->nextlist);
-// 	merge_list(result->continuelist,s1->continuelist);
-// 	merge_list(result->caselist,s1->caselist);
-// 	switch_temp = 0;
-//     return result;
-// }
+void perform_switch(long long int l1) {
+    // Backpatch any breaks in the switch
+    if (!switchBreaks.empty()) {
+        backpatch(*switchBreaks.top(),l1);
+        delete switchBreaks.top();
+        switchBreaks.pop();
+    }
 
-// Node* perform_label_case(Node* c1, long long int l1,Node* s1, Node* result){
-// 	auto it=switch_label.find(c1->value);
-// 	if (it!=switch_label.end()){
-// 		cerr<<"The Label already exits" << c1->value << endl;
-// 	}
-// 	else{
-// 		switch_label.insert({c1->value,l1});
-// 		}
-//     merge_list(result->breaklist, s1->breaklist);
-// 	merge_list(result->nextlist,s1->nextlist);
-// 	merge_list(result->caselist, s1->caselist);
-// 	return result;
-// }
+    if (!switchExprStack.empty()) {
+        switchExprStack.pop();
+    }
+
+    if (!switchCaseStack.empty()) {
+        delete switchCaseStack.top();
+        switchCaseStack.pop();
+    }
+}
+
+void perform_label_case(Node* c1, long long int l1){
+    if (!switchCaseStack.empty()) {
+        switchCaseStack.top()->push_back(SwitchCase{c1->res, l1});
+         }
+
+}
+
 // Node* perform_label_default(long long int l1,Node* s1, Node* result){
-//     if(switch_temp!=0){
-// 		backpatch(s1->nextlist,switch_temp);
-// 	}
-// 	switch_label.insert({"",l1});
-// 	merge_list(result->nextlist, s1->breaklist);
-// 	merge_list(result->caselist, s1->caselist);
-// 	//error_msg("case",s1->line_num);
-// 	switch_temp=l1;
-//     merge_list(result->breaklist, s1->breaklist);
-// 	merge_list(result->nextlist,s1->nextlist);
-// 	merge_list(result->caselist, s1->caselist);
+   
 // 	return result;
 
 // }
-// Node* perform_label_identifier(Node* id, long long l1,Node* s1, Node* result){   
-// 	auto it = label_iden.find( id->value );
-// 	if (it == label_iden.end()){
-// 		label_iden.insert({id->value, l1 });
-// 	}
-// 	else{
-// 		cerr<<"The Label already exits" << id->value << endl;
-// 		return result;
-// 	}
-// 	auto it2 = goto_iden.find(id->value);
-// 	if ( it2 != goto_iden.end() ) {
-// 		backpatch(it2->second,l1);
-// 		it2->second.clear();
-// 		goto_iden.erase(id->value);
-// 	}
-//     return result;
-// }
+
+Node* perform_label_identifier(Node* id, long long l1,Node* s1, Node* result){   
+	std::string label = id->value;
+        long long label_instr = l1;
+
+        // Save the label's instruction location
+        label_iden[label] = label_instr;
+
+        // If any gotos are waiting for this label, patch them
+        if (goto_iden.find(label) != goto_iden.end()) {
+            for (GOTO_* g : goto_iden[label]) {
+                g->instr_no = label_instr;
+            }
+            goto_iden.erase(label);
+        }
+        return result;
+}
 
 Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int l2, Node* s1, Node* result, long long int l3){
-
 	backpatch(condition->truelist,l2);
 	g1->res = condition->res;
 	condition->falselist.push_back(g1);
     backpatch(condition->falselist,l3);
 	merge_list(result->nextlist,condition->falselist);
+
+    if (!continueStack.empty()) {
+        backpatch(*continueStack.top(), l1);
+        continueStack.pop();
+    }
+    if (!breakStack.empty()) {
+        backpatch(*breakStack.top(), l3);
+        breakStack.pop();
+    }
+
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l1);
-		backpatch(s1->continuelist,l1);
-		merge_list(result->nextlist,s1->breaklist);
+		merge_list(result->nextlist,s1->nextlist);
 	}
 	GOTO_ * _goto = makeGOTO2(l1);
-
     return result;
 }
+
 Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* condition,GOTO_* q1,Node* result, long long int l3){
     backpatch(condition->truelist,l1);
 	q1->res = condition->res;
 	condition->falselist.push_back(q1);
     backpatch(condition->falselist,l3);
 	merge_list(result->nextlist,condition->falselist);
+    if (!continueStack.empty()) {
+        backpatch(*continueStack.top(), l2);
+        continueStack.pop();
+    }
+    if (!breakStack.empty()) {
+        backpatch(*breakStack.top(), l3);
+        breakStack.pop();
+    }
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l2);
-		backpatch(s1->continuelist,l2);
-		merge_list(result->nextlist,s1->breaklist);
+		merge_list(result->nextlist,s1->nextlist);
 	}
 	GOTO_ * _goto = makeGOTO2(l1);
 	return result;
@@ -388,10 +366,17 @@ Node* perform_for(Node* ex1, long long int l1,Node* condition, long long int l2,
         backpatch( condition->falselist, l3);
 		merge_list(result->nextlist, condition->falselist);
 	}
+    if (!continueStack.empty()) {
+        backpatch(*continueStack.top(), l1);
+        continueStack.pop();
+    }
+    if (!breakStack.empty()) {
+        backpatch(*breakStack.top(), l3);
+        breakStack.pop();
+    }
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l1);
-		backpatch(s1->continuelist,l1);
-		merge_list(result->nextlist, s1->breaklist);
+		merge_list(result->nextlist, s1->nextlist);
 	}
 	GOTO_ * _goto = makeGOTO2(l1);
 	return result;
@@ -403,13 +388,19 @@ Node* perform_for_( Node * ex1, long long int l1, Node * condition, GOTO_ * g1, 
         backpatch( condition->falselist, l4);
 		merge_list(result->nextlist, ex2->falselist);
 	}
+    if (!continueStack.empty()) {
+        backpatch(*continueStack.top(), l2);
+        continueStack.pop();
+    }
+    if (!breakStack.empty()) {
+        backpatch(*breakStack.top(), l4);
+        breakStack.pop();
+    }
 	g1->instr_no = l3;
 	g2->instr_no = l1;
 	if ( s1 != nullptr ) {
 		backpatch(s1->nextlist,l2);
-		backpatch(s1->continuelist,l2);
-		merge_list(result->nextlist, s1->breaklist);
-		merge_list(result->caselist, s1->caselist);
+		merge_list(result->nextlist, s1->nextlist);
 	}
 	GOTO_ * _goto = makeGOTO2(l2);
 	return result;
@@ -422,9 +413,6 @@ Node* perform_block_item(Node* block_item, Node* result) {
         return result;
     }
     merge_list(result->nextlist, block_item->nextlist);
-    merge_list(result->breaklist, block_item->breaklist);
-    merge_list(result->continuelist, block_item->continuelist);
-    merge_list(result->caselist, block_item->caselist);
     return result;
 }
 
@@ -438,10 +426,6 @@ Node* perform_block_item_list(Node* block_item_list,Node* block_item, Node* resu
         return perform_block_item(block_item, result);
     }
     block_item_list->nextlist= block_item->nextlist;
-    merge_list(block_item_list->breaklist, block_item->breaklist);
-    merge_list(block_item_list->continuelist, block_item->continuelist);
-    merge_list(block_item_list->caselist, block_item->caselist);
-
     return block_item_list;
 }
 
@@ -452,35 +436,30 @@ Node* perform_expression(Node* expression, Node* result) {
 } 
 
 Node* perform_goto(Node* id,Node* result){
-	auto it = label_iden.find(id->value);
-	if ( it == label_iden.end() ) {
-		auto it = goto_iden.find(id->value);
-		if(it == goto_iden.end()){
-			GOTO_ * _goto = makeGOTO1();
-			std::vector<GOTO_ * > & vec = * new std::vector<GOTO_ * >;
-			vec.push_back(_goto);
-			goto_iden.insert({id->value, vec });
-		}
-		else{
-			std::vector<GOTO_ *> & vec = it->second;
-			GOTO_ * _goto = makeGOTO1();
-			vec.push_back(_goto);
-		}
-	}
-	else {
-		GOTO_ * _goto = makeGOTO2(it->second);
-	}
+	string label = id->value;
+    GOTO_* g = makeGOTO1();
+    if (label_iden.find(label) != label_iden.end()) {
+        g->instr_no = label_iden[label];
+    } 
+    else {
+        goto_iden[label].push_back(g);
+    }
+    result->nextlist.push_back(g);
 	return result;
 }
 
-Node* perform_jump(Node* jump,Node* result, long long int l1){
+Node* perform_jump(Node* jump,Node* result, long long int l1,bool inSwitch){
     if (jump->value == "continue") {
-		GOTO_ * _goto = makeGOTO2(l1);
-		result->continuelist.push_back(_goto);
+		GOTO_ * _goto = makeGOTO1();
+        continueStack.top()->push_back(_goto);
 	}
 	else if(jump->value == "break"){
-		GOTO_ * _goto = makeGOTO2(l1);
-		result->breaklist.push_back(_goto);
+		GOTO_ * _goto = makeGOTO1();
+        if (inSwitch && !switchBreaks.empty()) {
+            switchBreaks.top()->push_back(_goto);
+        } else {
+            breakStack.top()->push_back(_goto);
+        }
 	}
 	else if (jump->value == "return" ) {
 		 makeRETURN(nullptr);
@@ -520,7 +499,6 @@ Node* performArrayAccess(Node* var, Node* index, Node* result) {
 
 
 Node* perform_func_call_(Node* func_name,Node* result){
-
     if(func_name->dataType->name == "void"){
         emit("LCall",func_name->res,nullptr,nullptr);
         return result;
@@ -531,7 +509,6 @@ Node* perform_func_call_(Node* func_name,Node* result){
         result->res = temp;
         return result;
     }
-    
 }
 
 Node* perform_func_call(Node* func_name, vector<pair<string,Type*>> arguments,Node* result){

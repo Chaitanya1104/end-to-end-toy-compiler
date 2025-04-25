@@ -8,7 +8,7 @@ using namespace std;
 
 // int lineno=1;
 void print_token(const string &token, const string &lexeme) {
-    printf("%-25s %-25s\n",token.c_str(),lexeme.c_str());
+   // printf("%-25s %-25s\n",token.c_str(),lexeme.c_str());
 }
 
 // void inc_liineno(){

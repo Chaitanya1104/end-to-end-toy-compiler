@@ -2,7 +2,6 @@ errors :
 for generating ast.png: dot -Tpng ast.dot -o ast.png
 
 
-
 BASIC FEATURES:
 
 All arithmetic and logical operator       ------------done
@@ -11,21 +10,21 @@ for loop                                  ------------done
 while loop                                ------------done
 do while loop                             ------------done
 switch cases                              ------------done
-array (integer and char)                  ------------done
-pointers                                  ------------done
-structure                                 ------------done
-printf and scanf                          ------------done              
-function call with arguments              ------------done
+array (integer and char)                  ------------partially
+pointers                                  ------------partially
+structure                                 
+printf and scanf                          ------------done             
+function call with arguments              ------------partially
 goto, break and continue                  ------------done
-static keywords                           ------------done
+static keywords                           
 
 
 ADVANCE FEATURES:
 
-Recursive Function call                  ------------done
+Recursive Function call                  
 Class and object 
 Inheritance
-Function call with variable arguments //easy --------done
+Function call with variable arguments //easy 
 Dynamic memory allocation                
 Lambda function
 Function pointer                         
@@ -33,11 +32,11 @@ Command line inpute
 public, private and protected keywords 
 typedef
 Reference   //try easy
-enum, union //easy                        ------------done
+enum, union //easy                        
 File manipulation 
-until loop                                ------------done
-Multi-level pointers // try easy          ------------done
-Multi-dimensional arrays //easy           ------------
+until loop                                            
+Multi-level pointers // try easy         
+Multi-dimensional arrays //easy          
 
 
 
