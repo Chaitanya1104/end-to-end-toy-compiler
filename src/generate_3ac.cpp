@@ -4,6 +4,7 @@
 #include <vector>
 #include "assert.h"
 #include "generate_3ac.h"
+#include "symtab.h"
 
 
 map<string, long long int> label_iden;
@@ -30,11 +31,13 @@ Node* performpostfixop(Node* op,Node* var,Node* result){
     Address* temp = create_new_temp_variable();
     emit("=", var->res, nullptr, temp);
     result->res = temp;
-
+    currentScope->insertTempSymbol(temp->name, var->dataType, 0, 0,currentOffset); // Insert temp into symbol table
+    currentOffset -= 4;
     // Step 2: Prepare increment/decrement
     Address* one = new Address("1", constant); // Constant 1
     Address* temp2 = create_new_temp_variable(); // Will hold var + 1 or var - 1
-
+    currentScope->insertTempSymbol(temp->name, var->dataType, 0, 0,currentOffset);
+    currentOffset -= 4;
     // Choose operation
     string arithmeticOp = (op->nodeType == "INC_OP") ? "+" : "-";
     emit(arithmeticOp, var->res, one, temp2); // temp2 = var + 1 / var - 1
@@ -68,6 +71,8 @@ Node* performprefixop(Node* op, Node* var, Node* result) {
 
     // Step 2: Perform the arithmetic
     Address* temp1 = create_new_temp_variable(); // temp1 = var + 1 or var - 1
+    currentScope->insertTempSymbol(temp1->name, var->dataType, 0, 0,currentOffset);
+    currentOffset -= 4;
     string arithmeticOp = (op->nodeType == "INC_OP") ? "+" : "-";
     emit(arithmeticOp, var->res, one, temp1);
 
@@ -110,7 +115,8 @@ Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result){
     // Step 1: Create a temporary variable to hold the result
     Address* temp = create_new_temp_variable();
     emit(op->value, var1->res, var2->res, temp); // temp = var1 op var2
-
+    currentScope->insertTempSymbol(temp->name, var1->dataType, 0, 0,currentOffset);//check type cast
+    currentOffset -= 4;
     // Step 2: Assign the result to the result node
     result->res = temp;
 
@@ -119,7 +125,8 @@ Node* performarthimaticop(Node* op,Node* var1,Node* var2,Node* result){
 
 Node* performrelop(Node* op, Node* lhs, Node* rhs, Node* parent) {
     Address* cond = create_new_temp_variable();
-
+    currentScope->insertTempSymbol(cond->name, new Type(TypeKind::Primitive, "bool", 1), 0, 0,currentOffset);
+    currentOffset -= 4;
     // Generate comparison: T = a < b
     emit(op->value, lhs->res, rhs->res, cond);
     //instruction_count++; // Important!
@@ -160,6 +167,8 @@ Node* performassignment(Node* op,Node* left, Node* right) {
           // a = b
     } else {
         Address* temp = create_new_temp_variable();
+        currentScope->insertTempSymbol(temp->name, left->dataType, 0, 0,currentOffset);//check type cast
+        currentOffset -= 4;
         if (op->nodeType == "MUL_ASSIGN") {
             emit("*", left->res, right->res, temp);  // T1 = a * b
         } else if (op->nodeType == "DIV_ASSIGN") {
@@ -195,6 +204,8 @@ Node* performlogicalop(Node* op, Node* var1, Node* var2, Node* result) {
         return result;
     }
     Address* temp = create_new_temp_variable();
+    currentScope->insertTempSymbol(temp->name, new Type(TypeKind::Primitive, "bool", 1), 0, 0,currentOffset);
+    currentOffset -= 4;
     if(op->nodeType == "AND_OP"){
         emit("&&",var1->res,var2->res,temp);
         merge_list(result->truelist,var2->truelist);
@@ -483,7 +494,12 @@ Node* performArrayAccess(Node* var, Node* index, Node* result) {
     Address* temp2 = create_new_temp_variable();
     Address* temp3 = create_new_temp_variable();
     Address* temp4 = create_new_temp_variable();
-
+    currentScope->insertTempSymbol(temp->name, new Type(TypeKind::Primitive, "int", 4), 0, 0,currentOffset); // Insert temp into symbol table
+    currentOffset -= 4;
+    currentScope->insertTempSymbol(temp2->name, new Type(TypeKind::Primitive, "int", 4), 0, 0,currentOffset);
+    currentOffset -= 4;
+    currentScope->insertTempSymbol(temp3->name, new Type(TypeKind::Primitive, "int", 4), 0, 0,currentOffset); // check array has issues
+    currentOffset -= 4;
     // Step 2: Calculate the address of the array element
     emit("*", index->res, new Address(to_string(index->dataType->size), constant), temp); // T1 = i * size
     emit("+", var->res, temp, temp2); // temp = base_address + offset,   t2 = a + t1
@@ -505,6 +521,8 @@ Node* perform_func_call_(Node* func_name,Node* result){
     }
     else{
         Address* temp = create_new_temp_variable();
+        currentScope->insertTempSymbol(temp->name, func_name->dataType, 0, 0,currentOffset);
+        currentOffset -= 4;
         emit("LCall",func_name->res,nullptr,temp);
         result->res = temp;
         return result;
@@ -523,7 +541,7 @@ Node* perform_func_call(Node* func_name, vector<pair<string,Type*>> arguments,No
             for(int i = arguments.size()-1;i>=0;i--){
                 stacksize += arguments[i].second->size;  
             }
-            emit("PopParam",new Address(to_string(stacksize),constant),nullptr,nullptr);
+            emit("PopParams",new Address(to_string(stacksize),constant),nullptr,nullptr);
             return result;
     }
     else{
@@ -532,12 +550,14 @@ Node* perform_func_call(Node* func_name, vector<pair<string,Type*>> arguments,No
                 emit("PushParam",new Address(arguments[i].first,VAR),nullptr,nullptr);
             }
             Address* temp = create_new_temp_variable();
+            currentScope->insertTempSymbol(temp->name, func_name->dataType, 0, 0,currentOffset);
+            currentOffset -= 4;
             emit("LCall",func_name->res,nullptr,temp);
             int stacksize = 0;
             for(int i = arguments.size()-1;i>=0;i--){
                 stacksize += arguments[i].second->size;  
             }
-            emit("PopParam",new Address(to_string(stacksize),constant),nullptr,nullptr);
+            emit("PopParams",new Address(to_string(stacksize),constant),nullptr,nullptr);
             
             // emit("LCall",func_name->res,nullptr,temp);
             result->res = temp;
@@ -560,7 +580,7 @@ Node* perform_print_func(Node* func_name, Node* arguments, Node* result){
         Address* temp1 = create_new_temp_variable();
         temp1->name = func_name->value;
         emit("LCall",temp1,nullptr,temp);
-        result->res = temp;
+        result->res = temp;  //check issues present here
         return result;
     }
     return result;

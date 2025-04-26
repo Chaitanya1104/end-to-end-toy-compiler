@@ -14,46 +14,52 @@ void Quad_print(Quad *q, long long int line_no)
     // cout<<q->op<<endl;
     if (q->arg2 != nullptr)
     {
-        fprintf(tacfile, "%lld %s = %s %s %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
+        fprintf(tacfile, "%lld \t%s = %s %s %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
 
         // cout  << q->result->name << " = " << q->arg1->name << " " << q->op << " " << q->arg2->name <<endl;
     }
     else if (q->op == "()")
     {
-        fprintf(tacfile, "%lld %s = (%s)\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld \t%s = (%s)\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
 
         // cout << q->result->name << " = " <<  "(" << q->arg1->name << ")" <<endl;
     }
     else if (q->op == "()s")
     {
-        fprintf(tacfile, "%lld (%s) = %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld \t(%s) = %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
 
         // cout << "(" << q->result->name << ")" << " = " << q->arg1->name <<endl ;
     }
     else if (q->op == "=")
     {
-        fprintf(tacfile, "%lld %s = %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld \t%s = %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str());
         // cout<<"hello\n";
         // cout <<  q->result->name  << " = " << q->arg1->name <<endl;
     }
     else if(q->op == "LCall"){
         if(q->result == nullptr){
-            fprintf(tacfile,"%lld LCall %s\n", line_no,q->arg1->name.c_str());
+            fprintf(tacfile,"%lld \tLCall %s\n", line_no,q->arg1->name.c_str());
         }
         else{
-            fprintf(tacfile,"%lld %s = LCall %s\n",line_no,q->result->name.c_str(),q->arg1->name.c_str());
+            fprintf(tacfile,"%lld \t%s = LCall %s\n",line_no,q->result->name.c_str(),q->arg1->name.c_str());
         }
     }
     else if(q->op == "PushParam"){
-        fprintf(tacfile,"%lld PushParam %s\n",line_no,q->arg1->name.c_str());
+        fprintf(tacfile,"%lld \tPushParam %s\n",line_no,q->arg1->name.c_str());
     }
-    else if(q->op == "PopParam"){
+    else if(q->op == "PopParams"){
         //cout<<"hello\n";
-        fprintf(tacfile,"%lld PopParam %s\n",line_no,q->arg1->name.c_str());
-    }   
+        fprintf(tacfile,"%lld \tPopParams %s\n",line_no,q->arg1->name.c_str());
+    }
+    else if(q->op == "funcLabel"){
+        fprintf(tacfile,"%lld %s:\n",line_no,q->arg1->name.c_str());
+    }
+    else if(q->op == "EndFunc"){
+        fprintf(tacfile,"%lld \tEndFunc\n",line_no);
+    } 
     else
     {
-        fprintf(tacfile, "%lld %s = %s %s\n", line_no, q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
+        fprintf(tacfile, "%lld \t%s = %s %s\n", line_no, q->result->name.c_str(), q->op.c_str(), q->arg1->name.c_str());
 
         // cout << q->result->name << " = " << q->op << " " << q->arg1->name <<endl;
     }
@@ -100,25 +106,29 @@ void GOTO_::print(long long int line_no)
 {
     if (instr_no == 0)
     {
-        fprintf(tacfile, "%lld goto \n",line_no);
+        fprintf(tacfile, "%lld \tgoto \n",line_no);
         return;
     } // Safety check
 
+    // if(res->name == "BeginFunc"){
+    //     fprintf(tacfile, "%lld \tBeginFunc %lld\n", line_no, instr_no);
+    //     return;
+    // }
     if (res == nullptr)
     {
         // Unconditional jump
-        fprintf(tacfile, "%lld goto %lld\n", line_no, instr_no);
+        fprintf(tacfile, "%lld \tgoto %lld\n", line_no, instr_no);
     }
     else
     {
         // Conditional jump
         if (condition)
         {
-            fprintf(tacfile, "%lld ifTrue %s goto %lld\n", line_no, res->name.c_str(), instr_no);
+            fprintf(tacfile, "%lld \tifTrue %s goto %lld\n", line_no, res->name.c_str(), instr_no);
         }
         else
         {
-            fprintf(tacfile, "%lld ifFalse %s goto %lld\n", line_no, res->name.c_str(), instr_no);
+            fprintf(tacfile, "%lld \tifFalse %s goto %lld\n", line_no, res->name.c_str(), instr_no);
         }
     }
 }
@@ -150,6 +160,15 @@ GOTO_ *makeGOTO3(Address *l, bool cond)
     return g;
 }
 
+GOTO_ *makeGOTO4(Address *l)
+{
+    GOTO_ *g = new GOTO_();
+    g->res = l;
+    tac_code.push_back({g, instruction_count});
+    instruction_count++;
+    return g;
+}
+
 RETURN::RETURN() : res(nullptr) {};
 
 RETURN *makeRETURN(Address *r)
@@ -165,12 +184,12 @@ void RETURN::print(long long int line_no)
 {
     if (res == nullptr)
     {
-        fprintf(tacfile, "%lld return\n", line_no);
+        fprintf(tacfile, "%lld \treturn\n", line_no);
         // instruction_count++;
     }
     else
     {
-        fprintf(tacfile, "%lld return %s\n", line_no, res->name.c_str());
+        fprintf(tacfile, "%lld \treturn %s\n", line_no, res->name.c_str());
         // instruction_count++;
     }
 }

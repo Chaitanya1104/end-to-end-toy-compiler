@@ -216,6 +216,7 @@ pair<bool,int> areCompatible(Type* type1, Type* type2, string op){
         }
         else{
             cout<<type1->name<<" "<<type2->name<<endl;
+            cout<<type1->isPointer<<" "<<type2->isPointer<<endl;
             return {false,0};
         } 
     }

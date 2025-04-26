@@ -1,5 +1,4 @@
 %code requires {
-    
     #include "ast.h"  // Make sure Node* is known before %union
     #include "symtab.h"
     #include "3ac.h"
@@ -55,7 +54,6 @@ void print_tac() {
         fclose(tacfile); // close and delete temp file
     }
 }
-
 // void insertFuncSymbol(const string &name, const string &type) {
 // 	if(!type.empty())symbolTable.push_back(make_pair(name,"function/procedure with return type " +type));
 // }
@@ -67,8 +65,6 @@ void print_tac() {
 // string ptr = "";
 
 
-SymbolTable* currentScope = new SymbolTable(nullptr);
-SymbolTable* globalScope = new SymbolTable(nullptr);
 
 //Predefined types
 Type* intType = new Type(TypeKind::Primitive, "int", 4);
@@ -92,6 +88,7 @@ long long int instr_cnt = 0;
 long long int goto_break = 0;
 int defaultLabel = -1;
 GOTO_* parser_switch_jump = nullptr;
+long long int paramoffset = 0;
 
 %}
 
@@ -227,12 +224,26 @@ primary_expression
                             }
                             else {
                               $$->dataType = globalScope->lookup($1->value)->type;
-                              $$->res=new Address($1->value,VAR);
+                              if(globalScope->lookup($1->value)->isFunction){
+                                $$->res = new Address($1->value,VAR);
+                                }
+                                else{
+                                    string s = $1->value + "#0";
+                                    $$->res= new Address(s,VAR);
+                                }
                             }
                           }
                           else {
                             $$->dataType = currentScope->lookup($1->value)->type;
-                            $$->res=new Address($1->value,VAR);
+                            $$->dataType->isPointer = currentScope->lookup($1->value)->isPointer;
+                            //  cout<<$1->value<<" "<<$$->dataType->isPointer<<endl;
+                            if(currentScope->lookup($1->value)->isFunction){
+                                $$->res = new Address($1->value,VAR);
+                            }
+                            else{
+                                string s = $1->value + "#" + to_string(currentScope->scopeCounter);
+                                $$->res= new Address(s,VAR);
+                            }
                           }
                            }
     | CONSTANT 			{ 
@@ -260,7 +271,7 @@ primary_expression
          $$->res=new Address($1->value,constant);
          }
     | STRING_LITERAL 	{
-         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 1); $$->isArray = true; 
+         $$ = $1; $$->dataType = new Type(TypeKind::Primitive, charType, 8); $$->isPointer = true; 
         //  Address* temp =create_new_temp_variable();
         //  $1->res=new Address($1->value,constant);
         //   emit("=", $1->res, nullptr, temp);
@@ -1047,9 +1058,21 @@ declaration
         $$ = new Node("declaration", "", 0);
         $$->addChild($1);
         $$->addChild($2);
-        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
-        if(currentScope->parent==nullptr)globalScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
+        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass,inFunction,currentOffset);
+        if(currentScope->parent==nullptr){
+            globalScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass,false,0);
+        }
+        for(auto id : $2->identifiers){
+            if(id.second.second && inFunction){
+                currentOffset -= 8;
+            }
+            else if(inFunction){
+                currentOffset -= 4;
+            }
+        }
+        
         $2->freeIdentifiers();
+        
     }
     ;
 
@@ -1093,9 +1116,10 @@ init_declarator
         $$->addChild($1);
         $$->addChild($2);
         $$->addChild($3);
-        
+        $1->res->name = $1->res->name + "#" + to_string(currentScope->scopeCounter);
         $$ = performassignment($2, $1, $3);
         $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
+        // cout<<$1->value<<" "<<$1->isPointer<<endl;
     }
     ;
 
@@ -1185,7 +1209,7 @@ struct_declaration
         $$->addChild($1);
         $$->addChild($2);
         $$->addChild($3);
-        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
+        currentScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass,false,0);
         // if(currentScope->parent != nullptr) {
         //     if(currentScope->parent->parent == nullptr) {
         //         globalScope->insertsymbols($2->identifiers, $1->dataType, 0, 0, $1->storageClass);
@@ -1285,6 +1309,7 @@ declarator
     }
     | direct_declarator {
         $$ = $1;
+        $$->isPointer = false;
     }
     ;
 
@@ -1368,7 +1393,9 @@ parameter_declaration
 		$$->addChild($1);
 		$$->addChild($2);
 		$$->paramTypes.push_back({$2->value,$1->dataType});
-		currentScope->insertSymbol({$2->value,{$2->isArray,$2->isPointer}}, $1->dataType, 0, 0, $1->storageClass);
+		currentScope->insertSymbol({$2->value,{$2->isArray,$2->isPointer}}, $1->dataType, 0, 0, $1->storageClass,1);
+        // if($2->dataType->isPointer)paramoffset+=8;
+        // else paramoffset += 4;
 		 }
     | declaration_specifiers abstract_declarator { $$ = new Node("parameter declaration", "", 0); $$->addChild($1); $$->addChild($2); }
     | declaration_specifiers { $$ = new Node("parameter declaration", "", 0); $$->addChild($1); }
@@ -1433,7 +1460,7 @@ statement
     ;
 
 labeled_statement
-    : IDENTIFIER ':' M_label statement { 
+    : IDENTIFIER ':' M_label block_item { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
         $$=perform_label_identifier($1,$3,$4,$$);
         
@@ -1453,7 +1480,7 @@ labeled_statement
         perform_label_case($2,$4);
         
     }
-    | DEFAULT ':' M_label statement { 
+    | DEFAULT ':' M_label block_item { 
         $$ = new Node("labeled statement", "", 0); $$->addChild($1); $$->addChild($2); $$->addChild($4);
         // $$=perform_label_default($3,$4,$$); 
              default_cnt++;
@@ -1759,16 +1786,21 @@ external_declaration
     ;
 
 function_definition
-    : declaration_specifiers declarator compound_statement_no_scope {
+    : declaration_specifiers declarator {
+        emit("funcLabel",$2->res,nullptr,nullptr);
+        // makeGOTO4(new Address("BeginFunc",VAR));
+    } compound_statement_no_scope {
         $$ = new Node("function_definition", "", 0);
         $$->addChild($1);
         $$->addChild($2);
-        $$->addChild($3);
+        $$->addChild($4);
 		currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
 		currentScope = currentScope->exitScope();
         if(currentScope->parent == nullptr)globalScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
         inFunction = false;
         returnType = nullptr;
+        currentOffset = 0;
+        // emit("EndFunc",nullptr,nullptr,nullptr);
     }
     ;
 
@@ -1797,6 +1829,11 @@ int main() {
         perror("Could not open tacfile");
         exit(EXIT_FAILURE);
     }
+    currentScope = new SymbolTable(nullptr);
+    currentScope->scopeCounter = 0;
+    globalScope = new SymbolTable(nullptr);
+    globalScope->scopeCounter = 0;
+    currentOffset = 0;
     // printf("------------------------------------------------------\n");
     // printf("%-25s %-25s\n", "Lexeme", "Token");
     // printf("------------------------------------------------------\n");
@@ -1820,7 +1857,7 @@ int main() {
     /* if (root) {
         generateGraph(root, "../ast.dot");
     } */
-
+    
 	// delete root;
     return 0;
 }

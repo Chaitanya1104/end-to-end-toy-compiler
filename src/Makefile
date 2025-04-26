@@ -1,7 +1,7 @@
 CC = g++
 LEX = flex
 BIS = bison
-CFLAGS = -std=c++17 -W -Wno-sign-compare -Wno-unused-parameter -Wno-deprecated
+CFLAGS = -std=c++17 -g -W -Wno-sign-compare -Wno-unused-parameter -Wno-deprecated
 
 TARGET = parser
 
@@ -30,7 +30,7 @@ all: $(TARGET)
 $(TARGET): $(LEX_SRC) $(BIS_SRC) $(AST_SRC) $(AST_HDR)
 	$(BIS) -d -v $(BIS_SRC) -o $(BIS_GEN)
 	$(LEX) -o $(LEX_GEN) $(LEX_SRC)
-	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN) $(AST_SRC) $(SYMTAB_SRC) $(TYPES_SRC) $(_3AC_SRC) $(_3AC_GEN)
+	$(CC) $(CFLAGS) -o $(TARGET) $(LEX_GEN) $(BIS_GEN) $(AST_SRC) $(SYMTAB_SRC) $(TYPES_SRC) $(_3AC_SRC) $(_3AC_GEN) 
 
 clean:
 	rm -f $(TARGET) $(LEX_GEN) $(BIS_GEN) $(BIS_HDR) $(BIS_OUT)

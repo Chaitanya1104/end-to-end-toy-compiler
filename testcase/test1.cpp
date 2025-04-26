@@ -22,20 +22,17 @@
 // }
 
 int main(){
-    int a;
-    a=1;
-    switch(a){
-        case 1:
-            a=2;
-            break;
-        case 2:
-            a=3;
-            break;
-        default:
-            a=4;
-    }
-    
+    int a = 1;
+    int b = 1;
+    int c = 1,*d;
+    c = a + b*2;
+    return 0;
 //     // for(int i=0;i<5;i++){
 //     //     continue;
 //     // }
+}
+
+int sum(){
+    int a = 1;
+    return a;
 }

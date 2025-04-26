@@ -1,11 +1,11 @@
 #include "symtab.h"
 
 Symbol::Symbol(string name, Type* type, int scope, int lineDefined)
-    : name(name), type(type), scope(scope), isArray(false), size(0), isFunction(false), lineDefined(lineDefined) {}
+    : name(name), type(type), scope(scope), isArray(false), size(0), isFunction(false), lineDefined(lineDefined), istemp(false) {}
 
-SymbolTable::SymbolTable(SymbolTable* parent) : parent(parent) {}
+SymbolTable::SymbolTable(SymbolTable* parent) : parent(parent),scopeCounter(scopeCounter+1) {}
 
-bool SymbolTable::insertSymbol(pair<string,pair<bool,bool>> name_type, Type* data_type, int scope, int lineDefined, string storageClass) {
+bool SymbolTable::insertSymbol(pair<string,pair<bool,bool>> name_type, Type* data_type, int scope, int lineDefined, string storageClass,long long int currOffset) {
     if (!data_type) {
         cerr << "Error: Null type passed to insertsymbols.\n";
         return false;
@@ -17,25 +17,56 @@ bool SymbolTable::insertSymbol(pair<string,pair<bool,bool>> name_type, Type* dat
     
     table[name_type.first] = Symbol(name_type.first, data_type, scope, lineDefined);
     table[name_type.first].storageClass = storageClass;
+    if(currOffset==1){
+        //global or func param
+    }
+    else if(name_type.second.second){
+        table[name_type.first].offset = currOffset-8;//pointers
+    }
+    else{
+         table[name_type.first].offset = currOffset-4;//int
+    }
     //for arrays
     table[name_type.first].isArray = name_type.second.first;
     table[name_type.first].type->isArray = name_type.second.first;
     //for pointers
     table[name_type.first].isPointer = name_type.second.second;
     table[name_type.first].type->isPointer = name_type.second.second;
-    
+    // cout<<name_type.first<<" "<<table[name_type.first].type->isPointer<<endl;
     return true;
 }
 
-void SymbolTable::insertsymbols(vector<pair<string,pair<bool,bool>>>& identifiers, Type* data_type, int scope, int lineDefined, string storageClass) {
+bool SymbolTable::insertTempSymbol(string name, Type* data_type, int scope, int lineDefined, long long int currOffset) {
+    if (!data_type) {
+        cerr << "Error: Null type passed to insertTempSymbol.\n";
+        return false;
+    }
+    if (table.find(name) != table.end()) {
+        cerr << "Error: '" << name << "' is already declared in this scope.\n";
+        return false;
+    }
+    
+    table[name] = Symbol(name, data_type, scope, lineDefined);
+    table[name].istemp = true;
+    table[name].isPointer = false;
+    table[name].offset = currOffset - 4;//pointer update required
+    return true;
+}
+
+void SymbolTable::insertsymbols(vector<pair<string,pair<bool,bool>>>& identifiers, Type* data_type, int scope, int lineDefined, string storageClass, bool inFunction,long long int currOffset) {
     if(!identifiers.size())return;
     if (!data_type) {
         cerr << "Error: Null type passed to insertsymbols.\n";
         cerr << identifiers[0].first << "\n";
         return;
     }
+    if(!inFunction)currOffset = 1;
     for(auto id : identifiers) {
-        insertSymbol(id, data_type, scope, lineDefined, storageClass);
+        insertSymbol(id, data_type, scope, lineDefined, storageClass,currOffset);
+        if(inFunction){
+            if(id.second.second)currOffset -=8;
+            else currOffset -= 4;
+        }
     }
 
 }
@@ -54,6 +85,7 @@ bool SymbolTable::insertFuncSymbol(string name, Type* return_type, int scope, in
     table[name].isFunction = true;
     table[name].isPointer = false;
     table[name].storageClass = storageClass;
+    table[name].offset = 0;
     if(!paramTypes.empty())table[name].paramTypes = paramTypes;
     return true;
 }
@@ -76,7 +108,7 @@ SymbolTable* SymbolTable::exitScope() {
         cerr << "Error: No parent scope to exit to.\n";
         return nullptr;
     }
-   // display();
+    display();
     return parent;
 }
 
@@ -91,6 +123,13 @@ SymbolTable* SymbolTable::exitScope() {
 //     }
 //     cout << "--------------------------------------------------\n";
 // }
+
+SymbolTable* currentScope = nullptr;
+SymbolTable* globalScope = nullptr;
+long long int currentOffset = 0;
+
+
+
 void SymbolTable::display() {
     cout << "==================================================\n";
     cout << "Symbol Table (Current Scope Only):\n";
@@ -102,6 +141,7 @@ void SymbolTable::display() {
          << setw(8)  << "Func"
          << setw(8)  << "Array"
          << setw(10) << "Pointer"
+         << setw(8)  << "Offset"
          << "Params\n";
     cout << "--------------------------------------------------\n";
 
@@ -113,7 +153,8 @@ void SymbolTable::display() {
              << setw(8)  << sym.lineDefined
              << setw(8)  << (sym.isFunction ? "yes" : "no")
              << setw(8)  << (sym.isArray ? "yes" : "no")
-             << setw(10) << (sym.isPointer ? "yes" : "no");
+             << setw(10) << (sym.isPointer ? "yes" : "no")
+             << setw(8)  << sym.offset ;
 
         if (sym.isFunction && !sym.paramTypes.empty()) {
             cout << "(";
