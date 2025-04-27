@@ -1,7 +1,7 @@
 CC = g++
 LEX = flex
 BIS = bison
-CFLAGS = -std=c++17
+CFLAGS = -std=c++17 -g
 
 TARGET = parser
 

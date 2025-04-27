@@ -14,19 +14,25 @@ int main(){
 //     int c;
 //     c=sum(3,4);
 //    label1:
-    while(i<5){
-        i++;
-        break;
-    }
-    i++;
-    // a=i*10;
+//     while(i<5){
+//         i++;
+//         break;
+//     }
+//     a=i*10;
+// }
+
+int main(){
+    int a = 1;
+    int b = 1;
+    int c = 1,*d;
+    c = a + b*2;
+    return 0;
+//     // for(int i=0;i<5;i++){
+//     //     continue;
+//     // }
 }
 
-// int main(){
-//     int a;
-//     a=1;
-//     int b;
-//     b=2;
-//     int c;
-//     c=a+b;
-// }
+int sum(){
+    int a = 1;
+    return a;
+}
