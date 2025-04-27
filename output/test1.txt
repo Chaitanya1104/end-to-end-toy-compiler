@@ -6,18 +6,59 @@ Error Report:
 
 3AC code: 
 ------------------------------------------------------
-1 a = 1
-2 goto 9
-3 a = 2
-4 goto 14
-5 a = 3
-6 goto 14
-7 a = 4
-8 goto 14
-9 T1 = a == 1
-10 ifTrue T1 goto 3
-11 T2 = a == 2
-12 ifTrue T2 goto 5
-13 goto 7
+1 i = 0
+2 T1 = i < 5
+3 ifFalse T1 goto 10
+4 T2 = i
+5 T3 = i + 1
+6 i = T3
+7 goto 9
+8 goto 2
+9 T4 = i
+10 T5 = i + 1
+11 i = T5
 ------------------------------------------------------
 ------------------------------------------------------
+
+Block code: 
+------------------------------------------------------
+
+====== Basic Block #0 (Next Use Info) ======
+1 i = 0
+  [Live Variables]: 
+===========================
+
+====== Basic Block #1 (Next Use Info) ======
+2 T1 = i < 5
+  [Live Variables]: 
+3 ifFalse T1 goto 10
+  [Live Variables]: 
+===========================
+
+====== Basic Block #2 (Next Use Info) ======
+4 T2 = i
+  [Live Variables]: 
+(i next use at 5) 5 T3 = i + 1
+  [Live Variables]: 
+6 i = T3
+  [Live Variables]: 
+7 goto 9
+  [Live Variables]: 
+===========================
+
+====== Basic Block #3 (Next Use Info) ======
+8 goto 2
+  [Live Variables]: 
+===========================
+
+====== Basic Block #4 (Next Use Info) ======
+9 T4 = i
+  [Live Variables]: 
+===========================
+
+====== Basic Block #5 (Next Use Info) ======
+10 T5 = i + 1
+  [Live Variables]: 
+11 i = T5
+  [Live Variables]: 
+===========================

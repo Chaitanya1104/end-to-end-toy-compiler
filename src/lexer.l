@@ -1,5 +1,5 @@
 %{
-#include "parser.tab.hpp"
+#include "parser.tab.h"
 #include "ast.h"
 #include <iostream>
 #include <string>

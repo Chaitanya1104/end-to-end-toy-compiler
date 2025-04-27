@@ -94,6 +94,7 @@ public:
 // Global AST root node
 extern Node* root;
 extern FILE* tacfile;
+
 void generateGraph(Node* root, const std::string& filename);
 
 #endif 

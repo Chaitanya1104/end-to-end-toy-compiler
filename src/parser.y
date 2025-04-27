@@ -4,6 +4,7 @@
     #include "symtab.h"
     #include "3ac.h"
     #include "generate_3ac.h"
+    #include "code_gen.h"
     //#include "type.h"
 }
 
@@ -52,9 +53,23 @@ void print_tac() {
         while (fgets(buffer, sizeof(buffer), tacfile)) {
             printf("%s", buffer);
         }
+        freopen(NULL, "w+", tacfile);// close and delete temp file
+    }
+}
+
+void printblocks() {
+    if (tacfile) {
+        rewind(tacfile);
+        printf("\nBlock code: \n");
+        printf("------------------------------------------------------\n");
+        char buffer[256];
+        while (fgets(buffer, sizeof(buffer), tacfile)) {
+            printf("%s", buffer);
+        }
         fclose(tacfile); // close and delete temp file
     }
 }
+
 
 // void insertFuncSymbol(const string &name, const string &type) {
 // 	if(!type.empty())symbolTable.push_back(make_pair(name,"function/procedure with return type " +type));
@@ -1821,6 +1836,16 @@ int main() {
         generateGraph(root, "../ast.dot");
     } */
 
-	// delete root;
+	// delete root;\
+    // basicfile = tmpfile();
+    //if (!tacfile) {
+    //    perror("Could not open tacfile");
+    //    exit(EXIT_FAILURE);
+    //} 
+    build_basic_blocks();
+    //print_basic_blocks();
+    compute_next_use() ;
+    print_next_use_info();
+    printblocks();
     return 0;
 }

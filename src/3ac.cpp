@@ -15,7 +15,6 @@ void Quad_print(Quad *q, long long int line_no)
     if (q->arg2 != nullptr)
     {
         fprintf(tacfile, "%lld %s = %s %s %s\n", line_no, q->result->name.c_str(), q->arg1->name.c_str(), q->op.c_str(), q->arg2->name.c_str());
-
         // cout  << q->result->name << " = " << q->arg1->name << " " << q->op << " " << q->arg2->name <<endl;
     }
     else if (q->op == "()")
@@ -92,7 +91,6 @@ void emit(string op, Address *arg1, Address *arg2, Address *result)
 
 void Quad::print(long long int line_no)
 {   
-    // cout<<"hey\n";
     Quad_print(this, line_no);
 }
 
