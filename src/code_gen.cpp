@@ -1,8 +1,8 @@
 #include "code_gen.h"
-#include <set>
-#include <vector>
 
 vector<BasicBlock> basic_blocks;
+RegisterManager regman;
+MemoryManager memman;
 
 int find_block_containing(long long int line_no) {
     for (int i = 0; i < basic_blocks.size(); ++i) {
@@ -132,6 +132,130 @@ void compute_next_use() {
         reverse(block.annotated_instructions.begin(), block.annotated_instructions.end());
     }
 }
+
+string load_operand(Address* addr) {
+    if (!addr) return "";
+
+    string reg = regman.get_register_for_var(addr->name);
+    if (reg != "") {
+        return reg;
+    }
+
+    reg = regman.get_free_register(addr->name);
+    if (reg != "") {
+        if (isdigit(addr->name[0]) || addr->name[0] == '-') {
+            // Immediate
+            printf("\tmov %s, %s\n", reg.c_str(), addr->name.c_str());
+        } else {
+            // Variable from memory
+            memman.assign_memory(addr->name);
+            printf("\tmov %s, qword ptr [rbp%+lld]\n", reg.c_str(), memman.get_offset(addr->name));
+        }
+        return reg;
+    }
+
+    printf("// No free register! Spilling needed!\n");
+    return "";
+}
+
+
+void perform_arithmetic(string op, string dest_reg, string src_reg) {
+    if (op == "+") {
+        printf("\tadd %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+    }
+    else if (op == "-") {
+        printf("\tsub %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+    }
+    else if (op == "*") {
+        printf("\timul %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+    }
+    else if (op == "/") {
+        if (dest_reg != "rax") {
+            printf("\tmov rax, %s\n", dest_reg.c_str());
+        }
+        printf("\tcqo\n");  // Sign extend rax into rdx:rax
+        printf("\tidiv %s\n", src_reg.c_str());
+        // rax contains the result
+    }
+}
+
+
+void store_result(Address* result, string from_reg) {
+    if (!result) return;
+
+    string res_reg = regman.get_register_for_var(result->name);
+    if (res_reg == "") {
+        res_reg = regman.get_free_register(result->name);
+        if (res_reg != "") {
+            printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
+        }
+        else {
+            memman.assign_memory(result->name);
+            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(result->name), from_reg.c_str());
+        }
+    }
+    else {
+        printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
+    }
+}
+
+void handle_immediate(Address* src, Address* dest) {
+    if (!src || !dest) return;
+
+    if (!isdigit(src->name[0]) && src->name[0] != '-') {
+        printf("// Error: Not an immediate value\n");
+        return;
+    }
+
+    string dest_reg = regman.get_register_for_var(dest->name);
+    if (dest_reg == "") {
+        dest_reg = regman.get_free_register(dest->name);
+        if (dest_reg != "") {
+            printf("\tmov %s, %s\n", dest_reg.c_str(), src->name.c_str());
+        }
+        else {
+            memman.assign_memory(dest->name);
+            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(dest->name), src->name.c_str());
+        }
+    }
+    else {
+        printf("\tmov %s, %s\n", dest_reg.c_str(), src->name.c_str());
+    }
+}
+
+
+void generate_assembly() {
+    for (auto &block : basic_blocks) {
+        for (auto &[instr, line_no] : block.instructions) {
+            Quad* q = dynamic_cast<Quad*>(instr);
+            if (q != nullptr) {
+                if (q->op == "=" && q->arg1 != nullptr) {
+                    if (isdigit(q->arg1->name[0]) || q->arg1->name[0] == '-') {
+                        handle_immediate(q->arg1, q->result);
+                    }
+                    else {
+                        string src_reg = load_operand(q->arg1);
+                        store_result(q->result, src_reg);
+                    }
+                }
+                else if (q->op == "+" || q->op == "-" || q->op == "*" || q->op == "/") {
+                    string reg1 = load_operand(q->arg1);
+                    string reg2 = load_operand(q->arg2);
+                    if (reg1 != "" && reg2 != "") {
+                        perform_arithmetic(q->op, reg1, reg2);
+                        if (q->op == "/") {
+                            store_result(q->result, "rax");
+                        } else {
+                            store_result(q->result, reg1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
 
 void print_next_use_info() {
     int bb_num = 0;
