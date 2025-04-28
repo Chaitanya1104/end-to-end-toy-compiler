@@ -31,10 +31,12 @@ class RegisterManager {
         vector<string> registers = {"r10", "r11", "r8", "r9", "rsi", "rdi", "rcx", "rdx", "rax"};
         map<string, bool> is_free;
         map<string, string> reg_to_var;
+        map<string,bool> in_use;
     
         RegisterManager() {
             for (auto &reg : registers) {
                 is_free[reg] = true;
+                in_use[reg] = false;
             }
         }
     
@@ -72,7 +74,7 @@ class MemoryManager {
     public:
         map<string, long long int> var_offset;  // variable name → memory offset
         long long int curr_offset = 0;  // stack grows negatively
-    
+        map<string,vector<string>> addr_descr;
         MemoryManager() {
             curr_offset = 0;
         }
@@ -81,6 +83,7 @@ class MemoryManager {
             if (var_offset.find(var_name) == var_offset.end()) {
                 curr_offset -= 8; // 8 bytes for 64-bit architecture
                 var_offset[var_name] = curr_offset;
+                // addr_descr[var_name].push_back(to_string(curr_offset));
             }
         }
     

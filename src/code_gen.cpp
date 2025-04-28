@@ -133,6 +133,27 @@ void compute_next_use() {
     }
 }
 
+void store_result(Address* result, string from_reg) {
+    if (!result) return;
+
+    string res_reg = regman.get_register_for_var(result->name);
+    if (res_reg == "") {
+        res_reg = regman.get_free_register(result->name);
+        if (res_reg != "") {
+            printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
+            memman.addr_descr[result->name].push_back(res_reg);
+        }
+        else {
+            memman.assign_memory(result->name);
+            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(result->name), from_reg.c_str());
+
+        }
+    }
+    else {
+        printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
+    }
+}
+
 string load_operand(Address* addr) {
     if (!addr) return "";
 
@@ -150,12 +171,22 @@ string load_operand(Address* addr) {
             // Variable from memory
             memman.assign_memory(addr->name);
             printf("\tmov %s, qword ptr [rbp%+lld]\n", reg.c_str(), memman.get_offset(addr->name));
+            memman.addr_descr[addr->name].push_back(reg);
         }
         return reg;
     }
-
-    printf("// No free register! Spilling needed!\n");
-    return "";
+    if(regman.in_use["r11"]){
+        store_result(new Address(regman.reg_to_var["r10"],VAR),"r10");  // Store in memory if no free register
+        regman.free_register("r10");
+        return "r10";
+    }
+    else{
+        store_result(new Address(regman.reg_to_var["r11"],VAR),"r11");  // Store in memory if no free register
+        regman.free_register("r11");
+        // printf("// No free register! Spilling needed!\n");
+        return "r11";
+    }
+    
 }
 
 void generate_goto(GOTO_* g, long long int line_no) {
@@ -183,6 +214,21 @@ void perform_bitwise(string op, string dest_reg, string src_reg) {
     if (temp_reg == "") {
         printf("// No free register for bitwise temp copy!\n");
         temp_reg = dest_reg;  // fallback (dangerous)
+        if(!regman.in_use["r10"]){
+            store_result(new Address(regman.reg_to_var["r10"],VAR),"r10");  // Store in memory if no free register
+            regman.free_register("r10");
+            temp_reg = "r10";
+        }
+        else if(!regman.in_use["r11"]){
+            store_result(new Address(regman.reg_to_var["r11"],VAR),"r11");  // Store in memory if no free register
+            regman.free_register("r11");
+            temp_reg = "r11";
+        }
+        else{
+            store_result(new Address(regman.reg_to_var["r9"],VAR),"r9");  // Store in memory if no free register
+            regman.free_register("r9");
+            temp_reg = "r9";
+        }
     } else {
         printf("\tmov %s, %s\n", temp_reg.c_str(), dest_reg.c_str());
     }
@@ -222,8 +268,21 @@ void perform_comparison(string op, string reg1, string reg2, Address* result) {
     }
 
     if (dest_reg == "") {
-        memman.assign_memory(result->name);
-        dest_reg = "r10"; // fallback temp register
+        if(!regman.in_use["r10"]){
+            store_result(new Address(regman.reg_to_var["r10"],VAR),"r10");  // Store in memory if no free register
+            regman.free_register("r10");
+            dest_reg = "r10";
+        }
+        else if(!regman.in_use["r11"]){
+            store_result(new Address(regman.reg_to_var["r11"],VAR),"r11");  // Store in memory if no free register
+            regman.free_register("r11");
+            dest_reg = "r11";
+        }
+        else{
+            store_result(new Address(regman.reg_to_var["r9"],VAR),"r9");  // Store in memory if no free register
+            regman.free_register("r9");
+            dest_reg = "r9";
+        }
     }
 
     string dest8 = get_8bit_register(dest_reg);
@@ -264,6 +323,8 @@ void perform_shift(string op, string dest_reg, string src_reg) {
     }
     else {
         // src_reg is variable (register value)
+        store_result(new Address(regman.reg_to_var["rcx"],VAR),"rcx");  // Store in memory if no free register
+        regman.free_register("rcx");
         printf("\tmov rcx, %s\n", src_reg.c_str());  // Copy shift amount into rcx
         if (op == "<<") {
             printf("\tshl %s, cl\n", dest_reg.c_str());
@@ -296,24 +357,7 @@ void perform_arithmetic(string op, string dest_reg, string src_reg) {
 }
 
 
-void store_result(Address* result, string from_reg) {
-    if (!result) return;
 
-    string res_reg = regman.get_register_for_var(result->name);
-    if (res_reg == "") {
-        res_reg = regman.get_free_register(result->name);
-        if (res_reg != "") {
-            printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
-        }
-        else {
-            memman.assign_memory(result->name);
-            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(result->name), from_reg.c_str());
-        }
-    }
-    else {
-        printf("\tmov %s, %s\n", res_reg.c_str(), from_reg.c_str());
-    }
-}
 
 void handle_immediate(Address* src, Address* dest) {
     if (!src || !dest) return;
@@ -361,6 +405,11 @@ void generate_assembly() {
 
             if (q != nullptr) {
                 if(q->op == "funcLabel"){
+                    memman.curr_offset = 0;
+                    memman.addr_descr.clear();
+                    memman.var_offset.clear();
+                    regman.reg_to_var.clear();
+                    regman = RegisterManager();
                     if(q->arg1->name == "main"){
                         ismain = 1;
                         printf("_start:\n");
@@ -383,7 +432,9 @@ void generate_assembly() {
                 }
                 else if (q->op == "+" || q->op == "-" || q->op == "*" || q->op == "/") {
                     string reg1 = load_operand(q->arg1);
+                    regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
+                    regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
                         perform_arithmetic(q->op, reg1, reg2);
                         if (q->op == "/") {
@@ -395,7 +446,9 @@ void generate_assembly() {
                 }
                 else if (q->op == "&" || q->op == "|" || q->op == "^") {
                     string reg1 = load_operand(q->arg1);
+                    regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
+                    regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
                         perform_bitwise(q->op, reg1, reg2);
                         store_result(q->result, reg1);
@@ -403,7 +456,9 @@ void generate_assembly() {
                 }
                 else if (q->op == "<" || q->op == "<=" || q->op == ">" || q->op == ">=" || q->op == "==" || q->op == "!=") {
                     string reg1 = load_operand(q->arg1);
+                    regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
+                    regman.in_use[reg1] = true;
                     if (reg1 != "" && reg2 != "") {
                         perform_comparison(q->op, reg1, reg2, q->result);
                     }
