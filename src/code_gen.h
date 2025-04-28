@@ -2,6 +2,7 @@
 #define CODE_GEN_H
 #include <cstdio>
 #include "3ac.h"
+#include "symtab.h"
 #include <set>
 #include <map>
 #include <vector>

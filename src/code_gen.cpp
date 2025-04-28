@@ -1,5 +1,5 @@
 #include "code_gen.h"
-
+#include <algorithm>
 vector<BasicBlock> basic_blocks;
 RegisterManager regman;
 MemoryManager memman;
@@ -158,6 +158,122 @@ string load_operand(Address* addr) {
     return "";
 }
 
+void generate_goto(GOTO_* g, long long int line_no) {
+    if (!g) return;
+    if (g->res == nullptr) {
+        // Unconditional jump
+        printf("\tjmp L%lld\n", g->instr_no);
+    }
+    else {
+        // Conditional jump
+        string cond_reg = load_operand(g->res); // load T1 or whatever variable
+        printf("\tcmp %s, 0\n", cond_reg.c_str());
+
+        if (g->condition) {
+            printf("\tjne L%lld\n", g->instr_no); // jump if not zero (True)
+        } else {
+            printf("\tje L%lld\n", g->instr_no);  // jump if zero (False)
+        }
+    }
+}
+
+void perform_bitwise(string op, string dest_reg, string src_reg) {
+    // Always copy dest to temp first
+    string temp_reg = regman.get_free_register("");
+    if (temp_reg == "") {
+        printf("// No free register for bitwise temp copy!\n");
+        temp_reg = dest_reg;  // fallback (dangerous)
+    } else {
+        printf("\tmov %s, %s\n", temp_reg.c_str(), dest_reg.c_str());
+    }
+
+    if (op == "&") {
+        printf("\tand %s, %s\n", temp_reg.c_str(), src_reg.c_str());
+    }
+    else if (op == "|") {
+        printf("\tor %s, %s\n", temp_reg.c_str(), src_reg.c_str());
+    }
+    else if (op == "^") {
+        printf("\txor %s, %s\n", temp_reg.c_str(), src_reg.c_str());
+    }
+}
+
+string get_8bit_register(string full_reg) {
+    if (full_reg == "rax") return "al";
+    if (full_reg == "rbx") return "bl";
+    if (full_reg == "rcx") return "cl";
+    if (full_reg == "rdx") return "dl";
+    if (full_reg == "rsi") return "sil";
+    if (full_reg == "rdi") return "dil";
+    if (full_reg == "rbp") return "bpl";
+    if (full_reg == "rsp") return "spl";
+    if (full_reg[0] == 'r' && isdigit(full_reg[1])) {
+        return full_reg + "b";  // r8 -> r8b, r9 -> r9b, r10 -> r10b, etc
+    }
+    return full_reg;  // fallback
+}
+
+void perform_comparison(string op, string reg1, string reg2, Address* result) {
+    printf("\tcmp %s, %s\n", reg1.c_str(), reg2.c_str());
+
+    string dest_reg = regman.get_register_for_var(result->name);
+    if (dest_reg == "") {
+        dest_reg = regman.get_free_register(result->name);
+    }
+
+    if (dest_reg == "") {
+        memman.assign_memory(result->name);
+        dest_reg = "r10"; // fallback temp register
+    }
+
+    string dest8 = get_8bit_register(dest_reg);
+
+    if (op == "==") {
+        printf("\tsete %s\n", dest8.c_str());
+    }
+    else if (op == "!=") {
+        printf("\tsetne %s\n", dest8.c_str());
+    }
+    else if (op == "<") {
+        printf("\tsetl %s\n", dest8.c_str());
+    }
+    else if (op == "<=") {
+        printf("\tsetle %s\n", dest8.c_str());
+    }
+    else if (op == ">") {
+        printf("\tsetg %s\n", dest8.c_str());
+    }
+    else if (op == ">=") {
+        printf("\tsetge %s\n", dest8.c_str());
+    }
+
+    // Extend 8-bit result to full 64-bit
+    printf("\tmovzx %s, %s\n", dest_reg.c_str(), dest8.c_str());
+}
+
+
+void perform_shift(string op, string dest_reg, string src_reg) {
+    if (isdigit(src_reg[0]) || src_reg[0] == '-') {
+        // src_reg is immediate number
+        if (op == "<<") {
+            printf("\tshl %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+        }
+        else if (op == ">>") {
+            printf("\tshr %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+        }
+    }
+    else {
+        // src_reg is variable (register value)
+        printf("\tmov rcx, %s\n", src_reg.c_str());  // Copy shift amount into rcx
+        if (op == "<<") {
+            printf("\tshl %s, cl\n", dest_reg.c_str());
+        }
+        else if (op == ">>") {
+            printf("\tshr %s, cl\n", dest_reg.c_str());
+        }
+    }
+}
+
 
 void perform_arithmetic(string op, string dest_reg, string src_reg) {
     if (op == "+") {
@@ -223,13 +339,40 @@ void handle_immediate(Address* src, Address* dest) {
     }
 }
 
-
 void generate_assembly() {
+    printf(".intel_syntax noprefix\n");
+    printf(".global _start\n");
+    printf(".text\n");
+    bool ismain = 0;
     for (auto &block : basic_blocks) {
+        bool inbasic_block = 0;
         for (auto &[instr, line_no] : block.instructions) {
+            
+            if(!inbasic_block){
+                printf("L%lld:\n", line_no);
+                inbasic_block = 1;
+            }
+
+            // Insert label for every instruction (safe)
+
             Quad* q = dynamic_cast<Quad*>(instr);
+            GOTO_* g = dynamic_cast<GOTO_*>(instr);
+            RETURN* r = dynamic_cast<RETURN*>(instr);
+
             if (q != nullptr) {
-                if (q->op == "=" && q->arg1 != nullptr) {
+                if(q->op == "funcLabel"){
+                    if(q->arg1->name == "main"){
+                        ismain = 1;
+                        printf("_start:\n");
+                    }
+                    else{
+                        printf("%s:\n", q->arg1->name.c_str());
+                    }
+                    printf("\tpush rbp\n");
+                    printf("\tmov rbp, rsp\n");
+                    
+                }
+                else if (q->op == "=" && q->arg1 != nullptr) {
                     if (isdigit(q->arg1->name[0]) || q->arg1->name[0] == '-') {
                         handle_immediate(q->arg1, q->result);
                     }
@@ -250,11 +393,69 @@ void generate_assembly() {
                         }
                     }
                 }
+                else if (q->op == "&" || q->op == "|" || q->op == "^") {
+                    string reg1 = load_operand(q->arg1);
+                    string reg2 = load_operand(q->arg2);
+                    if (reg1 != "" && reg2 != "") {
+                        perform_bitwise(q->op, reg1, reg2);
+                        store_result(q->result, reg1);
+                    }
+                }
+                else if (q->op == "<" || q->op == "<=" || q->op == ">" || q->op == ">=" || q->op == "==" || q->op == "!=") {
+                    string reg1 = load_operand(q->arg1);
+                    string reg2 = load_operand(q->arg2);
+                    if (reg1 != "" && reg2 != "") {
+                        perform_comparison(q->op, reg1, reg2, q->result);
+                    }
+                }
+                else if (q->op == "<<" || q->op == ">>") {
+                    string reg1 = load_operand(q->arg1);
+                    string reg2 = load_operand(q->arg2);
+                    if (reg1 != "" && reg2 != "") {
+                        perform_shift(q->op, reg1, reg2);
+                        store_result(q->result, reg1);
+                    }
+                }                
+            }
+            else if (g != nullptr) {
+                generate_goto(g, line_no); // handle jumps properly
+            }
+            else if (r != nullptr) {
+                if (r->res) {
+                    string reg = load_operand(r->res);
+                    printf("\tmov rax, %s\n", reg.c_str());
+                }
+                if(ismain){
+                    printf("\txor rdi, rdi\n");
+                    printf("\tcall exit\n");
+                    ismain = 0;
+                }
+                else{
+                    printf("\tpop rbp\n");
+                    printf("\tret\n");
+                }
             }
         }
     }
-}
+    printf("\n\n");
+    printf("print:\n");
+    printf("\tpush rbp\n");
+    printf("\tmov rbp, rsp\n");
+    printf("\tmov rax, 1\n");
+    printf("\tsyscall\n");
+    printf("\tpop rbp\n");
+    printf("\tret\n\n\n");
 
+    printf("exit:\n");
+    printf("\tpush rbp\n");
+    printf("\tmov rbp, rsp\n");
+    printf("\tmov rax, 60\n");
+    printf("\tsyscall\n");
+    printf("\tpop rbp\n");
+    printf("\tret\n\n\n");
+
+    printf(".data\n");
+}
 
 
 void print_next_use_info() {

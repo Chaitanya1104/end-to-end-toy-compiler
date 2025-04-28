@@ -100,7 +100,9 @@ Symbol* SymbolTable::lookup(string name) {
 }
 
 SymbolTable* SymbolTable::enterScope() {
-    return new SymbolTable(this);
+    SymbolTable* newScope = new SymbolTable(this);
+    children.push_back(newScope);
+    return newScope;
 }
 
 SymbolTable* SymbolTable::exitScope() {
@@ -144,7 +146,8 @@ void SymbolTable::display() {
          << setw(8)  << "Offset"
          << "Params\n";
     cout << "--------------------------------------------------\n";
-
+    cout << name << " (Scope: " << scopeCounter << ")\n";
+    cout << "--------------------------------------------------\n";
     for (const auto& entry : table) {
         const Symbol& sym = entry.second;
         cout << left << setw(15) << sym.name

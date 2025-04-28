@@ -1,21 +1,21 @@
 errors :
 for generating ast.png: dot -Tpng ast.dot -o ast.png
-
+backpatch wrong update error 
 
 BASIC FEATURES:
 
-All arithmetic and logical operator       ------------done
-if-else                                   ------------done                        
-for loop                                  ------------done
-while loop                                ------------done
-do while loop                             ------------done
-switch cases                              ------------done
-array (integer and char)                  ------------partially
-pointers                                  ------------partially
+All arithmetic and logical operator       ------------done    float,char missing
+if-else                                   ------------done    done                    
+for loop                                  ------------done    done
+while loop                                ------------done    done
+do while loop                             ------------done    done
+switch cases                              ------------done    done
+array (integer and char)                  ------------        partially
+pointers                                  ------------        partially
 structure                                 
 printf and scanf                          ------------done             
-function call with arguments              ------------partially
-goto, break and continue                  ------------done
+function call with arguments              ------------        partially
+goto, break and continue                  ------------done    done
 static keywords                           
 
 

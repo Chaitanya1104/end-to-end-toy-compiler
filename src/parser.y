@@ -1346,7 +1346,7 @@ direct_declarator
         $$ = $1;
 		$$->isArray = true;
     }
-    | direct_declarator '(' {currentScope = currentScope->enterScope();inFunction = true;} parameter_type_list ')' {
+    | direct_declarator '(' {currentScope = currentScope->enterScope();inFunction = true;currentScope->name = $1->value;} parameter_type_list ')' {
         $1->addChild($4);
         $$ = $1;
 		$$->value = $1->value;
@@ -1357,7 +1357,7 @@ direct_declarator
         $1->addChild($3);
         $$ = $1;
     }
-    | direct_declarator '(' {currentScope = currentScope->enterScope();inFunction = true;} ')' {
+    | direct_declarator '(' {currentScope = currentScope->enterScope();inFunction = true;currentScope->name = $1->value;} ')' {
         $$ = $1;
 		$$->value = $1->value;
 		$$->isFunction = true;
@@ -1809,7 +1809,7 @@ function_definition
         $$->addChild($1);
         $$->addChild($2);
         $$->addChild($4);
-		currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
+		// currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
 		currentScope = currentScope->exitScope();
         if(currentScope->parent == nullptr)globalScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
         inFunction = false;
@@ -1866,9 +1866,9 @@ int main() {
     printf("------------------------------------------------------\n");
     printf("------------------------------------------------------\n");
 
-    //currentScope->display();
-   // printf("global scope:\n");
-   // globalScope->display();
+    currentScope->display();
+    printf("global scope:\n");
+    globalScope->display();
     /* if (root) {
         generateGraph(root, "../ast.dot");
     } */
@@ -1877,13 +1877,13 @@ int main() {
     // basicfile = tmpfile();
     //if (!tacfile) {
     //    perror("Could not open tacfile");
-    //    exit(EXIT_FAILURE);
+    /* //    exit(EXIT_FAILURE); */
     //} 
     build_basic_blocks();
-    //print_basic_blocks();
+    print_basic_blocks();
     /* compute_next_use() ; */
     /* print_next_use_info(); */
-    /* printblocks(); */
+    printblocks();
     generate_assembly();
     return 0;
 }

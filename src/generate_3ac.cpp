@@ -36,7 +36,7 @@ Node* performpostfixop(Node* op,Node* var,Node* result){
     // Step 2: Prepare increment/decrement
     Address* one = new Address("1", constant); // Constant 1
     Address* temp2 = create_new_temp_variable(); // Will hold var + 1 or var - 1
-    currentScope->insertTempSymbol(temp->name, var->dataType, 0, 0,currentOffset);
+    currentScope->insertTempSymbol(temp2->name, var->dataType, 0, 0,currentOffset);
     currentOffset -= 4;
     // Choose operation
     string arithmeticOp = (op->nodeType == "INC_OP") ? "+" : "-";
@@ -236,10 +236,11 @@ Node* perform_if(Node* condition, GOTO_* g1, long long int l1, Node* s1, GOTO_* 
          // goto L3
         if(!s1->nextlist.empty())l1 = s1->nextlist[0]->instr_no;
         if (l1 != 0) {
-            backpatch(condition->falselist, l1);
+            backpatch(condition->falselist, l1-1);
+            g1->instr_no = l1;
             //emit_label(l2);  // end label
         }
-        merge_list(result->nextlist, condition->falselist);
+        // merge_list(result->nextlist, condition->falselist);
 
         if (s1 != nullptr) {
             merge_list(result->nextlist, s1->nextlist);
@@ -330,7 +331,7 @@ Node* perform_while(long long int l1, Node* condition, GOTO_* g1, long long int 
 	g1->res = condition->res;
 	condition->falselist.push_back(g1);
     backpatch(condition->falselist,l3);
-	merge_list(result->nextlist,condition->falselist);
+	// merge_list(result->nextlist,condition->falselist);
 
     if (!continueStack.empty()) {
         backpatch(*continueStack.top(), l1);
@@ -354,7 +355,7 @@ Node* perform_do_while(long long int l1,Node* s1, long long int l2,Node* conditi
 	q1->res = condition->res;
 	condition->falselist.push_back(q1);
     backpatch(condition->falselist,l3);
-	merge_list(result->nextlist,condition->falselist);
+	// merge_list(result->nextlist,condition->falselist);
     if (!continueStack.empty()) {
         backpatch(*continueStack.top(), l2);
         continueStack.pop();
