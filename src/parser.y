@@ -1881,8 +1881,9 @@ int main() {
     //} 
     build_basic_blocks();
     //print_basic_blocks();
-    compute_next_use() ;
-    print_next_use_info();
-    printblocks();
+    /* compute_next_use() ; */
+    /* print_next_use_info(); */
+    /* printblocks(); */
+    generate_assembly();
     return 0;
 }
