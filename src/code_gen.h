@@ -95,6 +95,8 @@ class MemoryManager {
         }
 };
     
+extern map<string, string> string_list;
+extern int string_label_counter;
 extern RegisterManager regman;
 extern MemoryManager memman;
 extern vector<BasicBlock> basic_blocks;

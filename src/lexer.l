@@ -119,7 +119,7 @@ L?'(\\.|[^\\'])+'         { print_token("Literal", yytext); yylval.node = new No
 {D}+{E}{FS}?              { print_token("Literal", yytext); yylval.node = new Node("DECIMAL",yytext,yylineno); return(DECIMAL); }
 {D}*"."{D}+({E})?{FS}?    { print_token("Literal", yytext); yylval.node = new Node("DECIMAL",yytext,yylineno); return(DECIMAL); }
 {D}+"."{D}*({E})?{FS}?    { print_token("Literal", yytext); yylval.node = new Node("DECIMAL",yytext,yylineno); return(DECIMAL); }
-L?\"(\\.|[^\\"\n])*\"     { print_token("Literal", yytext); yylval.node = new Node("STRING","",yylineno); return(STRING_LITERAL); }
+L?\"(\\.|[^\\"\n])*\"     { print_token("Literal", yytext); yylval.node = new Node("STRING",yytext,yylineno); return(STRING_LITERAL); }
 
 "..."                     { print_token("ELLIPSIS", yytext); yylval.node = new Node("ELLIPIS",yytext,yylineno); return(ELLIPSIS); }
 "::"                      { print_token("SCOPE_RESOLUTION", yytext); yylval.node = new Node("RESOLUTION",yytext,yylineno); return(SCOPE_RESOLUTION); }

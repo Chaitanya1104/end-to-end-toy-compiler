@@ -1865,37 +1865,38 @@ int main() {
     // printf("%-25s %-25s\n", "Lexeme", "Token");
     // printf("------------------------------------------------------\n");
     yyparse();
-    print_TAC();
+    // print_TAC();
     // printf("------------------------------------------------------\n");
     // printf("\n\n\n");
     // printf("Parser output: \n");
     // printf("------------------------------------------------------\n");
     // printf("%-25s %-25s\n", "Lexeme", "Token_type");
-    printAllErrors();
-    printf("------------------------------------------------------\n");
-    printf("------------------------------------------------------\n");
-    print_tac();
-    printf("------------------------------------------------------\n");
-    printf("------------------------------------------------------\n");
+    
+    // printf("------------------------------------------------------\n");
+    // printf("------------------------------------------------------\n");
+    // //print_tac();
+    // printf("------------------------------------------------------\n");
+    // printf("------------------------------------------------------\n");
 
-    currentScope->display();
-    printf("global scope:\n");
-    globalScope->display();
+    // currentScope->display();
+    // printf("global scope:\n");
+    // globalScope->display();
     /* if (root) {
         generateGraph(root, "../ast.dot");
     } */
     
-	// delete root;\
+	// delete root;
     // basicfile = tmpfile();
     //if (!tacfile) {
     //    perror("Could not open tacfile");
     /* //    exit(EXIT_FAILURE); */
     //} 
     build_basic_blocks();
-    print_basic_blocks();
+    // print_basic_blocks();
     /* compute_next_use() ; */
     /* print_next_use_info(); */
-    printblocks();
+    // printblocks();
     generate_assembly();
+    // printAllErrors();
     return 0;
 }

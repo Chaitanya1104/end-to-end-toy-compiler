@@ -110,7 +110,7 @@ SymbolTable* SymbolTable::exitScope() {
         cerr << "Error: No parent scope to exit to.\n";
         return nullptr;
     }
-    display();
+    // display();
     return parent;
 }
 

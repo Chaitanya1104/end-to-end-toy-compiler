@@ -6,6 +6,9 @@ MemoryManager memman;
 vector<Address*> param_stack;
 map<string, vector<string>> function_parameters;
 
+map<string, string> string_list;
+int string_label_counter = 0;
+map<string,string> globl_var;
 
 int find_block_containing(long long int line_no) {
     for (int i = 0; i < basic_blocks.size(); ++i) {
@@ -169,7 +172,11 @@ string load_operand(Address* addr) {
         if (isdigit(addr->name[0]) || addr->name[0] == '-') {
             // Immediate
             printf("\tmov %s, %s\n", reg.c_str(), addr->name.c_str());
-        } else {
+        }
+        else if(addr->name[0] == '\''){
+            printf("\tmov %s, %d\n", reg.c_str(), (int)addr->name[1]);
+        } 
+        else {
             // Variable from memory
             memman.assign_memory(addr->name);
             printf("\tmov %s, qword ptr [rbp%+lld]\n", reg.c_str(), memman.get_offset(addr->name));
@@ -434,7 +441,7 @@ string perform_arithmetic(string op, string dest_reg, string src_reg) {
 void handle_immediate(Address* src, Address* dest) {
     if (!src || !dest) return;
 
-    if (!isdigit(src->name[0]) && src->name[0] != '-') {
+    if (!isdigit(src->name[0]) && src->name[0] != '-' && src->name[0] != '\'') {
         printf("// Error: Not an immediate value\n");
         return;
     }
@@ -443,11 +450,13 @@ void handle_immediate(Address* src, Address* dest) {
     if (dest_reg == "") {
         dest_reg = regman.get_free_register(dest->name);
         if (dest_reg != "") {
-            printf("\tmov %s, %s\n", dest_reg.c_str(), src->name.c_str());
+            if(src->name[0] != '\'')printf("\tmov %s, %s\n", dest_reg.c_str(), src->name.c_str());
+            else printf("\tmov %s, %d\n", dest_reg.c_str(), (int)src->name[1]);
         }
         else {
             memman.assign_memory(dest->name);
-            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(dest->name), src->name.c_str());
+            if(src->name[0] != '\'')printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(dest->name), src->name.c_str());
+            else printf("\tmov qword ptr [rbp%+lld], %d\n", memman.get_offset(dest->name), (int)src->name[1]);
         }
     }
     else {
@@ -519,8 +528,9 @@ void bind_function_parameters(string func_name) {
 void generate_assembly() {
     printf(".intel_syntax noprefix\n");
     printf(".global _start\n");
-    printf(".text\n");
+    printf(".section .text\n");
     bool ismain = 0;
+    bool inFunc = 0;
     for (auto &block : basic_blocks) {
         bool inbasic_block = 0;
         for (auto &[instr, line_no] : block.instructions) {
@@ -553,12 +563,56 @@ void generate_assembly() {
                     printf("\tpush rbp\n");
                     printf("\tmov rbp, rsp\n");
                 
-                    bind_function_parameters(q->arg1->name);  
+                    bind_function_parameters(q->arg1->name);
+                    inFunc = 1;  
                 }
                 else if (q->op == "=" && q->arg1 != nullptr) {
                     if (isdigit(q->arg1->name[0]) || q->arg1->name[0] == '-') {
                         handle_immediate(q->arg1, q->result);
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = q->arg1->name;
+                        }
                     }
+                    else if(q->arg1->name[0] == '\''){
+                        handle_immediate(q->arg1, q->result);
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = q->arg1->name;
+                        }
+                    }
+                    else if (q->arg1->name[0] == '"') {
+                        string raw_string = q->arg1->name;  // "\"sling\""
+                        if (string_list.find(raw_string) == string_list.end()) {
+                            string label = "str" + to_string(string_label_counter++);
+                            string_list[raw_string] = label;
+                        }
+                        string label = string_list[raw_string];
+                        if(!regman.is_free["rax"]){
+                            store_result(new Address(regman.reg_to_var["rax"],VAR),"rax");  // Store in memory if no free register
+                            regman.free_register("rax");
+                        }
+                        printf("\tlea rax, [%s]\n", label.c_str());
+                        store_result(q->result, "rax");
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = label;
+                        }
+                        continue;
+                    }
+                    
                     else {
                         string src_reg = load_operand(q->arg1);
                         store_result(q->result, src_reg);
@@ -626,6 +680,7 @@ void generate_assembly() {
                 }  
                 else if(q->op == "EndFunc"){
                     ismain = 0;
+                    inFunc = 0;
                 }              
             }
             else if (g != nullptr) {
@@ -664,7 +719,37 @@ void generate_assembly() {
     printf("\tpop rbp\n");
     printf("\tret\n\n\n");
 
-    printf(".data\n");
+    printf(".section .rodata\n");
+    for (const auto& [literal, label] : string_list) {
+        string s = literal.substr(1, literal.size() - 2); // remove quotes
+        printf("%s:\n .asciz \"%s\"\n", label.c_str(), s.c_str());
+    }
+    printf("\n\n");
+    printf(".section .data\n");
+
+    for (auto &sym : globalScope->table) {
+        if(!sym.second.isFunction && globl_var.find(sym.first)!=globl_var.end()){
+            if (isdigit(globl_var[sym.first][0]) || globl_var[sym.first][0] == '-'){
+                printf("%s:\n .quad %s\n", sym.first.c_str(), globl_var[sym.first].c_str());
+            }
+            else if(globl_var[sym.first][0] == '\''){
+                printf("%s:\n .byte %d\n", sym.first.c_str(), (int)globl_var[sym.first][1]);
+            }
+            else{
+                printf("%s:\n .quad %s\n", sym.first.c_str(), globl_var[sym.first].c_str());
+            }
+        }
+    }
+    printf("\n\n");
+    printf(".section .bss\n");
+
+    for(auto &sym : globalScope->table){
+        if(!sym.second.isFunction && globl_var.find(sym.first) == globl_var.end()){
+            if(!sym.second.isPointer)printf(".lcomm %s, %d",sym.first.c_str(),sym.second.type->size);
+            else printf(".lcomm %s, %d\n",sym.first.c_str(),8);
+        }
+    }
+
 }
 
 
