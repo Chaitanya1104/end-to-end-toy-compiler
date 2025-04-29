@@ -575,7 +575,7 @@ void generate_assembly() {
                     string reg1 = load_operand(q->arg1);
                     regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
-                    regman.in_use[reg1] = true;
+                    regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
                         perform_comparison(q->op, reg1, reg2, q->result);
                     }
