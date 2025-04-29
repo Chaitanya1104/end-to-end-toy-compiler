@@ -459,6 +459,7 @@ void generate_assembly() {
     printf(".global _start\n");
     printf(".section .text\n");
     bool ismain = 0;
+    bool inFunc = 0;
     for (auto &block : basic_blocks) {
         bool inbasic_block = 0;
         for (auto &[instr, line_no] : block.instructions) {
@@ -491,14 +492,31 @@ void generate_assembly() {
                     printf("\tpush rbp\n");
                     printf("\tmov rbp, rsp\n");
                 
-                    bind_function_parameters(q->arg1->name);  
+                    bind_function_parameters(q->arg1->name);
+                    inFunc = 1;  
                 }
                 else if (q->op == "=" && q->arg1 != nullptr) {
                     if (isdigit(q->arg1->name[0]) || q->arg1->name[0] == '-') {
                         handle_immediate(q->arg1, q->result);
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = q->arg1->name;
+                        }
                     }
                     else if(q->arg1->name[0] == '\''){
                         handle_immediate(q->arg1, q->result);
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = q->arg1->name;
+                        }
                     }
                     else if (q->arg1->name[0] == '"') {
                         string raw_string = q->arg1->name;  // "\"sling\""
@@ -513,6 +531,14 @@ void generate_assembly() {
                         }
                         printf("\tlea rax, [%s]\n", label.c_str());
                         store_result(q->result, "rax");
+                        if (!inFunc) {
+                            std::string result_name = q->result->name;
+                            size_t pos = result_name.find('#');
+                            if (pos != std::string::npos) {
+                                result_name = result_name.substr(0, pos);
+                            }
+                            globl_var[result_name] = label;
+                        }
                         continue;
                     }
                     
@@ -573,6 +599,7 @@ void generate_assembly() {
                 }  
                 else if(q->op == "EndFunc"){
                     ismain = 0;
+                    inFunc = 0;
                 }              
             }
             else if (g != nullptr) {
@@ -616,15 +643,29 @@ void generate_assembly() {
         string s = literal.substr(1, literal.size() - 2); // remove quotes
         printf("%s:\n .asciz \"%s\"\n", label.c_str(), s.c_str());
     }
-
+    printf("\n\n");
     printf(".section .data\n");
 
     for (auto &sym : globalScope->table) {
         if(!sym.second.isFunction && globl_var.find(sym.first)!=globl_var.end()){
-            printf("%s: .quad %s\n", sym.first.c_str(), globl_var[sym.first]);
+            if (isdigit(globl_var[sym.first][0]) || globl_var[sym.first][0] == '-'){
+                printf("%s:\n .quad %s\n", sym.first.c_str(), globl_var[sym.first].c_str());
+            }
+            else if(globl_var[sym.first][0] == '\''){
+                printf("%s:\n .byte %d\n", sym.first.c_str(), (int)globl_var[sym.first][1]);
+            }
+            else{
+                printf("%s:\n .quad %s\n", sym.first.c_str(), globl_var[sym.first].c_str());
+            }
         }
-        else{
+    }
+    printf("\n\n");
+    printf(".section .bss\n");
 
+    for(auto &sym : globalScope->table){
+        if(!sym.second.isFunction && globl_var.find(sym.first) == globl_var.end()){
+            if(!sym.second.isPointer)printf(".lcomm %s, %d",sym.first.c_str(),sym.second.type->size);
+            else printf(".lcomm %s, %d\n",sym.first.c_str(),8);
         }
     }
 
