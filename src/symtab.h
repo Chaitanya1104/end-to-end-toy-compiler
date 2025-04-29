@@ -35,10 +35,9 @@ struct Symbol
 
 class SymbolTable
 {
-private:
-    unordered_map<string, Symbol> table;
 
 public:
+    unordered_map<string, Symbol> table;
     string name = "";
     vector<SymbolTable *> children;
     SymbolTable *parent = nullptr;
