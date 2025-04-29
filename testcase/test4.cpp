@@ -1,17 +1,11 @@
-// int main() {
-//     int i = 0;
-// //     goto label1;
-// // label1:
-//     for (i = 0; i < 5; i++) {
-//         if (i == 3) {
-//                 i++;
-//         }
-//     }
-//     for (i = 0; i < 5; i++) {
-//         if (i == 2) {
-//             i++;
-//         }
-//     }
-
-//     return 0;
-// }
+int main() {
+    int a = 5;
+    int b = 10;
+    int g;
+    g = a << b;
+    int h = a >> b;
+    int i = a & b;
+    int j = a | b;
+    int k = a ^ b;
+    return 0;
+}

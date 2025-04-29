@@ -1,9 +1,9 @@
 CC = g++
 LEX = flex
 BIS = bison
-CFLAGS = -std=c++17 -g
+CFLAGS = -std=c++17 
 
-TARGET = parser
+TARGET = compiler
 
 LEX_SRC = lexer.l
 LEX_GEN = lex.yy.cc

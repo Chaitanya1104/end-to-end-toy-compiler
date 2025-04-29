@@ -214,7 +214,7 @@ void perform_bitwise(string op, string dest_reg, string src_reg) {
     // Always copy dest to temp first
     string temp_reg = regman.get_free_register("");
     if (temp_reg == "") {
-        printf("// No free register for bitwise temp copy!\n");
+        // printf("// No free register for bitwise temp copy!\n");
         temp_reg = dest_reg;  // fallback (dangerous)
         if(!regman.in_use["r10"]){
             store_result(new Address(regman.reg_to_var["r10"],VAR),"r10");  // Store in memory if no free register
@@ -313,50 +313,123 @@ void perform_comparison(string op, string reg1, string reg2, Address* result) {
 }
 
 
-void perform_shift(string op, string dest_reg, string src_reg) {
+string perform_shift(string op, string dest_reg, string src_reg) {
+    // Step 1: Allocate a temp register for destination
+    string temp_reg = regman.get_free_register("temp_shift");
+
+    if (temp_reg == "") {
+        if (!regman.in_use["r10"]) {
+            store_result(new Address(regman.reg_to_var["r10"], VAR), "r10");
+            regman.free_register("r10");
+            temp_reg = "r10";
+        }
+        else if (!regman.in_use["r11"]) {
+            store_result(new Address(regman.reg_to_var["r11"], VAR), "r11");
+            regman.free_register("r11");
+            temp_reg = "r11";
+        }
+        else {
+            store_result(new Address(regman.reg_to_var["r9"], VAR), "r9");
+            regman.free_register("r9");
+            temp_reg = "r9";
+        }
+    }
+
+    // Step 2: Move dest_reg to temp_reg
+    printf("\tmov %s, %s\n", temp_reg.c_str(), dest_reg.c_str());
+
+    // Step 3: Handle shift
     if (isdigit(src_reg[0]) || src_reg[0] == '-') {
-        // src_reg is immediate number
+        // Immediate shift amount
         if (op == "<<") {
-            printf("\tshl %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+            printf("\tshl %s, %s\n", temp_reg.c_str(), src_reg.c_str());
         }
         else if (op == ">>") {
-            printf("\tshr %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+            printf("\tshr %s, %s\n", temp_reg.c_str(), src_reg.c_str());
         }
     }
     else {
         // src_reg is variable (register value)
-        store_result(new Address(regman.reg_to_var["rcx"],VAR),"rcx");  // Store in memory if no free register
-        regman.free_register("rcx");
-        printf("\tmov rcx, %s\n", src_reg.c_str());  // Copy shift amount into rcx
+
+        // Spill rcx safely before using
+        if (regman.reg_to_var.find("rcx") != regman.reg_to_var.end() && regman.in_use["rcx"]) {
+            store_result(new Address(regman.reg_to_var["rcx"], VAR), "rcx");
+            regman.free_register("rcx");
+        }
+
+        printf("\tmov rcx, %s\n", src_reg.c_str());
+
         if (op == "<<") {
-            printf("\tshl %s, cl\n", dest_reg.c_str());
+            printf("\tshl %s, cl\n", temp_reg.c_str());
         }
         else if (op == ">>") {
-            printf("\tshr %s, cl\n", dest_reg.c_str());
+            printf("\tshr %s, cl\n", temp_reg.c_str());
         }
+
+        regman.in_use["rcx"] = true; 
+        regman.reg_to_var["rcx"] = "shift_temp"; 
     }
+
+    regman.in_use[temp_reg] = true; // Mark temp register as used
+    return temp_reg; // Return temp register containing shifted result
 }
 
+string perform_arithmetic(string op, string dest_reg, string src_reg) {
+    // Step 1: Move dest_reg into a temporary register
+    string temp_reg = regman.get_free_register("temp_arith");
 
-void perform_arithmetic(string op, string dest_reg, string src_reg) {
+    if (temp_reg == "") {
+        if (!regman.in_use["r10"]) {
+            store_result(new Address(regman.reg_to_var["r10"], VAR), "r10");
+            regman.free_register("r10");
+            temp_reg = "r10";
+        }
+        else if (!regman.in_use["r11"]) {
+            store_result(new Address(regman.reg_to_var["r11"], VAR), "r11");
+            regman.free_register("r11");
+            temp_reg = "r11";
+        }
+        else {
+            store_result(new Address(regman.reg_to_var["r9"], VAR), "r9");
+            regman.free_register("r9");
+            temp_reg = "r9";
+        }
+    }
+
+    printf("\tmov %s, %s\n", temp_reg.c_str(), dest_reg.c_str());
+
+    // Step 2: Perform operation on temp_reg
     if (op == "+") {
-        printf("\tadd %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+        printf("\tadd %s, %s\n", temp_reg.c_str(), src_reg.c_str());
     }
     else if (op == "-") {
-        printf("\tsub %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+        printf("\tsub %s, %s\n", temp_reg.c_str(), src_reg.c_str());
     }
     else if (op == "*") {
-        printf("\timul %s, %s\n", dest_reg.c_str(), src_reg.c_str());
+        printf("\timul %s, %s\n", temp_reg.c_str(), src_reg.c_str());
     }
     else if (op == "/") {
-        if (dest_reg != "rax") {
-            printf("\tmov rax, %s\n", dest_reg.c_str());
+        if (temp_reg != "rax") {
+            printf("\tmov rax, %s\n", temp_reg.c_str());
         }
         printf("\tcqo\n");  // Sign extend rax into rdx:rax
         printf("\tidiv %s\n", src_reg.c_str());
-        // rax contains the result
+        temp_reg = "rax";   // result is now in rax
     }
+    else if (op == "%") {
+        if (temp_reg != "rax") {
+            printf("\tmov rax, %s\n", temp_reg.c_str());
+        }
+        printf("\tcqo\n");   // Sign extend rax into rdx:rax
+        printf("\tidiv %s\n", src_reg.c_str());
+        temp_reg = "rdx";    // remainder (modulo) is in rdx after idiv
+    }
+
+    regman.in_use[temp_reg] = true; // Mark the temp register in use
+
+    return temp_reg;   // Return the register holding the result
 }
+
 
 void handle_immediate(Address* src, Address* dest) {
     if (!src || !dest) return;
@@ -497,13 +570,15 @@ void generate_assembly() {
                     string reg2 = load_operand(q->arg2);
                     regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
-                        perform_arithmetic(q->op, reg1, reg2);
+                        string reg_res = perform_arithmetic(q->op, reg1, reg2);
                         if (q->op == "/") {
                             store_result(q->result, "rax");
                         } else {
-                            store_result(q->result, reg1);
+                            store_result(q->result, reg_res);
                         }
                     }
+                    regman.in_use[reg1] = false;
+                    regman.in_use[reg2] = false;
                 }
                 else if (q->op == "&" || q->op == "|" || q->op == "^") {
                     string reg1 = load_operand(q->arg1);
@@ -514,23 +589,31 @@ void generate_assembly() {
                         perform_bitwise(q->op, reg1, reg2);
                         store_result(q->result, reg1);
                     }
+                    regman.in_use[reg1] = false;
+                    regman.in_use[reg2] = false;
                 }
                 else if (q->op == "<" || q->op == "<=" || q->op == ">" || q->op == ">=" || q->op == "==" || q->op == "!=") {
                     string reg1 = load_operand(q->arg1);
                     regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
-                    regman.in_use[reg1] = true;
+                    regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
                         perform_comparison(q->op, reg1, reg2, q->result);
                     }
+                    regman.in_use[reg1] = false;
+                    regman.in_use[reg2] = false;
                 }
                 else if (q->op == "<<" || q->op == ">>") {
                     string reg1 = load_operand(q->arg1);
+                    regman.in_use[reg1] = true;
                     string reg2 = load_operand(q->arg2);
+                    regman.in_use[reg2] = true;
                     if (reg1 != "" && reg2 != "") {
-                        perform_shift(q->op, reg1, reg2);
-                        store_result(q->result, reg1);
+                        string result_reg = perform_shift(q->op, reg1, reg2);
+                        store_result(q->result, result_reg);
                     }
+                    regman.in_use[reg1] = false;
+                    regman.in_use[reg2] = false;
                 }
                 if (q->op == "PushParam") {
                     param_stack.push_back(q->arg1);
