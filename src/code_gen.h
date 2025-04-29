@@ -100,6 +100,8 @@ extern int string_label_counter;
 extern RegisterManager regman;
 extern MemoryManager memman;
 extern vector<BasicBlock> basic_blocks;
+extern vector<Address*> param_stack;
+extern map<string, vector<string>> function_parameters;
 int find_block_containing(long long int line_no); 
 void build_basic_blocks();
 void compute_next_use();

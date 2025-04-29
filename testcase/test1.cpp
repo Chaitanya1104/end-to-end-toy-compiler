@@ -1,22 +1,25 @@
-// int a = 0;
+int a = 0;
 // int sum(int a,int b){
 //     int z;
-//     z = a+b;
+//     if(b<a){
+//        z=a+b;
+//     }
+//     z=sum(++a,--b);
 //     return z;
 // }
 int main(){
     int i=0;
-    int a,b;
-    goto label1;
-    a=1;
-    b=2;
-    a= ++a;
+    // int a,b;
+    // // goto label1;
+    // a=1;
+    // b=2;
+    // // a= ++a;
     // int c;
     // c=sum(3,4);
-   label1:
-    // if(i!=0){
-    //     i=1;
-    // }
+//    label1:
+    if(i!=0){
+        return 0;
+    }
     // i++;
     // int a = i*2;
     // return 0;

@@ -104,7 +104,7 @@ long long int goto_break = 0;
 int defaultLabel = -1;
 GOTO_* parser_switch_jump = nullptr;
 long long int paramoffset = 0;
-
+string currentFunction = "";
 %}
 
 %define parse.error verbose
@@ -241,9 +241,10 @@ primary_expression
                               $$->dataType = globalScope->lookup($1->value)->type;
                               if(globalScope->lookup($1->value)->isFunction){
                                 $$->res = new Address($1->value,VAR);
+                                currentFunction = $1->value;
                                 }
                                 else{
-                                    string s = $1->value + "#0";
+                                    string s = $1->value + "#" + currentFunction +"_0";
                                     $$->res= new Address(s,VAR);
                                 }
                             }
@@ -256,7 +257,7 @@ primary_expression
                                 $$->res = new Address($1->value,VAR);
                             }
                             else{
-                                string s = $1->value + "#" + to_string(currentScope->scopeCounter);
+                                string s = $1->value + "#" + currentFunction + "_" + to_string(currentScope->scopeCounter);
                                 $$->res= new Address(s,VAR);
                             }
                           }
@@ -1131,7 +1132,7 @@ init_declarator
         $$->addChild($1);
         $$->addChild($2);
         $$->addChild($3);
-        $1->res->name = $1->res->name + "#" + to_string(currentScope->scopeCounter);
+        $1->res->name = $1->res->name + "#" + currentFunction + "_"+ to_string(currentScope->scopeCounter);
         $$ = performassignment($2, $1, $3);
         $$->identifiers.push_back({$1->value, {$1->isArray, $1->isPointer}});
         // cout<<$1->value<<" "<<$1->isPointer<<endl;
@@ -1803,6 +1804,7 @@ external_declaration
 function_definition
     : declaration_specifiers declarator {
         emit("funcLabel",$2->res,nullptr,nullptr);
+        currentFunction = $2->value;
         // makeGOTO4(new Address("BeginFunc",VAR));
     } compound_statement_no_scope {
         $$ = new Node("function_definition", "", 0);
@@ -1812,10 +1814,20 @@ function_definition
 		// currentScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
 		currentScope = currentScope->exitScope();
         if(currentScope->parent == nullptr)globalScope->insertFuncSymbol($2->value, $1->dataType, 0, 0,$2->paramTypes,0,$1->storageClass);
+        string function_name = $2->value;  // assuming $2->value stores function name
+
+        vector<string> params;
+        if (!$2->paramTypes.empty()) {
+            for (auto &[param_name, type] : $2->paramTypes) {
+                params.push_back(param_name+"#"+currentFunction+"_1");  // Collect parameter names
+            }
+        }
+        function_parameters[function_name] = params;
+
         inFunction = false;
         returnType = nullptr;
         currentOffset = 0;
-        // emit("EndFunc",nullptr,nullptr,nullptr);
+        emit("EndFunc",nullptr,nullptr,nullptr);
     }
     ;
 

@@ -3,6 +3,9 @@
 vector<BasicBlock> basic_blocks;
 RegisterManager regman;
 MemoryManager memman;
+vector<Address*> param_stack;
+map<string, vector<string>> function_parameters;
+
 map<string, string> string_list;
 int string_label_counter = 0;
 map<string,string> globl_var;
@@ -18,7 +21,6 @@ int find_block_containing(long long int line_no) {
 
 void build_basic_blocks() {
     set<long long int> leaders;
-
     if (!tac_code.empty())
         leaders.insert(tac_code[0].second);  // First instruction is always a leader
 
@@ -365,9 +367,6 @@ void perform_arithmetic(string op, string dest_reg, string src_reg) {
     }
 }
 
-
-
-
 void handle_immediate(Address* src, Address* dest) {
     if (!src || !dest) return;
 
@@ -391,6 +390,67 @@ void handle_immediate(Address* src, Address* dest) {
     }
     else {
         printf("\tmov %s, %s\n", dest_reg.c_str(), src->name.c_str());
+    }
+}
+
+void generate_function_call(Quad* q) {
+    int arg_reg_index = 0;
+    string arg_registers[6] = {"rdi", "rsi", "rdx", "rcx", "r8", "r9"};
+
+    // Step 1: load all parameters into temp regs first
+    vector<string> loaded_params;
+    reverse(param_stack.begin(), param_stack.end());
+    for (int i = 0; i < param_stack.size(); ++i) {
+        string reg = load_operand(param_stack[i]);
+        loaded_params.push_back(reg);
+    }
+
+    // Step 2: move into proper argument registers
+    for (int i = 0; i < loaded_params.size(); ++i) {
+        if (i < 6) {
+            if (loaded_params[i] != arg_registers[i]) {
+                printf("\tmov %s, %s\n", arg_registers[i].c_str(), loaded_params[i].c_str());
+            }
+            // else no need to mov if already correct
+        }
+        else {
+            printf("// TODO: push stack arguments for >6 args\n");
+        }
+    }
+
+    param_stack.clear();  // Clear after use
+
+    // Step 3: Call the function
+    printf("\tcall %s\n", q->arg1->name.c_str());
+
+    // Step 4: Move return value if needed
+    if (q->result != nullptr) {
+        string dest_reg = regman.get_register_for_var(q->result->name);
+        if (dest_reg == "") {
+            dest_reg = regman.get_free_register(q->result->name);
+        }
+        if (dest_reg != "") {
+            printf("\tmov %s, rax\n", dest_reg.c_str());
+        }
+        else {
+            memman.assign_memory(q->result->name);
+            printf("\tmov qword ptr [rbp%+lld], rax\n", memman.get_offset(q->result->name));
+        }
+    }
+}
+
+void bind_function_parameters(string func_name) {
+    vector<string> params = function_parameters[func_name];
+    string arg_registers[6] = {"rdi", "rsi", "rdx", "rcx", "r8", "r9"};
+
+    for (int i = 0; i < params.size(); ++i) {
+        memman.assign_memory(params[i]);
+        if (i < 6) {
+            printf("\tmov qword ptr [rbp%+lld], %s\n", memman.get_offset(params[i]), arg_registers[i].c_str());
+        }
+        else {
+            printf("// TODO: load >6 arguments from stack\n");
+        }
     }
 }
 
@@ -430,7 +490,8 @@ void generate_assembly() {
                     }
                     printf("\tpush rbp\n");
                     printf("\tmov rbp, rsp\n");
-                    
+                
+                    bind_function_parameters(q->arg1->name);  
                 }
                 else if (q->op == "=" && q->arg1 != nullptr) {
                     if (isdigit(q->arg1->name[0]) || q->arg1->name[0] == '-') {
@@ -500,7 +561,19 @@ void generate_assembly() {
                         perform_shift(q->op, reg1, reg2);
                         store_result(q->result, reg1);
                     }
-                }                
+                }
+                if (q->op == "PushParam") {
+                    param_stack.push_back(q->arg1);
+                }
+                else if (q->op == "LCall") {
+                    generate_function_call(q);
+                }
+                else if (q->op == "PopParams") {
+                    // optional, nothing needed if using register arguments
+                }  
+                else if(q->op == "EndFunc"){
+                    ismain = 0;
+                }              
             }
             else if (g != nullptr) {
                 generate_goto(g, line_no); // handle jumps properly
@@ -513,7 +586,6 @@ void generate_assembly() {
                 if(ismain){
                     printf("\txor rdi, rdi\n");
                     printf("\tcall exit\n");
-                    ismain = 0;
                 }
                 else{
                     printf("\tpop rbp\n");
