@@ -1,267 +1,179 @@
-------------------------------------------------------
-Lexeme                    Token                    
-------------------------------------------------------
-keyword                   struct                   
-Identifier                Person                   
-LEFT_BRACE                {                        
-keyword                   char                     
-Identifier                name                     
-LEFT_BRACKET              [                        
-Literal                   50                       
-RIGHT_BRACKET             ]                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                age                      
-SEMICOLON                 ;                        
-keyword                   float                    
-Identifier                height                   
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                numbers                  
-LEFT_BRACKET              [                        
-Identifier                MAX_SIZE                 
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-LEFT_BRACE                {                        
-Literal                   10                       
-COMMA                     ,                        
-Literal                   20                       
-COMMA                     ,                        
-Literal                   30                       
-COMMA                     ,                        
-Literal                   40                       
-COMMA                     ,                        
-Literal                   50                       
-RIGHT_BRACE               }                        
-SEMICOLON                 ;                        
-keyword                   char                     
-Identifier                greeting                 
-LEFT_BRACKET              [                        
-RIGHT_BRACKET             ]                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   "Hello, World!"          
-SEMICOLON                 ;                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                ptr                      
-ASSIGNMENT_OPERATOR       =                        
-Identifier                numbers                  
-SEMICOLON                 ;                        
-keyword                   struct                   
-Identifier                Person                   
-Identifier                person1                  
-SEMICOLON                 ;                        
-Identifier                strcpy                   
-LEFT_PARENTHESIS          (                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                name                     
-COMMA                     ,                        
-Literal                   "John Doe"               
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                age                      
-ASSIGNMENT_OPERATOR       =                        
-Literal                   30                       
-SEMICOLON                 ;                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                height                   
-ASSIGNMENT_OPERATOR       =                        
-Literal                   1.75                     
-SEMICOLON                 ;                        
-keyword                   struct                   
-Identifier                Person                   
-MUL_OPERATOR              *                        
-Identifier                personPtr                
-ASSIGNMENT_OPERATOR       =                        
-BITWISE_AND               &                        
-Identifier                person1                  
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Integer Array: "        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Identifier                MAX_SIZE                 
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                numbers                  
-LEFT_BRACKET              [                        
-Identifier                i                        
-RIGHT_BRACKET             ]                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Character Array: %s\n"  
-COMMA                     ,                        
-Identifier                greeting                 
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "First element using pointer: %d\n"
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-Identifier                ptr                      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Second element using pointer: %d\n"
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-LEFT_PARENTHESIS          (                        
-Identifier                ptr                      
-ADD_OPERATOR              +                        
-Literal                   1                        
-RIGHT_PARENTHESIS         )                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Person: %s, Age: %d, Height: %.2f\n"
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                name                     
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                age                      
-COMMA                     ,                        
-Identifier                person1                  
-DOT_OPERATOR              .                        
-Identifier                height                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Person (using pointer): %s, Age: %d, Height: %.2f\n"
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                name                     
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                age                      
-COMMA                     ,                        
-Identifier                personPtr                
-POINTER_ACCESS            ->                       
-Identifier                height                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   return                   
-Literal                   0                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   void                     
-Identifier                printArray               
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-MUL_OPERATOR              *                        
-Identifier                arr                      
-COMMA                     ,                        
-keyword                   int                      
-Identifier                size                     
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Array elements: "       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-keyword                   int                      
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Identifier                size                     
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-MUL_OPERATOR              *                        
-LEFT_PARENTHESIS          (                        
-Identifier                arr                      
-ADD_OPERATOR              +                        
-Identifier                i                        
-RIGHT_PARENTHESIS         )                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-------------------------------------------------------
-
-
-
-Parser output: 
-------------------------------------------------------
-Lexeme                    Token_type               
-------------------------------------------------------
-name                      char array               
-age                       int                      
-height                    float                    
-Person                    struct                   
-numbers                   int array                
-greeting []               char                     
-ptr                       int*                     
-person1                   struct Person            
-personPtr                 struct Person**          
-i                         int                      
-main                      function/procedure with return type struct Person { char name; int age; float height; }
-arr                       int                      
-size                      int                      
-i                         int                      
-printArray                function/procedure with return type void
-------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 1)
+--------------------------------------------------
+==================================================
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+main (Scope: 1)
+--------------------------------------------------
+c              int            0       0       no      no      no        -8      -
+a              int            0       0       no      no      no        -4      -
+==================================================
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+1 main:
+2 	a#1 = 1
+3 	goto 10
+4 	c#1 = 1
+5 	goto 15
+6 	c#1 = 2
+7 	goto 15
+8 	c#1 = 0
+9 	goto 15
+10 	T1 = a#1 == 1
+11 	ifTrue T1 goto 4
+12 	T2 = a#1 == 2
+13 	ifTrue T2 goto 6
+14 	goto 8
+15 	return 0
+------------------------------------------------------
+------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 0)
+--------------------------------------------------
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 0)
+--------------------------------------------------
+main           int            0       0       yes     no      no        0       -
+==================================================
+
+Block code: 
+------------------------------------------------------
+
+====== Basic Block #0 ======
+1 main:
+2 	a#1 = 1
+3 	goto 10
+
+Successors: 4 
+Predecessors: ===========================
+
+====== Basic Block #1 ======
+4 	c#1 = 1
+5 	goto 15
+
+Successors: 7 
+Predecessors: 4 ===========================
+
+====== Basic Block #2 ======
+6 	c#1 = 2
+7 	goto 15
+
+Successors: 7 
+Predecessors: 5 ===========================
+
+====== Basic Block #3 ======
+8 	c#1 = 0
+9 	goto 15
+
+Successors: 7 
+Predecessors: 6 ===========================
+
+====== Basic Block #4 ======
+10 	T1 = a#1 == 1
+11 	ifTrue T1 goto 4
+
+Successors: 1 5 
+Predecessors: 0 ===========================
+
+====== Basic Block #5 ======
+12 	T2 = a#1 == 2
+13 	ifTrue T2 goto 6
+
+Successors: 2 6 
+Predecessors: 4 ===========================
+
+====== Basic Block #6 ======
+14 	goto 8
+
+Successors: 3 
+Predecessors: 5 ===========================
+
+====== Basic Block #7 ======
+15 	return 0
+
+Successors: 
+Predecessors: 1 2 3 ===========================
+.intel_syntax noprefix
+.global _start
+.text
+L1:
+_start:
+	push rbp
+	mov rbp, rsp
+	mov r10, 1
+	jmp L10
+L4:
+	mov r11, 1
+	jmp L15
+L6:
+	mov r11, 2
+	jmp L15
+L8:
+	mov r11, 0
+	jmp L15
+L10:
+	mov r8, 1
+	cmp r10, r8
+	sete r9b
+	movzx r9, r9b
+	cmp r9, 0
+	jne L4
+L12:
+	mov rsi, 2
+	cmp r10, rsi
+	sete dil
+	movzx rdi, dil
+	cmp rdi, 0
+	jne L6
+L14:
+	jmp L8
+L15:
+	mov rcx, 0
+	mov rax, rcx
+	xor rdi, rdi
+	call exit
+
+
+print:
+	push rbp
+	mov rbp, rsp
+	mov rax, 1
+	syscall
+	pop rbp
+	ret
+
+
+exit:
+	push rbp
+	mov rbp, rsp
+	mov rax, 60
+	syscall
+	pop rbp
+	ret
+
+
+.data

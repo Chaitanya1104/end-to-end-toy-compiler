@@ -1,244 +1,132 @@
-------------------------------------------------------
-Lexeme                    Token                    
-------------------------------------------------------
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                i                        
-COMMA                     ,                        
-Identifier                j                        
-COMMA                     ,                        
-Identifier                choice                   
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "For loop:\n"            
-RIGHT_PARENTHESIS         )                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Literal                   5                        
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                i                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n\n"                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "While loop:\n"          
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-keyword                   while                    
-LEFT_PARENTHESIS          (                        
-Identifier                i                        
-LESS_THAN                 <                        
-Literal                   5                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                i                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n\n"                   
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Do-while loop:\n"       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-keyword                   do                       
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "%d "                    
-COMMA                     ,                        
-Identifier                i                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   while                    
-LEFT_PARENTHESIS          (                        
-Identifier                i                        
-LESS_THAN                 <                        
-Literal                   5                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n\n"                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Nested loops:\n"        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-Identifier                i                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                i                        
-LESS_THAN                 <                        
-Literal                   3                        
-SEMICOLON                 ;                        
-Identifier                i                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   for                      
-LEFT_PARENTHESIS          (                        
-Identifier                j                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   0                        
-SEMICOLON                 ;                        
-Identifier                j                        
-LESS_THAN                 <                        
-Literal                   3                        
-SEMICOLON                 ;                        
-Identifier                j                        
-INCREMENT_OPERATOR        ++                       
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "(%d,%d) "               
-COMMA                     ,                        
-Identifier                i                        
-COMMA                     ,                        
-Identifier                j                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "\n"                     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Enter a number between 1 and 3: "
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                scanf                    
-LEFT_PARENTHESIS          (                        
-Literal                   "%d"                     
-COMMA                     ,                        
-BITWISE_AND               &                        
-Identifier                choice                   
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   switch                   
-LEFT_PARENTHESIS          (                        
-Identifier                choice                   
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   case                     
-Literal                   1                        
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "You chose one\n"        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   break                    
-SEMICOLON                 ;                        
-keyword                   case                     
-Literal                   2                        
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "You chose two\n"        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   break                    
-SEMICOLON                 ;                        
-keyword                   case                     
-Literal                   3                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "You chose three\n"      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-Identifier                brek                     
-SEMICOLON                 ;                        
-keyword                   default                  
-COLON                     :                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Invalid choice\n"       
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   return                   
-Literal                   0                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-------------------------------------------------------
-
-
-
-Parser output: 
-------------------------------------------------------
-Lexeme                    Token_type               
-------------------------------------------------------
-i                         int                      
-j                         int                      
-choice                    int                      
-main                      function/procedure with return type int
-------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 1)
+--------------------------------------------------
+==================================================
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+main (Scope: 1)
+--------------------------------------------------
+T1             bool           0       0       no      no      no        -8      -
+i              int            0       0       no      no      no        -4      -
+==================================================
 
 Error Report: 
 ------------------------------------------------------
-At line_no:6 syntax error, unexpected FOR, expecting ',' or ';'
-At line_no:6 syntax error, unexpected ';', expecting ',' or ')'
-At line_no:6 syntax error, unexpected ')', expecting ',' or ';'
-At line_no:21 syntax error, unexpected IDENTIFIER, expecting ',' or ')'
-At line_no:51 syntax error, unexpected IDENTIFIER, expecting ':'
+------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+1 	a#_0 = 0
+2 main:
+3 	i#main_1 = 0
+4 	T1 = i#main_1 != 0
+5 	ifFalse T1 goto 7
+6 	return 0
+7 	return 0
+8 	EndFunc
+------------------------------------------------------
+------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 0)
+--------------------------------------------------
+a              int            0       0       no      no      no        6164537104-
+==================================================
+global scope:
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+ (Scope: 0)
+--------------------------------------------------
+main           int            0       0       yes     no      no        0       -
+a              int            0       0       no      no      no        6164537104-
+==================================================
+
+Block code: 
+------------------------------------------------------
+
+====== Basic Block #0 ======
+1 	a#_0 = 0
+2 main:
+3 	i#main_1 = 0
+4 	T1 = i#main_1 != 0
+5 	ifFalse T1 goto 7
+
+Successors: 2 1 
+Predecessors: ===========================
+
+====== Basic Block #1 ======
+6 	return 0
+
+Successors: 
+Predecessors: 0 ===========================
+
+====== Basic Block #2 ======
+7 	return 0
+
+Successors: 
+Predecessors: 0 ===========================
+
+====== Basic Block #3 ======
+8 	EndFunc
+
+Successors: 
+Predecessors: ===========================
+.intel_syntax noprefix
+.global _start
+.text
+L1:
+	mov r10, 0
+_start:
+	push rbp
+	mov rbp, rsp
+	mov r10, 0
+	mov r11, 0
+	cmp r10, r11
+	setne r8b
+	movzx r8, r8b
+	cmp r8, 0
+	je L7
+L6:
+	mov rax, r11
+	xor rdi, rdi
+	call exit
+L7:
+	mov rax, r11
+	xor rdi, rdi
+	call exit
+L8:
+
+
+print:
+	push rbp
+	mov rbp, rsp
+	mov rax, 1
+	syscall
+	pop rbp
+	ret
+
+
+exit:
+	push rbp
+	mov rbp, rsp
+	mov rax, 60
+	syscall
+	pop rbp
+	ret
+
+
+.data

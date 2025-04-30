@@ -1,333 +1,73 @@
-------------------------------------------------------
-Lexeme                    Token                    
-------------------------------------------------------
-keyword                   int                      
-Identifier                main                     
-LEFT_PARENTHESIS          (                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   int                      
-Identifier                a                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   10                       
-COMMA                     ,                        
-Identifier                b                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   5                        
-COMMA                     ,                        
-Identifier                c                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   2                        
-SEMICOLON                 ;                        
-keyword                   float                    
-Identifier                x                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   3.14                     
-COMMA                     ,                        
-Identifier                y                        
-ASSIGNMENT_OPERATOR       =                        
-Literal                   2.5                      
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                sum                      
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-ADD_OPERATOR              +                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                diff                     
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-SUB_OPERATOR              -                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                prod                     
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-MUL_OPERATOR              *                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                quot                     
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-DIV_OPERATOR              /                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                mod                      
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-MOD_OPERATOR              %                        
-Identifier                b                        
-SEMICOLON                 ;                        
-Identifier                a                        
-INCREMENT_OPERATOR        ++                       
-SEMICOLON                 ;                        
-Identifier                b                        
-DECREMENT_OPERATOR        --                       
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                logical_and              
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-GREATER_THAN              >                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LOGICAL_AND               &&                       
-LEFT_PARENTHESIS          (                        
-Identifier                b                        
-GREATER_THAN              >                        
-Identifier                c                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                logical_or               
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-LESS_THAN                 <                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LOGICAL_OR                ||                       
-LEFT_PARENTHESIS          (                        
-Identifier                b                        
-LESS_THAN                 <                        
-Identifier                c                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                logical_not              
-ASSIGNMENT_OPERATOR       =                        
-LOGICAL_NOT               !                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-EQUALITY_OPERATOR         ==                       
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                is_equal                 
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-EQUALITY_OPERATOR         ==                       
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                not_equal                
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-INEQUALITY_OPERATOR       !=                       
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                greater                  
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-GREATER_THAN              >                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                less                     
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-LESS_THAN                 <                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                greater_equal            
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-GREATER_THAN_OR_EQUAL     >=                       
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                less_equal               
-ASSIGNMENT_OPERATOR       =                        
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-LESS_THAN_OR_EQUAL        <=                       
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                bitwise_and              
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-BITWISE_AND               &                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                bitwise_or               
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-BITWISE_OR                |                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                bitwise_xor              
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-BITWISE_XOR               ^                        
-Identifier                b                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                left_shift               
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-BITWISE_LEFT_SHIFT        <<                       
-Literal                   1                        
-SEMICOLON                 ;                        
-keyword                   int                      
-Identifier                right_shift              
-ASSIGNMENT_OPERATOR       =                        
-Identifier                a                        
-BITWISE_RIGHT_SHIFT       >>                       
-Literal                   1                        
-SEMICOLON                 ;                        
-Identifier                a                        
-ADD_ASSIGN                +=                       
-Literal                   2                        
-SEMICOLON                 ;                        
-Identifier                b                        
-SUB_ASSIGN                -=                       
-Literal                   1                        
-SEMICOLON                 ;                        
-Identifier                c                        
-MUL_ASSIGN                *=                       
-Literal                   3                        
-SEMICOLON                 ;                        
-Identifier                x                        
-DIV_ASSIGN                /=                       
-Literal                   2                        
-SEMICOLON                 ;                        
-Identifier                y                        
-MOD_ASSIGN                %=                       
-Literal                   2                        
-SEMICOLON                 ;                        
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-GREATER_THAN              >                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is greater than b\n"  
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   else                     
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-LESS_THAN                 <                        
-Identifier                b                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is less than b\n"     
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   else                     
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is equal to b\n"      
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                a                        
-GREATER_THAN              >                        
-Literal                   0                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-keyword                   if                       
-LEFT_PARENTHESIS          (                        
-Identifier                b                        
-GREATER_THAN              >                        
-Literal                   0                        
-RIGHT_PARENTHESIS         )                        
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "Both a and b are positive\n"
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   else                     
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is positive, b is non-positive\n"
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-RIGHT_BRACE               }                        
-keyword                   else                     
-LEFT_BRACE                {                        
-Identifier                printf                   
-LEFT_PARENTHESIS          (                        
-Literal                   "a is non-positive\n"    
-RIGHT_PARENTHESIS         )                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-keyword                   return                   
-Literal                   0                        
-SEMICOLON                 ;                        
-RIGHT_BRACE               }                        
-------------------------------------------------------
-
-
-
-Parser output: 
-------------------------------------------------------
-Lexeme                    Token_type               
-------------------------------------------------------
-a                         int                      
-b                         int                      
-c                         int                      
-x                         float                    
-y                         float                    
-sum                       int                      
-diff                      int                      
-prod                      int                      
-quot                      int                      
-mod                       int                      
-logical_and               int                      
-logical_or                int                      
-logical_not               int                      
-is_equal                  int                      
-not_equal                 int                      
-greater                   int                      
-less                      int                      
-greater_equal             int                      
-less_equal                int                      
-bitwise_and               int                      
-bitwise_or                int                      
-bitwise_xor               int                      
-left_shift                int                      
-right_shift               int                      
-main                      function/procedure with return type int
-------------------------------------------------------
+==================================================
+Symbol Table (Current Scope Only):
+--------------------------------------------------
+Name           Type           Scope   Line    Func    Array   Pointer   Offset  Params
+--------------------------------------------------
+main           int            0       0       yes     no      no        0       -
+e              int            0       0       no      no      no        -12     -
+b              int            0       0       no      no      no        -8      -
+T1             int            0       0       no      no      no        -16     -
+a              int            0       0       no      no      no        -4      -
+==================================================
 
 Error Report: 
 ------------------------------------------------------
+------------------------------------------------------
+------------------------------------------------------
+
+3AC code: 
+------------------------------------------------------
+1 main:
+2 	a#1 = 2
+3 	b#1 = 3
+4 	T1 = a#1 & b#1
+5 	e#1 = T1
+------------------------------------------------------
+------------------------------------------------------
+
+Block code: 
+------------------------------------------------------
+
+====== Basic Block #0 ======
+1 main:
+2 	a#1 = 2
+3 	b#1 = 3
+4 	T1 = a#1 & b#1
+5 	e#1 = T1
+
+Successors: 
+Predecessors: ===========================
+.intel_syntax noprefix
+.global _start
+.text
+L1:
+_start:
+	push rbp
+	mov rbp, rsp
+	mov r10, 2
+	mov r11, 3
+	mov r8, r10
+	and r8, r11
+	mov r9, r10
+	mov rsi, r9
+
+
+print:
+	push rbp
+	mov rbp, rsp
+	mov rax, 1
+	syscall
+	pop rbp
+	ret
+
+
+exit:
+	push rbp
+	mov rbp, rsp
+	mov rax, 60
+	syscall
+	pop rbp
+	ret
+
+
+.data
